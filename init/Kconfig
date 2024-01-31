@@ -315,6 +315,23 @@ config LOCALVERSION_AUTO
 
 	  which is done within the script "scripts/setlocalversion".)
 
+menuconfig UNAME_OVERRIDE
+	bool "Override uname output for specific processes"
+	help
+	  Replace the release string returned by uname for processes matching
+	  the configured command-line substring. Set both strings to enable
+	  the replacement for matching processes.
+
+if UNAME_OVERRIDE
+
+config UNAME_OVERRIDE_TARGET
+	string "Target command-line substring for uname override"
+
+config UNAME_OVERRIDE_STRING
+	string "New uname's release string for uname override"
+
+endif
+
 config BUILD_SALT
 	string "Build ID Salt"
 	default ""

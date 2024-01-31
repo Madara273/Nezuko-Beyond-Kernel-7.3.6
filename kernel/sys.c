@@ -43,6 +43,7 @@
 #include <linux/syscore_ops.h>
 #include <linux/version.h>
 #include <linux/ctype.h>
+#include <linux/string_helpers.h>
 #include <linux/syscall_user_dispatch.h>
 
 #include <linux/compat.h>
@@ -1321,6 +1322,27 @@ DECLARE_RWSEM(uts_sem);
 #define override_architecture(name)	0
 #endif
 
+static void override_custom_release(char *release, size_t len)
+{
+#ifdef CONFIG_UNAME_OVERRIDE
+	const char *target = CONFIG_UNAME_OVERRIDE_TARGET;
+	const char *replacement = CONFIG_UNAME_OVERRIDE_STRING;
+	char *cmdline;
+
+	if (!*target || !*replacement)
+		return;
+
+	cmdline = kstrdup_quotable_cmdline(current, GFP_KERNEL);
+	if (!cmdline)
+		return;
+
+	if (strstr(cmdline, target))
+		strscpy_pad(release, replacement, len);
+
+	kfree(cmdline);
+#endif
+}
+
 /*
  * Work around broken programs that cannot handle "Linux 3.0".
  * Instead we map 3.x to 2.6.40+x, so e.g. 3.0 would be 2.6.40
@@ -1360,6 +1382,8 @@ SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
 	down_read(&uts_sem);
 	memcpy(&tmp, utsname(), sizeof(tmp));
 	up_read(&uts_sem);
+
+	override_custom_release(tmp.release, sizeof(tmp.release));
 	if (copy_to_user(name, &tmp, sizeof(tmp)))
 		return -EFAULT;
 
@@ -1384,6 +1408,7 @@ SYSCALL_DEFINE1(uname, struct old_utsname __user *, name)
 	down_read(&uts_sem);
 	memcpy(&tmp, utsname(), sizeof(tmp));
 	up_read(&uts_sem);
+	override_custom_release(tmp.release, sizeof(tmp.release));
 	if (copy_to_user(name, &tmp, sizeof(tmp)))
 		return -EFAULT;
 
