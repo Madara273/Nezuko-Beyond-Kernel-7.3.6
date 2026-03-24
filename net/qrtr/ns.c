@@ -128,15 +128,22 @@ int qrtr_get_service_instance_id(unsigned int node_id, unsigned int port_id)
 	struct qrtr_server *srv;
 	struct qrtr_node *node;
 	unsigned long index;
+	unsigned int instance_id;
+	unsigned long flags;
 
 	node = xa_load(&nodes, node_id);
 	if (!node)
 		return -EINVAL;
 
+	xa_lock_irqsave(&node->servers, flags);
 	xa_for_each(&node->servers, index, srv) {
-		if (srv->node == node_id && srv->port == port_id)
-			return srv->instance;
+		if (srv->node == node_id && srv->port == port_id) {
+			instance_id = srv->instance;
+			xa_unlock_irqrestore(&node->servers, flags);
+			return instance_id;
+		}
 	}
+	xa_unlock_irqrestore(&node->servers, flags);
 
 	return -EINVAL;
 }
