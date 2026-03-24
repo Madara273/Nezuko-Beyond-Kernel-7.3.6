@@ -597,6 +597,8 @@ int dsi_panel_power_off(struct dsi_panel *panel)
 	if(!strcmp(panel->name, "AA607 P 7 A0020 dsc cmd mode panel")
 		&& (panel->cur_mode->timing.refresh_rate == 60)) {
 		usleep_range(10*1000, 10*1000 + 10);
+	} else if (!strcmp(panel->name, "AA616 P 7 A0020 dsc cmd mode panel")){
+		usleep_range(70*1000, 70*1000 + 10);
 	}
 #endif /* OPLUS_FEATURE_DISPLAY */
 

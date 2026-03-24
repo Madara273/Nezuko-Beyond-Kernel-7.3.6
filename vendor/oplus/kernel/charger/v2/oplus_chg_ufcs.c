@@ -240,6 +240,7 @@ struct oplus_ufcs_config {
 	int curr_max_ma_percent_75;
 	int curr_max_ma_percent_85;
 	int ufcs_watt_third;
+	int ufcs_full_recheck_temp;
 };
 
 struct oplus_ufcs_timer {
@@ -253,6 +254,7 @@ struct oplus_ufcs_timer {
 
 struct ufcs_protection_counts {
 	int cool_fw;
+	int warm_fw;
 	int sw_full;
 	int hw_full;
 	int low_curr_full;
@@ -529,6 +531,7 @@ struct oplus_ufcs {
 
 	int ufcs_fastchg_batt_temp_status;
 	int ufcs_temp_cur_range;
+	int ufcs_cool_full_temp_range;
 	int ufcs_low_curr_full_temp_status;
 	int batt_bal_curr_limit;
 	int preliminary_imp_check_cnt;
@@ -3786,6 +3789,7 @@ static void oplus_ufcs_check_low_curr_temp_status(struct oplus_ufcs *chip)
 static void oplus_ufcs_check_sw_full(struct oplus_ufcs *chip, struct puc_strategy_ret_data *data)
 {
 	int cool_sw_vth, normal_sw_vth, normal_hw_vth;
+	struct oplus_ufcs_config *config = &chip->config;
 	union mms_msg_data mms_data = { 0 };
 	int batt_temp, vbat_mv;
 	int rc;
@@ -3824,27 +3828,21 @@ static void oplus_ufcs_check_sw_full(struct oplus_ufcs *chip, struct puc_strateg
 	}
 	vbat_mv = mms_data.intval;
 
-	if ((batt_temp < chip->limits.ufcs_little_cold_temp) && (vbat_mv > cool_sw_vth)) {
+	if ((batt_temp < chip->limits.ufcs_cool_temp) && (vbat_mv > cool_sw_vth)) {
 		chip->count.cool_fw++;
 		if (chip->count.cool_fw >= UFCS_FULL_COUNTS_COOL) {
 			chip->count.cool_fw = 0;
-			vote(chip->ufcs_disable_votable, CHG_FULL_VOTER, true, 1, false);
+			if (chip->config.ufcs_full_recheck_temp != -EINVAL &&
+			    batt_temp <= config->ufcs_full_recheck_temp) {
+				chip->ufcs_cool_full_temp_range = chip->ufcs_temp_cur_range;
+				vote(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER, true, 1, false);
+			} else {
+				vote(chip->ufcs_disable_votable, CHG_FULL_VOTER, true, 1, false);
+			}
 			return;
 		}
 	} else {
 		chip->count.cool_fw = 0;
-	}
-
-	if ((batt_temp >= chip->limits.ufcs_little_cold_temp) &&
-		(batt_temp < chip->limits.ufcs_cool_temp) && (vbat_mv > cool_sw_vth)) {
-		chip->count.cool_full_fw++;
-		if (chip->count.cool_full_fw >= UFCS_FULL_COUNTS_COOL) {
-			chip->count.cool_full_fw = 0;
-			vote(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER, true, 1, false);
-			return;
-		}
-	} else {
-		chip->count.cool_full_fw = 0;
 	}
 
 	if ((batt_temp >= chip->limits.ufcs_cool_temp) &&
@@ -3853,18 +3851,34 @@ static void oplus_ufcs_check_sw_full(struct oplus_ufcs *chip, struct puc_strateg
 			chip->count.sw_full++;
 			if (chip->count.sw_full >= UFCS_FULL_COUNTS_SW) {
 				chip->count.sw_full = 0;
-				vote(chip->ufcs_disable_votable, CHG_FULL_VOTER, true, 1, false);
+				if (chip->config.ufcs_full_recheck_temp != -EINVAL &&
+				    batt_temp <= config->ufcs_full_recheck_temp) {
+					chip->ufcs_cool_full_temp_range = chip->ufcs_temp_cur_range;
+					vote(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER, true, 1, false);
+				} else {
+					vote(chip->ufcs_disable_votable, CHG_FULL_VOTER, true, 1, false);
+				}
 				return;
 			}
+		} else {
+			chip->count.sw_full = 0;
 		}
 
 		if ((vbat_mv > normal_hw_vth)) {
 			chip->count.hw_full++;
 			if (chip->count.hw_full >= UFCS_FULL_COUNTS_HW) {
 				chip->count.hw_full = 0;
-				vote(chip->ufcs_disable_votable, CHG_FULL_VOTER, true, 1, false);
+				if (chip->config.ufcs_full_recheck_temp != -EINVAL &&
+				    batt_temp <= config->ufcs_full_recheck_temp) {
+					chip->ufcs_cool_full_temp_range = chip->ufcs_temp_cur_range;
+					vote(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER, true, 1, false);
+				} else {
+					vote(chip->ufcs_disable_votable, CHG_FULL_VOTER, true, 1, false);
+				}
 				return;
 			}
+		} else {
+			chip->count.hw_full = 0;
 		}
 	} else {
 		chip->count.sw_full = 0;
@@ -3873,14 +3887,14 @@ static void oplus_ufcs_check_sw_full(struct oplus_ufcs *chip, struct puc_strateg
 
 	if ((chip->ufcs_fastchg_batt_temp_status == UFCS_BAT_TEMP_WARM) &&
 	    (vbat_mv > chip->limits.ufcs_full_warm_vbat)) {
-		chip->count.cool_fw++;
-		if (chip->count.cool_fw >= UFCS_FULL_COUNTS_COOL) {
-			chip->count.cool_fw = 0;
+		chip->count.warm_fw++;
+		if (chip->count.warm_fw >= UFCS_FULL_COUNTS_COOL) {
+			chip->count.warm_fw = 0;
 			vote(chip->ufcs_not_allow_votable, CHG_FULL_WARM_VOTER, true, 1, false);
 			return;
 		}
 	} else {
-		chip->count.cool_fw = 0;
+		chip->count.warm_fw = 0;
 	}
 }
 
@@ -4738,12 +4752,15 @@ static void oplus_ufcs_monitor_work(struct work_struct *work)
 		if (data.exit) {
 			chg_info("exit ufcs fast charge, start ffc\n");
 			switch_to_ffc = true;
-			if (chip->ufcs_fastchg_batt_temp_status == UFCS_BAT_TEMP_WARM)
+			if (chip->ufcs_fastchg_batt_temp_status == UFCS_BAT_TEMP_WARM) {
 				vote(chip->ufcs_not_allow_votable, CHG_FULL_WARM_VOTER, true, 1, false);
-			else if (chip->ufcs_fastchg_batt_temp_status == UFCS_BAT_TEMP_COOL)
+			} else if (chip->config.ufcs_full_recheck_temp != -EINVAL &&
+				   chip->shell_temp <= chip->config.ufcs_full_recheck_temp) {
+				chip->ufcs_cool_full_temp_range = chip->ufcs_temp_cur_range;
 				vote(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER, true, 1, false);
-			else
+			} else {
 				vote(chip->ufcs_disable_votable, CHG_FULL_VOTER, true, 1, false);
+			}
 			goto exit;
 		}
 
@@ -5113,6 +5130,35 @@ static void oplus_ufcs_soft_exit_work(struct work_struct *work)
 	}
 }
 
+static void oplus_ufcs_offset_current_temp_range(struct oplus_ufcs *chip, int up_thr_offset, int down_thr_offset)
+{
+	int vbat_temp_cur;
+
+	vbat_temp_cur = chip->shell_temp;
+	oplus_ufcs_reset_temp_range(chip);
+	if (vbat_temp_cur < chip->limits.ufcs_little_cold_temp) { /*<5C*/
+		chip->limits.ufcs_little_cold_temp += up_thr_offset;
+	} else if (vbat_temp_cur < chip->limits.ufcs_cool_temp) { /*<12C*/
+		chip->limits.ufcs_cool_temp += up_thr_offset;
+		chip->limits.ufcs_little_cold_temp += down_thr_offset;
+	} else if (vbat_temp_cur < chip->limits.ufcs_little_cool_temp) { /*<20C*/
+		chip->limits.ufcs_little_cool_temp += up_thr_offset;
+		chip->limits.ufcs_cool_temp += down_thr_offset;
+	} else if (chip->limits.ufcs_little_cool_high_temp != -EINVAL &&
+	    vbat_temp_cur < chip->limits.ufcs_little_cool_high_temp) { /*<21C*/
+		chip->limits.ufcs_little_cool_high_temp += up_thr_offset;
+		chip->limits.ufcs_little_cool_temp += down_thr_offset;
+	} else if (vbat_temp_cur < chip->limits.ufcs_normal_low_temp) { /*<35C*/
+		chip->limits.ufcs_normal_low_temp += up_thr_offset;
+		chip->limits.ufcs_little_cool_high_temp += down_thr_offset;
+	} else if (vbat_temp_cur < chip->limits.ufcs_normal_high_temp) { /*<43C*/
+		chip->limits.ufcs_normal_high_temp += up_thr_offset;
+		chip->limits.ufcs_normal_low_temp += down_thr_offset;
+	} else {							/*>=43*/
+		chip->limits.ufcs_normal_high_temp += down_thr_offset;
+	}
+}
+
 static void oplus_ufcs_allow_recover_check(struct oplus_ufcs *chip)
 {
 	int rc;
@@ -5172,18 +5218,16 @@ static void oplus_ufcs_allow_recover_check(struct oplus_ufcs *chip)
 		}
 	}
 
-	if (is_client_vote_enabled(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER) > 0) {
-		if (chip->shell_temp >= chip->limits.ufcs_cool_temp &&
-		    chip->shell_temp <= chip->limits.ufcs_high_temp) {
-			oplus_ufcs_temp_cur_range_init(chip);
-			if (chip->ufcs_temp_cur_range > UFCS_TEMP_RANGE_COOL) {
-				chg_info("allow ufcs charging,set CHG_FULL_COOL_VOTER vote false shell_temp=%d\n", chip->shell_temp);
-				chip->limits.ufcs_cool_temp = chip->limits.default_ufcs_cool_temp;
-				chip->limits.ufcs_cool_temp -= UFCS_TEMP_LOW_RANGE_THD;
-				if (chip->config.ufcs_need_reset_adapter)
-					chip->reset_adapter = true;
-				vote(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER, false, 0, false);
-			}
+	if (is_client_vote_enabled(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER)) {
+		oplus_ufcs_temp_cur_range_init(chip);
+		if (chip->ufcs_temp_cur_range > chip->ufcs_cool_full_temp_range) {
+			chg_info("allow ufcs charging, cur_temp_range=%d, full_temp_range=%d, shell_temp=%d\n",
+				chip->ufcs_temp_cur_range, chip->ufcs_cool_full_temp_range, chip->shell_temp);
+			oplus_ufcs_offset_current_temp_range(chip, 0, -UFCS_TEMP_LOW_RANGE_THD);
+			if (chip->config.ufcs_need_reset_adapter)
+				chip->reset_adapter = true;
+			chip->ufcs_cool_full_temp_range = UFCS_TEMP_RANGE_WARM;
+			vote(chip->ufcs_not_allow_votable, CHG_FULL_COOL_VOTER, false, 0, false);
 		}
 	}
 }
@@ -7364,6 +7408,12 @@ static int oplus_ufcs_parse_dt(struct oplus_ufcs *chip)
 		chg_err("get oplus,ufcs_watt_third property error, rc=%d\n",
 			rc);
 		config->ufcs_watt_third = SUPPORT_THIRD_UFCS_POWER;
+	}
+
+	rc = of_property_read_u32(node, "oplus,ufcs_full_recheck_temp", &config->ufcs_full_recheck_temp);
+	if (rc < 0) {
+		chg_err("not support ufcs full recheck\n");
+		config->ufcs_full_recheck_temp = -EINVAL;
 	}
 
 	(void)oplus_ufcs_parse_charge_strategy(chip);

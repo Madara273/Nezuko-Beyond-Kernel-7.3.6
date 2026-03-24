@@ -4510,9 +4510,20 @@ static int wcd9378_reset(struct device *dev)
 	}
 
 	value = msm_cdc_pinctrl_get_state(wcd9378->rst_np);
+#ifdef OPLUS_ARCH_EXTENDS
+/* add log for wcd reset */
+	if (value > 0) {
+		dev_info(dev, "%s: msm_cdc_pinctrl_get_state failed, result: %d \n",
+				__func__, value);
+		return 0;
+	}
+
+	dev_info(dev, "%s: starting wcd9378_reset \n",
+				__func__);
+#else
 	if (value > 0)
 		return 0;
-
+#endif
 	rc = msm_cdc_pinctrl_select_sleep_state(wcd9378->rst_np);
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_FEEDBACK)
 	if (rc) {
@@ -4624,7 +4635,11 @@ static int wcd9378_reset_low(struct device *dev)
 				__func__);
 		return -EINVAL;
 	}
-
+#ifdef OPLUS_ARCH_EXTENDS
+/* add log for wcd reset */
+	dev_info(dev, "%s: starting wcd9378_reset_low \n",
+				__func__);
+#endif
 	rc = msm_cdc_pinctrl_select_sleep_state(wcd9378->rst_np);
 	if (rc) {
 		dev_err(dev, "%s: wcd sleep state request fail!\n",

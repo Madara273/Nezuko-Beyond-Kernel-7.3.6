@@ -1029,7 +1029,8 @@ static ssize_t ocp_status_gen3_show(struct kobject *kobj,
 pmic_gen3_info_attr_ro(ocp_status);
 
 static ssize_t batt_remove_gen3_show(struct kobject *kobj,
-	struct kobj_attribute *attr, char *buf) {
+	struct kobj_attribute *attr, char *buf)
+{
 	struct PMICGen3HistoryKernelStruct *pmic_history_ptr = NULL;
 	struct PMICGen3RecordKernelStruct pmic_first_record;
 	u64 pmic_history_count = 0;

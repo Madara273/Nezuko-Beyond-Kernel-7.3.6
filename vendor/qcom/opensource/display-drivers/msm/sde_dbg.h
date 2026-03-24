@@ -17,8 +17,6 @@
 #ifdef OPLUS_FEATURE_DISPLAY
 #include <soc/oplus/system/oplus_project.h>
 extern unsigned int is_project(int project);
-#define OPLUS_DP_CONTROL_GPIO 13
-#define OPLUS_AP_GPIO_OFFSET 755
 #endif /* OPLUS_FEATURE_DISPLAY */
 
 /* select an uncommon hex value for the limiter */

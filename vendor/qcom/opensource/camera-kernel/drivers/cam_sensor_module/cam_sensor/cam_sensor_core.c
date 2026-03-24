@@ -1332,13 +1332,17 @@ int cam_sensor_match_id(struct cam_sensor_ctrl_t *s_ctrl)
 				s_ctrl->probe_sensor_slave_addr >> 1;
 		}
 	}
-
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	oplus_get_sensor_gpio_status(s_ctrl);
+#endif
 	rc = camera_io_dev_read(
 		&(s_ctrl->io_master_info),
 		slave_info->sensor_id_reg_addr,
 		&chipid, s_ctrl->sensor_probe_addr_type,
 		s_ctrl->sensor_probe_data_type, true);
-
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	oplus_get_sensor_gpio_status(s_ctrl);
+#endif
 	CAM_DBG(CAM_SENSOR, "%s read id: 0x%x expected id 0x%x:",
 		s_ctrl->sensor_name, chipid, slave_info->sensor_id);
 
@@ -2087,6 +2091,9 @@ int cam_sensor_power_up(struct cam_sensor_ctrl_t *s_ctrl)
 	struct cam_camera_slave_info   *slave_info;
 	struct cam_hw_soc_info         *soc_info = &s_ctrl->soc_info;
 	struct completion              *i3c_probe_completion = NULL;
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	int ret = 0;
+#endif
 
 	if (!s_ctrl) {
 		CAM_ERR(CAM_SENSOR, "failed: %pK", s_ctrl);
@@ -2179,7 +2186,47 @@ int cam_sensor_power_up(struct cam_sensor_ctrl_t *s_ctrl)
 		s_ctrl->io_master_info.qup_client->i3c_wait_for_hotjoin = true;
 	}
 
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	if (s_ctrl->is_io_extension_sensor)
+	{
+		ret = gpio_request(s_ctrl->rst_gpio + GPIO_DYNAMIC_BASE, "reset_input");
+		if (ret < 0)
+		{
+			CAM_ERR(CAM_SENSOR, "gpio_request fail");
+		}
+		else
+		{
+			if (gpio_direction_input(s_ctrl->rst_gpio + GPIO_DYNAMIC_BASE))
+			{
+				CAM_INFO(CAM_SENSOR, "gpio_direction_input fail");
+			}
+			else
+			{
+				CAM_ERR(CAM_SENSOR, "before power up gpio value %d", gpio_get_value_cansleep(s_ctrl->rst_gpio + GPIO_DYNAMIC_BASE));
+			}
+		}
+	}
+#endif
+
 	rc = cam_sensor_core_power_up(power_info, soc_info, i3c_probe_completion);
+
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	if (s_ctrl->is_io_extension_sensor)
+	{
+		if (ret == 0)
+		{
+			int i = 0;
+			for(i = 0;!gpio_get_value_cansleep(s_ctrl->rst_gpio + GPIO_DYNAMIC_BASE) && i < 100; i++){
+				usleep_range(2000, 2010);
+			}
+			CAM_INFO(CAM_SENSOR, "after power up gpio value %d, delay %d ms", gpio_get_value_cansleep(s_ctrl->rst_gpio + GPIO_DYNAMIC_BASE), 2*i);
+			usleep_range(11250, 11300);
+			CAM_INFO(CAM_SENSOR,"sleep before i2c transaction");
+		}
+		gpio_free(s_ctrl->rst_gpio + GPIO_DYNAMIC_BASE);
+	}
+#endif
+
 	if (rc < 0) {
 		CAM_ERR(CAM_SENSOR, "core power up failed:%d", rc);
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
@@ -2222,6 +2269,7 @@ int cam_sensor_power_up(struct cam_sensor_ctrl_t *s_ctrl)
 	s_ctrl->sensor_qsc_setting.qscsetting_state = CAM_SENSOR_SETTING_WRITE_INVALID;
 	mutex_unlock(&(s_ctrl->sensor_initsetting_mutex));
 	mutex_unlock(&(s_ctrl->sensor_power_state_mutex));
+	mempool_set_sensor_powerup();
 #endif
 
 	return rc;
@@ -2331,6 +2379,7 @@ int cam_sensor_power_down(struct cam_sensor_ctrl_t *s_ctrl)
 	s_ctrl->sensor_qsc_setting.qscsetting_state = CAM_SENSOR_SETTING_WRITE_INVALID;
 	mutex_unlock(&(s_ctrl->sensor_initsetting_mutex));
 	mutex_unlock(&(s_ctrl->sensor_power_state_mutex));
+	mempool_set_sensor_powerdown();
 #endif
 	return rc;
 }
@@ -2448,6 +2497,9 @@ int cam_sensor_apply_settings(struct cam_sensor_ctrl_t *s_ctrl,
 						&(s_ctrl->io_master_info),
 						i2c_list);
 				if (rc < 0) {
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+					oplus_get_sensor_gpio_status(s_ctrl);
+#endif
 					CAM_ERR(CAM_SENSOR,
 						"Failed to apply settings: %d",
 						rc);

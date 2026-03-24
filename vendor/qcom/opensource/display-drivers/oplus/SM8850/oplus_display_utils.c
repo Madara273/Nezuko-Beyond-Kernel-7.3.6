@@ -2039,6 +2039,7 @@ int oplus_dsi_panel_parse_lut(struct dsi_panel *panel)
 	utils = &panel->utils;
 	panel->oplus_panel.lut_enabled = utils->read_bool(utils->data, "oplus,dsi-lut-set-enabled");
 	OPLUS_DSI_INFO("oplus,dsi-lut-set-enabled: %s", panel->oplus_panel.lut_enabled ? "true" : "false");
+	panel->oplus_panel.lut_refresh_rate = 120;
 
 	return 0;
 }
@@ -2051,7 +2052,7 @@ void oplus_panel_timing_switch_lut_set(struct dsi_panel *panel)
 
 	if (panel->oplus_panel.lut_enabled == true) {
 		refresh_rate = panel->cur_mode->timing.refresh_rate;
-		last_refresh_rate = panel->oplus_panel.last_refresh_rate;
+		last_refresh_rate = panel->oplus_panel.lut_refresh_rate;
 		OPLUS_DSI_INFO("refresh_rate %d last_refresh_rate %d\n", refresh_rate, last_refresh_rate);
 		if (last_refresh_rate == 120 && refresh_rate == 60) {
 			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_120_TO_60, false);
@@ -2081,12 +2082,25 @@ void oplus_panel_timing_switch_lut_set(struct dsi_panel *panel)
 			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_165_TO_120, false);
 		} else if (last_refresh_rate == 165 && refresh_rate == 60) {
 			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_165_TO_60, false);
+		} else if (last_refresh_rate == 165 && refresh_rate == 90) {
+			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_165_TO_90, false);
+		} else if (last_refresh_rate == 165 && refresh_rate == 144) {
+			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_165_TO_144, false);
+		} else if (last_refresh_rate == 60 && refresh_rate == 165) {
+			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_60_TO_165, false);
+		} else if (last_refresh_rate == 90 && refresh_rate == 165) {
+			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_90_TO_165, false);
+		} else if (last_refresh_rate == 120 && refresh_rate == 165) {
+			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_120_TO_165, false);
+		} else if (last_refresh_rate == 144 && refresh_rate == 165) {
+			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_FPS_SWITCH_144_TO_165, false);
 		} else {
 			OPLUS_DSI_INFO("no associated LUT SEL\n");
 		}
 		if (rc) {
 			OPLUS_DSI_ERR("failed to send DSI_CMD_ESD_SWITCH_PAGE, rc=%d\n", rc);
 		}
+		panel->oplus_panel.lut_refresh_rate = refresh_rate;
 	}
 
 	return;
@@ -2191,7 +2205,7 @@ int oplus_panel_ae174_gamma_compensation(void *dsi_display)
 		}
 
 		/* read apl gamma */
-		rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_GAMMA_COMPENSATION, false);
+		rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_GAMMA_COMPENSATION_PAGE3, false);
 		if (rc) {
 			OPLUS_DSI_ERR("[%s] failed to send DSI_CMD_GAMMA_COMPENSATION cmds, rc=%d\n", display->name, rc);
 			return rc;

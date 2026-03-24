@@ -173,8 +173,11 @@ int cam_ext_sensor_start_thread(void *arg)
 
 	mutex_lock(&g_power_in_advance_lock);
 	mutex_lock(&(s_ctrl->cam_sensor_mutex));
+	cam_get_sensor_gpio_status(s_ctrl);
 	//power up for sensor
 	rc = cam_sensor_power_up(s_ctrl);
+
+	cam_get_sensor_gpio_status(s_ctrl);
 
 	if (!rc) {
 		oplus_cam_monitor_state(s_ctrl,
@@ -191,6 +194,8 @@ int cam_ext_sensor_start_thread(void *arg)
 		{
 			trace_begin("initsettings size:%u", s_ctrl->sensor_init_setting.size);
 			CAM_EXT_ERR(CAM_EXT_SENSOR, "Enter CAM_SENSOR_SETTING_WRITE_INVALID!");
+			cam_get_sensor_gpio_status(s_ctrl);
+
 			if (s_ctrl->is_surpport_wr_continuous == TRUE)
 			{
 				rc = cam_ext_sensor_write_continuous(s_ctrl);
@@ -200,6 +205,8 @@ int cam_ext_sensor_start_thread(void *arg)
 				rc = camera_io_dev_write(&(s_ctrl->io_master_info),
 					&(s_ctrl->sensor_init_setting));
 			}
+
+			cam_get_sensor_gpio_status(s_ctrl);
 			CAM_EXT_ERR(CAM_EXT_SENSOR, "Enter CAM_SENSOR_SETTING_WRITE_INVALID Done!");
 			if(rc < 0)
 			{
@@ -985,7 +992,7 @@ int32_t cam_ext_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 		}
 
 		oplus_cam_sensor_match_id_pre(s_ctrl);
-
+		cam_get_sensor_gpio_status(s_ctrl);
 		/* Match sensor ID */
 		rc = cam_sensor_match_id(s_ctrl);
 		cam_get_sensor_gpio_status(s_ctrl);
@@ -994,7 +1001,6 @@ int32_t cam_ext_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 		if (!rc){
 			cam_get_sensor_reg_otp(s_ctrl);
 		}
-
 		if (!rc) {
 			oplus_cam_sensor_match_id_post(
 				cmd->handle, cmd->op_code, s_ctrl, &rc);

@@ -67,6 +67,17 @@
 					39 00 00 40 00 00 04 FF 5A A5 1F
 					39 00 00 00 00 00 1F C3 FF FF FF FF AF FF AF AF AF AF FF AF AF AF AF FF AF AF AF AF FF AF AF AF AF FF AF AF AF AF
 				];
+				qcom,mdss-dsi-uir-on-loading-effect-3-command = [
+					/* Loading On 110%~200% */
+					39 00 00 40 00 00 04 FF 5A A5 1E // Page1F
+					39 00 00 40 00 00 02 80 A9
+					39 00 00 40 00 00 02 81 12 // UIR diming ON
+					39 00 00 40 00 00 02 85 00 //APL Mode
+					39 00 00 40 00 00 02 9A 40 //max APL 100%
+					39 00 00 40 00 00 02 9B 0D //min APL 20%
+					39 00 00 40 00 00 04 FF 5A A5 1F
+					39 00 00 00 00 00 1F C3 FF FF FF FF 49 F9 FF F9 F9 F9 F9 FF F9 F9 F9 F9 BF EE F9 F9 F9 FF F9 F9 F9 F9 FF F9 F9 F9 F9
+				];
 				qcom,mdss-dsi-uir-off-loading-effect-1-command = [
 					/* Loading On 100% */
 					39 00 00 40 00 00 04 FF 5A A5 1E // Page1F
@@ -107,5 +118,7 @@
 				qcom,mdss-dsi-loading-effect-off-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-uir-on-loading-effect-1-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-uir-on-loading-effect-2-command-state = "dsi_hs_mode";
+				qcom,mdss-dsi-uir-on-loading-effect-3-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-uir-off-loading-effect-1-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-uir-off-loading-effect-2-command-state = "dsi_hs_mode";
+				qcom,mdss-dsi-uir-off-loading-effect-3-command-state = "dsi_hs_mode";

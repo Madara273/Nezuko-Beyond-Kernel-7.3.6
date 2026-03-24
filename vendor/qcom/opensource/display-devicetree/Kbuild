@@ -27,6 +27,7 @@ endif
 
 #OPLUS_DTS_OVERLAY start
 dtbo-y += oplus/macan-24855-display-alor-overlay.dtbo
+dtbo-y += oplus/fairlady-25821-display-canoe-overlay.dtbo
 #OPLUS_DTS_OVERLAY end
 
 ifneq ($(CONFIG_ARCH_QTI_VM), y)

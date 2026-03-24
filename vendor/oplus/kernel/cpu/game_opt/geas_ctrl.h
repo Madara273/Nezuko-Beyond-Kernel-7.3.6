@@ -2,7 +2,8 @@
 #define _GEAS_CTRL_H_
 
 enum geas_ctrl_cmd_id {
-    UPDATE_GEAS_PARAMS = 1
+    UPDATE_GEAS_PARAMS = 1,
+    UPDATE_CPU_LPM = 2
 };
 
 #define GEAS_MAGIC 0XDF
@@ -15,6 +16,8 @@ enum geas_ctrl_cmd_id {
 #define NPU_FLAG                                 (1 << 5)
 
 #define DDR_OPP_CNT 10
+
+#define CPU_LPM_RESET                       	 -1
 
 struct frame_drive_params {
 	int crc;
@@ -97,6 +100,8 @@ struct geas_params {
 #define CMD_ID_UPDATE_GEAS_PARAMS \
 	_IOWR(GEAS_MAGIC, UPDATE_GEAS_PARAMS, struct geas_params)
 
+#define CMD_ID_UPDATE_LPM_CPU \
+	_IOWR(GEAS_MAGIC, UPDATE_CPU_LPM, int)
 int geas_ctrl_init(void);
 
 #endif /* _GEAS_CTRL_H_ */

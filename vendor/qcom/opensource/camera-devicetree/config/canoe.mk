@@ -19,3 +19,7 @@ dtbo-$(CONFIG_ARCH_CANOE)   += canoe-camera-v2.dtbo \
 
 dtbo-$(CONFIG_ARCH_CANOE)   += oplus/macan-camera-sensor-mtp-T0.dtbo          \
                                oplus/macanEx-camera-sensor-mtp-T0.dtbo
+
+dtbo-$(CONFIG_ARCH_CANOE)   += oplus/fairlady-camera-sensor-mtp-EVB.dtbo
+
+dtbo-$(CONFIG_ARCH_CANOE)   += oplus/fairlady-camera-sensor-mtp-EVB-export.dtbo

@@ -177,7 +177,6 @@
         spi-irq-gpio = <&tlmm 12 0x2008>;
         icc,pwr-en-gpio = <&tlmm 57 GPIO_ACTIVE_HIGH>;
         icc-vcc-power-type = <1>; /* GPIO */
-	platform = <1>;
         /* mcu runtime status irq */
         icc,irq-gpio = <&tlmm 19 GPIO_ACTIVE_LOW>; /* good-pin */
         icc,rst-gpio = <&tlmm 13 GPIO_ACTIVE_HIGH>; /* hw-reset */

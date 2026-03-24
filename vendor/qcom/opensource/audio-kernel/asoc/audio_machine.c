@@ -19,6 +19,9 @@
 #if IS_ENABLED(CONFIG_QCOM_WCD_USBSS_I2C)
 #include <linux/soc/qcom/wcd939x-i2c.h>
 #endif
+#if IS_ENABLED(CONFIG_OPLUS_TYPEC_SWITCH_I2C)
+#include "oplus_typec_switch_i2c.h"
+#endif
 #include <linux/pm_qos.h>
 #include <sound/control.h>
 #include <sound/core.h>
@@ -145,6 +148,8 @@ struct msm_asoc_mach_data {
 	int num_dmic_supplies;
 	struct pinctrl *dmic_en_pinctrl;
 	struct dmic_supply_data *dmic_supply;
+	// add oplus typec switch
+	struct device_node *oplus_switch_handle;
 #endif /* OPLUS_ARCH_EXTENDS */
 };
 
@@ -210,8 +215,24 @@ static bool msm_usbc_swap_gnd_mic(struct snd_soc_component *component, bool acti
 	struct msm_asoc_mach_data *pdata =
 				snd_soc_card_get_drvdata(card);
 
+#ifdef OPLUS_ARCH_EXTENDS
+	// add oplus typec switch
+	if (!pdata->wcd_usbss_handle && !pdata->oplus_switch_handle)
+#else
 	if (!pdata->wcd_usbss_handle)
+#endif
 		return false;
+
+#if IS_ENABLED(CONFIG_OPLUS_TYPEC_SWITCH_I2C)
+	// add oplus typec switch
+	if (pdata->oplus_switch_handle) {
+		ret = typec_switch_switch_event(pdata->oplus_switch_handle, TYPEC_SWITCH_MIC_GND_SWAP);
+		if (ret == 0) {
+			return true;
+		}
+		return false;
+	}
+#endif
 
 #if IS_ENABLED(CONFIG_QCOM_WCD_USBSS_I2C)
 	if (wcd_mbhc_cfg.usbss_hsj_connect_enable)
@@ -3058,8 +3079,20 @@ static int msm_asoc_machine_probe(struct platform_device *pdev)
 		dev_dbg(&pdev->dev, "property %s not detected in node %s\n",
 			"wcd939x-i2c-handle", pdev->dev.of_node->full_name);
 
+#ifdef OPLUS_ARCH_EXTENDS
+	// add oplus typec switch
+	pdata->oplus_switch_handle = of_parse_phandle(pdev->dev.of_node,
+					"oplus-switch-handle", 0);
+	if (!pdata->oplus_switch_handle) {
+		dev_dbg(&pdev->dev, "property %s not detected in node %s\n",
+			"oplus-switch-handle", pdev->dev.of_node->full_name);
+	}
+	if ((pdata->wcd_usbss_handle) || (pdata->oplus_switch_handle))
+#else
 	if (pdata->wcd_usbss_handle)
+#endif
 		wcd_mbhc_cfg.swap_gnd_mic = msm_usbc_swap_gnd_mic;
+
 
 	ret = devm_snd_soc_register_card(&pdev->dev, card);
 	if (ret == -EPROBE_DEFER) {

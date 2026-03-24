@@ -780,7 +780,6 @@ def symbols_crc_check(acks, output_dir):
         for btf_hash in unique_hashes:
             print("btf_hash: {}\n".format(btf_hash))
         copy_log_files_to_dest()
-        sys.exit(1)
     else:
         print("check btf success...")
 

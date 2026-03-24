@@ -25,6 +25,7 @@
 #include <soc/oplus/system/oplus_project.h>
 extern unsigned int is_project(int project);
 bool dp_ctrl_enable;
+int oplus_dp_ctrl_gpio = 0;
 #endif /* OPLUS_FEATURE_DISPLAY */
 
 #define DP_AUX_ENUM_STR(x)		#x
@@ -980,6 +981,9 @@ struct dp_aux *dp_aux_get(struct device *dev, struct dp_catalog_aux *catalog,
 	dp_aux->ipc_log_context = ipc_log_context;
 
 #ifdef OPLUS_FEATURE_DISPLAY
+	oplus_dp_ctrl_gpio = of_get_named_gpio(dev->of_node, "oplus,dp-ctrl-gpio", 0);
+	DP_AUX_WARN(dp_aux, "this oplus project is not need dp_aux %d\n", oplus_dp_ctrl_gpio);
+
 	dp_ctrl_enable = of_property_read_bool(dev->of_node,
 			"oplus,dp-ctrl-enable");
 	DP_AUX_WARN(dp_aux, "oplus,dp-ctrl-enable, dp_ctrl_enable:%d\n",

@@ -25,6 +25,8 @@ _platform_map = {
         ],
         "dtbo_list": [
             # keep sorted
+            {"name": "fairlady-25821-canoe-overlay.dtbo"},
+            {"name": "fairlady-25871-canoe-overlay.dtbo"},
         ],
         "binary_compatible_with": ["alor", "alor-interposer"],
     },

@@ -16106,10 +16106,12 @@ static void cam_ife_mgr_dump_pf_data(
 			break;
 	}
 
-	if (g_ife_hw_mgr.hw_pid_support && (i == ctx->num_base || !*ctx_found))
+	if (g_ife_hw_mgr.hw_pid_support && (i == ctx->num_base || !*ctx_found)) {
 		CAM_INFO(CAM_ISP,
 			"This context does not cause pf:pid:%d ctx_id:%u",
 			pf_args->pf_smmu_info->pid, ctx->ctx_index);
+		return;
+	}
 
 pf_dump:
 	cam_ife_mgr_pf_dump(ctx);

@@ -34,6 +34,9 @@
 #include <linux/cpuhotplug.h>
 #include <linux/part_stat.h>
 
+#if IS_ENABLED(CONFIG_KCOMPRESSD)
+#include "kcompressd.h"
+#endif
 #include "zram_drv.h"
 
 #ifdef CONFIG_HYBRIDSWAP
@@ -1956,6 +1959,16 @@ static void zram_bio_write(struct zram *zram, struct bio *bio)
 	bio_endio(bio);
 }
 
+#if IS_ENABLED(CONFIG_KCOMPRESSD)
+static void zram_bio_write_callback(void *mem, struct bio *bio)
+{
+	struct zram *zram = (struct zram *)mem;
+
+	zram_bio_write(zram, bio);
+}
+#endif
+
+
 /*
  * Handler function for all zram I/O requests.
  */
@@ -1968,6 +1981,10 @@ static void zram_submit_bio(struct bio *bio)
 		zram_bio_read(zram, bio);
 		break;
 	case REQ_OP_WRITE:
+#if IS_ENABLED(CONFIG_KCOMPRESSD)
+		if (kcompressd_enabled() && !schedule_bio_write(zram, bio, zram_bio_write_callback))
+			break;
+#endif
 		zram_bio_write(zram, bio);
 		break;
 	case REQ_OP_DISCARD:
@@ -2502,6 +2519,10 @@ static int __init zram_init(void)
 		return -EBUSY;
 	}
 
+#if IS_ENABLED(CONFIG_KCOMPRESSD)
+	kcompressd_init();
+#endif
+
 	while (num_devices != 0) {
 		mutex_lock(&zram_index_mutex);
 		ret = zram_add();
@@ -2525,6 +2546,9 @@ out_error:
 
 static void __exit zram_exit(void)
 {
+#if IS_ENABLED(CONFIG_KCOMPRESSD)
+	kcompressd_exit();
+#endif
 	destroy_devices();
 }
 

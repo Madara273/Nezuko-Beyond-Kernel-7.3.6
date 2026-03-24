@@ -265,7 +265,7 @@ int oplus_panel_enable_post(struct dsi_panel *panel)
 
 	panel->oplus_panel.need_power_on_backlight = true;
 	panel->power_mode = SDE_MODE_DPMS_ON;
-
+	panel->oplus_panel.lut_refresh_rate = panel->cur_mode->timing.refresh_rate;
 	return rc;
 }
 
@@ -282,6 +282,7 @@ void oplus_panel_switch_pre(struct dsi_panel *panel)
 void oplus_panel_switch_post(struct dsi_panel *panel)
 {
 	/* pwm switch due to timming switch */
+	panel->oplus_panel.switch_fps_to_esd_timestamp = ktime_get();
 	oplus_panel_pwm_switch_timing_switch(panel);
 	oplus_panel_timing_switch_wait_te(panel);
 

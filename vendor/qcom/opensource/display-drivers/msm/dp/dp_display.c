@@ -960,9 +960,9 @@ static bool dp_display_send_hpd_event(struct dp_display_private *dp)
 #ifdef OPLUS_FEATURE_DISPLAY
 	if (dp_ctrl_enable) {
 		if (connector_status_disconnected == connector->status) {
-			DP_INFO("set gpio %d to low\n", OPLUS_DP_CONTROL_GPIO);
-			gpio_direction_output(OPLUS_AP_GPIO_OFFSET + OPLUS_DP_CONTROL_GPIO, 0);
-			gpio_set_value(OPLUS_AP_GPIO_OFFSET + OPLUS_DP_CONTROL_GPIO, 0);
+			DP_INFO("set gpio %d to low\n", oplus_dp_ctrl_gpio);
+			gpio_direction_output(oplus_dp_ctrl_gpio, 0);
+			gpio_set_value(oplus_dp_ctrl_gpio, 0);
 		}
 	}
 #endif /* OPLUS_FEATURE_DISPLAY */
@@ -1136,9 +1136,9 @@ static int dp_display_host_init(struct dp_display_private *dp)
 
 #ifdef OPLUS_FEATURE_DISPLAY
 	if (dp_ctrl_enable) {
-		DP_INFO("set gpio %d to high\n", OPLUS_DP_CONTROL_GPIO);
-		gpio_direction_output(OPLUS_AP_GPIO_OFFSET + OPLUS_DP_CONTROL_GPIO, 1);
-		gpio_set_value(OPLUS_AP_GPIO_OFFSET + OPLUS_DP_CONTROL_GPIO, 1);
+		DP_INFO("set gpio %d to high\n", oplus_dp_ctrl_gpio);
+		gpio_direction_output(oplus_dp_ctrl_gpio, 1);
+		gpio_set_value(oplus_dp_ctrl_gpio, 1);
 	}
 #endif /* OPLUS_FEATURE_DISPLAY */
 

@@ -2671,6 +2671,12 @@ void cam_smmu_buffer_tracker_putref(struct list_head *track_list)
 	list_for_each_entry_safe(buffer_tracker, temp, track_list, list) {
 		if (!buffer_tracker || !buffer_tracker->ref_count)
 			continue;
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+        if (buffer_tracker->list.next == NULL || buffer_tracker->list.prev == NULL) {
+            CAM_ERR(CAM_SMMU, "[SMMU_BT] Corrupted list node");
+            continue;
+        }
+#endif
 		if (refcount_dec_and_test(&buffer_tracker->ref_count->refcount))
 			CAM_ERR(CAM_SMMU,
 				"[SMMU_BT] Unexpected - buffer reference [fd: 0x%x ino: 0x%x cb: %s] zeroed prior to unmap invocation",

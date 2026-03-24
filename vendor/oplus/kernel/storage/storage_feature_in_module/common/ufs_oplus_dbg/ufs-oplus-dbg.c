@@ -745,9 +745,9 @@ static void create_devinfo_ufs(void *data, async_cookie_t c)
 	static char status_name[17] = "ufsplus_status";
 	int ret = 0;
 	struct ufs_hba *hba = NULL;
+	hba = shost_priv(sdev->host);
 #ifndef CONFIG_OPLUS_QCOM_UFS_DRIVER
 	struct ufs_mtk_host *host;
-	hba = shost_priv(sdev->host);
 	host = ufshcd_get_variant(hba);
 	if (host->host_id == 1) {
 		strncpy(version_name, "ufs_version_1", 13);
@@ -1275,11 +1275,21 @@ static void iostack_monitor_work(struct work_struct *work)
 							struct ufs_qcom_host,
 							iostack_work);
 	struct ufs_hba *hba = host->hba;
-	unsigned int hba_irqs = 0;
+	struct msi_desc *desc;
+	unsigned int irqs = 0;
 	unsigned int self_block = hba->host->host_self_blocked;
 
-	hba_irqs = kstat_irqs_usr(hba->irq);
-	pr_err("iostack:hba_irqs = %d, self-block = %d\n", hba_irqs, self_block);
+	if (hba->mcq_enabled) {
+		msi_lock_descs(hba->dev);
+		msi_for_each_desc(desc, hba->dev, MSI_DESC_ALL) {
+			irqs += kstat_irqs_usr(desc->irq);
+		}
+		msi_unlock_descs(hba->dev);
+	} else {
+		irqs = kstat_irqs_usr(hba->irq);
+	}
+
+	pr_err("iostack:irqs = %d, self-block = %d\n", irqs, self_block);
 	schedule_delayed_work(&host->iostack_work, IOSTACK_WORK_DELAY);
 }
 #else
@@ -1289,11 +1299,18 @@ static void iostack_monitor_work(struct work_struct *work)
 							struct ufs_mtk_host,
 							iostack_work);
 	struct ufs_hba *hba = host->hba;
+	unsigned int mcq_irqs = 0;
 	unsigned int hba_irqs = 0;
 	unsigned int self_block = hba->host->host_self_blocked;
+	u32 i;
 
 	hba_irqs = kstat_irqs_usr(hba->irq);
-	pr_err("iostack:hba_irqs = %d, self-block = %d\n", hba_irqs, self_block);
+	if (hba->mcq_enabled) {
+		for (i = 0; i < host->mcq_nr_intr; i++) {
+			mcq_irqs += kstat_irqs_usr(host->mcq_intr_info[i].irq);
+		}
+	}
+	pr_err("iostack:hba_irqs = %d, mcq_irqs = %d, self-block = %d\n", hba_irqs, mcq_irqs, self_block);
 	schedule_delayed_work(&host->iostack_work, IOSTACK_WORK_DELAY);
 }
 #endif
