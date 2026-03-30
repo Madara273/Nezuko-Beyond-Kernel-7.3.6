@@ -1754,7 +1754,6 @@ out:
 static void aw210_work_func(struct work_struct *aw210_work)
 {
 	u8 ret = 0,val = 0;
-	int i = 0;
 	struct aw210xx *led = container_of(aw210_work, struct aw210xx,aw210_led_work.work);
 
 	AW_LOG("aw210_work_func enter\n");
@@ -1769,14 +1768,7 @@ static void aw210_work_func(struct work_struct *aw210_work)
 			if (ret) {
 				dev_err(&led->i2c->dev, "%s reset failed :[%d]\n",__func__,ret);
 			}
-			for (i = 0; i < 3; i++) {
-				aw210xx_brightness(aw210xx_g_chip[0][i]);
-			}
-			if (led_default->led_groups_num == 8) {
-				for (i = 0; i < 3; i++) {
-					aw210xx_brightness(aw210xx_g_chip[1][i]);
-				}
-			}
+			aw210xx_brightness(aw210xx_g_chip[0][0]);
 		} else {
 			led_default->esd_flag = false;
 		}
