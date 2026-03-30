@@ -233,6 +233,7 @@ struct oplus_panel {
 	bool is_apl_read_support;
 	bool white_point_compensation_enabled;
 	bool lut_enabled;
+	bool aod_backlight_async;
 
 	/* ---------------- apollo variate ---------------- */
 	bool is_switching;

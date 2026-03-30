@@ -2997,7 +2997,6 @@
 
 		qcom,bypass-pbl-rst-wa;
 		qcom,max-cpus = <8>;
-		qcom,enforce-high-irq-cpus;
 
 		msi-parent = <&gic_its 0x60>;
 
@@ -3917,7 +3916,7 @@
 		reg = <0x0 0x80000000 0x0 0xe00000>;
 	};
 
-	hypervisor_extended_heap_mem: hypervisor_extended_heap_region@80e00000 {
+	reserved: reserved_region@80e00000 {
 		no-map;
 		reg = <0x0 0x80e00000 0x0 0x400000>;
 	};
@@ -3926,6 +3925,14 @@
 	cpucp_pdp_mem: cpucp_pdp_region@81200000 {
 		no-map;
 		reg = <0x0 0x81200000 0x0 0x200000>;
+	};
+
+	non_secure_display_memory: non_secure_display_region {
+		compatible = "shared-dma-pool";
+		reusable;
+		alloc-ranges = <0x0 0x00000000 0x0 0xffffffff>;
+		size = <0x0 0xc800000>;
+		alignment = <0x0 0x400000>;
 	};
 
 	qseecom_mem: qseecom_region {
@@ -4152,6 +4159,11 @@
 		reg = <0x0 0xa1400000 0x0 0x5000000>;
 	};
 
+        hypervisor_extended_heap_mem: hypervisor_extended_heap_region@0xc3dd0000 {
+		no-map;
+		reg = <0x0 0xc3dd0000 0x0 0xa30000>;
+        };
+
 	/* UEFI region at 0xc4800000 is reclaimed by Linux */
 
 	/* Linux kernel image is loaded at 0xc7800000 */
@@ -4207,14 +4219,6 @@
 		reusable;
 		alignment = <0x0 0x400000>;
 		size = <0x0 0x400000>;
-	};
-
-	non_secure_display_memory: non_secure_display_region {
-		compatible = "shared-dma-pool";
-		reusable;
-		alloc-ranges = <0x0 0x00000000 0x0 0xffffffff>;
-		size = <0x0 0xc800000>;
-		alignment = <0x0 0x400000>;
 	};
 
 	adsp_mem_heap: adsp_heap_region {

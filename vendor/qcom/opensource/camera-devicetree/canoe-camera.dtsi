@@ -1352,7 +1352,7 @@
 		msm_cam_smmu_ife: msm_cam_smmu_ife {
 			compatible = "qcom,msm-cam-smmu-cb";
 			iommus = <&apps_smmu 0x1C00 0x00>;
-			qcom,iommu-faults = "stall-disable", "non-fatal";
+			qcom,iommu-faults = "non-fatal";
 			dma-coherent;
 			cam-smmu-label = "ife";
 			multiple-client-devices;
@@ -1381,7 +1381,7 @@
 			compatible = "qcom,msm-cam-smmu-cb";
 			iommus = <&apps_smmu 0x18A0 0x00>;
 			cam-smmu-label = "jpeg";
-			qcom,iommu-faults = "stall-disable", "non-fatal";
+			qcom,iommu-faults = "non-fatal";
 			dma-coherent;
 			memory-region = <&cam_smmu_jpeg_resv_region>;
 			cam_smmu_jpeg_resv_region: cam_smmu_jpeg_resv_region {
@@ -1412,7 +1412,7 @@
 			cam-smmu-label = "icp", "icp1";
 			multiple-client-devices;
 			multiple-same-region-clients = "icp", "icp1";
-			qcom,iommu-faults = "stall-disable", "non-fatal";
+			qcom,iommu-faults = "non-fatal";
 			dma-coherent;
 			memory-region = <&cam_smmu_icp_resv_region>;
 			cam_smmu_icp_resv_region: cam_smmu_icp_resv_region {
@@ -1573,7 +1573,7 @@
 			compatible = "qcom,msm-cam-smmu-cb";
 			iommus = <&apps_smmu 0x1860 0x00>;
 			cam-smmu-label = "rt-cdm";
-			qcom,iommu-faults = "stall-disable", "non-fatal";
+			qcom,iommu-faults = "non-fatal";
 			dma-coherent;
 			multiple-client-devices;
 			memory-region = <&cam_smmu_cdm_resv_region>;

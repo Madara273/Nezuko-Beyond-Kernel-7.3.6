@@ -333,6 +333,7 @@ struct oplus_pps {
 	struct oplus_chg_strategy *oplus_curve_strategy;
 	struct oplus_chg_strategy *third_curve_strategy;
 	struct oplus_chg_strategy *strategy;
+	struct oplus_chg_strategy *vfa_strategy;
 
 	struct oplus_chg_strategy *oplus_lcf_strategy;
 	struct oplus_chg_strategy *third_lcf_strategy;
@@ -1156,6 +1157,21 @@ static int oplus_pps_cp_adc_enable(struct oplus_pps *chip, bool en)
 }
 
 __maybe_unused
+static int oplus_pps_cp_get_adc_enable(struct oplus_pps *chip, bool *en)
+{
+	int rc = 0;
+
+	if (chip->cp_ic == NULL) {
+		chg_err("cp_ic is NULL\n");
+		return -ENODEV;
+	}
+
+	rc = oplus_chg_ic_func(chip->cp_ic, OPLUS_IC_FUNC_CP_GET_ADC_ENABLE, en);
+
+	return rc;
+}
+
+__maybe_unused
 static int oplus_pps_cp_reg_dump(struct oplus_pps *chip)
 {
 	int rc;
@@ -1517,6 +1533,62 @@ static void oplus_pps_charge_btb_allow_check(struct oplus_pps *chip)
 	}
 }
 
+static int oplus_pps_parse_vfa_strategy(struct oplus_pps *chip)
+{
+	struct device_node *vfa_node;
+
+	vfa_node = of_parse_phandle(oplus_get_node_by_type(chip->dev->of_node), "oplus,pps_vfa_strategy", 0);
+	if (!vfa_node) {
+		chg_info("pps_vfa_strategy not found, skip vfa strategy\n");
+		return 0;
+	}
+
+	chip->vfa_strategy = oplus_chg_strategy_alloc_by_node("vfa_strategy", vfa_node);
+	of_node_put(vfa_node);
+	if (IS_ERR_OR_NULL(chip->vfa_strategy)) {
+		chg_info("pps_vfa_strategy alloc fail, rc=%ld", PTR_ERR(chip->vfa_strategy));
+		chip->vfa_strategy = NULL;
+		return -EFAULT;
+	}
+
+	return 0;
+}
+
+static void oplus_pps_vfa_reset(struct oplus_pps *chip)
+{
+	if (chip->vfa_strategy)
+		oplus_chg_strategy_set_process_data(chip->vfa_strategy, "reset", 0);
+	vote(chip->pps_not_allow_votable, VFA_VOTER, false, 0, false);
+}
+
+static void oplus_pps_vfa_allow(struct oplus_pps *chip, bool do_init)
+{
+	int rc;
+	int allow_fastchg = 1;
+
+	if (!chip->vfa_strategy)
+		goto done;
+
+	if (do_init) {
+		rc = oplus_chg_strategy_init(chip->vfa_strategy);
+		if (rc < 0) {
+			chg_err("vfa_strategy init fail, rc=%d\n", rc);
+			allow_fastchg = 1;
+			goto done;
+		}
+	}
+
+	rc = oplus_chg_strategy_get_data(chip->vfa_strategy, &allow_fastchg);
+	if (rc < 0) {
+		chg_err("vfa_strategy get fail, rc=%d\n", rc);
+		allow_fastchg = 1;
+		goto done;
+	}
+
+done:
+	vote(chip->pps_not_allow_votable, VFA_VOTER, !allow_fastchg, 1, false);
+}
+
 static void oplus_pps_offset_current_temp_range(struct oplus_pps *chip, int up_thr_offset, int down_thr_offset)
 {
 	int vbat_temp_cur;
@@ -1609,6 +1681,9 @@ static bool oplus_pps_charge_allow_check(struct oplus_pps *chip)
 	}
 
 	oplus_pps_charge_btb_allow_check(chip);
+
+	if (is_client_vote_enabled(chip->pps_not_allow_votable, VFA_VOTER))
+		oplus_pps_vfa_allow(chip, false);
 
 	return !chip->pps_not_allow;
 }
@@ -1814,6 +1889,7 @@ static void oplus_pps_switch_check_work(struct work_struct *work)
 	int wired_type;
 	int local_time_ms;
 	int delta_time;
+	bool enable_adc = false;
 
 	rc = oplus_cpa_switch_start(chip->cpa_topic, CHG_PROTOCOL_PPS);
 	if (rc < 0) {
@@ -1934,6 +2010,7 @@ static void oplus_pps_switch_check_work(struct work_struct *work)
 	}
 	vote(chip->pps_curr_votable, BASE_MAX_VOTER, true, max_curr, false);
 	oplus_pps_variables_init(chip);
+	oplus_pps_vfa_allow(chip, true);
 	if (!oplus_pps_charge_allow_check(chip)) {
 		chg_info("pps charge not allow, exit pps mode\n");
 		goto exit;
@@ -1956,8 +2033,20 @@ static void oplus_pps_switch_check_work(struct work_struct *work)
 	}
 	chip->cp_work_mode = cp_mode;
 	oplus_pps_set_ic_pps_curr_vote(chip, cp_mode);
-	oplus_pps_cp_adc_enable(chip, true);
 	oplus_pps_cp_watchdog_enable(chip, CP_WATCHDOG_TIMEOUT_5S);
+
+	rc = oplus_pps_cp_adc_enable(chip, true);
+	if (rc < 0)
+		chg_err("enable the adc failed, rc = %d\n", rc);
+
+	rc = oplus_pps_cp_get_adc_enable(chip, &enable_adc);
+	if ((rc != -ENOTSUPP) && (rc < 0 || enable_adc == false)) {
+		chg_err("adc is not enabled, rc = %d\n", rc);
+		rc = oplus_pps_cp_adc_enable(chip, true);
+		if (rc < 0 && rc != -ENOTSUPP)
+			chg_err("enable the adc failed, rc = %d\n", rc);
+	}
+
 	rc = oplus_pps_cp_get_iin(chip, &max_curr);
 	if (rc == -ENOTSUPP) {
 		chip->support_cp_ibus = false;
@@ -2133,6 +2222,7 @@ static int oplus_pps_charge_start(struct oplus_pps *chip)
 
 					retry_count = 0;
 					oplus_pps_set_charging(chip, true);
+					oplus_pps_vfa_reset(chip);
 					if (chip->led_on && chip->adapter_max_curr > LED_ON_SYS_CONSUME_MA &&
 					    chip->pps_charging && !chip->support_cp_ibus)
 						vote(chip->pps_curr_votable, LED_ON_VOTER, true,
@@ -3047,7 +3137,7 @@ static void oplus_pps_update_low_curr_full(struct oplus_pps *chip)
 	if (!chip->oplus_pps_adapter)
 		return;
 
-	if (oplus_get_chg_spec_version() == OPLUS_CHG_SPEC_VER_V3P7) {
+	if (oplus_get_chg_spec_version() >= OPLUS_CHG_SPEC_VER_V3P7) {
 		if (chip->oplus_pps_adapter)
 			rc = oplus_chg_strategy_get_data(chip->oplus_lcf_strategy, &ret_val);
 		else
@@ -3961,6 +4051,7 @@ static void oplus_pps_wired_online_work(struct work_struct *work)
 				msecs_to_jiffies(WAIT_BC1P2_GET_TYPE));
 			WRITE_ONCE(chip->disconnect_change, false);
 		}
+		oplus_pps_vfa_reset(chip);
 	}
 }
 
@@ -4317,6 +4408,8 @@ static void oplus_pps_cpa_subs_callback(struct mms_subscribe *subs,
 			oplus_mms_get_item_data(chip->cpa_topic, id, &data,
 						false);
 			chg_err("type=%d", data.intval);
+			if (chip->cpa_current_type == CHG_PROTOCOL_PPS && data.intval != CHG_PROTOCOL_PPS)
+				oplus_pps_vfa_reset(chip);
 			chip->cpa_current_type = data.intval;
 			if (chip->cpa_current_type == CHG_PROTOCOL_PPS)
 				schedule_delayed_work(&chip->switch_check_work, 0);
@@ -6212,6 +6305,8 @@ static int oplus_pps_probe(struct platform_device *pdev)
 
 	oplus_pps_parse_lcf_strategy_dt(chip);
 
+	oplus_pps_parse_vfa_strategy(chip);
+
 	name = of_get_oplus_chg_ic_name(pdev->dev.of_node, "oplus,cp_ic", 0);
 	oplus_chg_ic_wait_ic(name, oplus_pps_cp_ic_reg_callback, chip);
 	if (of_property_read_bool(chip->dev->of_node, "oplus,impedance_unit")) {
@@ -6276,6 +6371,8 @@ static int oplus_pps_remove(struct platform_device *pdev)
 		oplus_mms_unsubscribe(chip->retention_subs);
 	if (!IS_ERR_OR_NULL(chip->plc_subs))
 		oplus_mms_unsubscribe(chip->plc_subs);
+	if (chip->vfa_strategy != NULL)
+		oplus_chg_strategy_release(chip->vfa_strategy);
 	if (chip->oplus_curve_strategy != NULL)
 		oplus_chg_strategy_release(chip->oplus_curve_strategy);
 	if (chip->third_curve_strategy != NULL)

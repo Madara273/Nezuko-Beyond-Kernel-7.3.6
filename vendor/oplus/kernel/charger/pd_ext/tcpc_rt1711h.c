@@ -1202,7 +1202,8 @@ static int rt1711_tcpc_deinit(struct tcpc_device *tcpc)
 	rt1711_i2c_write8(tcpc, RT1711H_REG_INTRST_CTRL, RT1711H_REG_INTRST_SET(true, 0));
 #endif
 
-	if (chip->chip_id == SC2150A_DID) {
+	pr_info("%s shutdown\n", __func__);
+	if (chip->chip_id == SC2150A_DID || chip->chip_id == CPS8851_DID) {
 		msleep(PD_CCOPEN_TIMER);
 		rt1711_i2c_write8(tcpc, RT1711H_REG_SWRESET, 1);
 	}

@@ -332,6 +332,7 @@ int oplus_display_set_power(struct drm_connector *connector,
 			oplus_ofp_power_mode_handle(display, power_mode);
 		}
 #endif /* OPLUS_FEATURE_DISPLAY_ONSCREENFINGERPRINT */
+		oplus_panel_event_data_notifier_trigger(display->panel, DRM_PANEL_EVENT_BLANK_LP, power_mode, true);
 		break;
 
 	case SDE_MODE_DPMS_ON:
@@ -2100,9 +2101,14 @@ void oplus_panel_timing_switch_lut_set(struct dsi_panel *panel)
 		if (rc) {
 			OPLUS_DSI_ERR("failed to send DSI_CMD_ESD_SWITCH_PAGE, rc=%d\n", rc);
 		}
-		panel->oplus_panel.lut_refresh_rate = refresh_rate;
 	}
 
+	return;
+}
+
+void oplus_panel_timing_switch_lut_post(struct dsi_panel *panel)
+{
+	panel->oplus_panel.lut_refresh_rate = panel->cur_mode->timing.refresh_rate;
 	return;
 }
 
@@ -2116,6 +2122,16 @@ void oplus_panel_timing_switch_wait_te(struct dsi_panel *panel)
 	if (panel->oplus_panel.wait_te_config & BIT(1)) {
 		if (panel->cur_mode->timing.refresh_rate == 90)
 			oplus_need_to_sync_te(panel);
+	}
+	if (panel->oplus_panel.wait_te_config & BIT(2)) {
+		if (panel->oplus_panel.lut_refresh_rate == 165) {
+			if(panel->cur_mode->timing.refresh_rate == 60) {
+				usleep_range(6000, 6100);
+			} else {
+				usleep_range(3000, 3100);
+			}
+			OPLUS_DSI_INFO("timing_switch cmd after sending there will be a delay\n");
+		}
 	}
 
 	return;

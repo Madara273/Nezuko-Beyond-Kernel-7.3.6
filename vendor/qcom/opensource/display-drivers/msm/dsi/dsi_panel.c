@@ -413,7 +413,11 @@ static int dsi_panel_reset(struct dsi_panel *panel)
 	}
 
 	for (i = 0; i < r_config->count; i++) {
+#ifdef OPLUS_FEATURE_DISPLAY
+		oplus_panel_gpio_set_value(r_config->reset_gpio,
+#else /* OPLUS_FEATURE_DISPLAY */
 		gpio_set_value(r_config->reset_gpio,
+#endif /* OPLUS_FEATURE_DISPLAY */
 			       r_config->sequence[i].level);
 
 
@@ -613,7 +617,7 @@ int dsi_panel_power_off(struct dsi_panel *panel)
 			!strcmp(panel->name, "AE174 P 1 A0037 dsc cmd mode panel")) {
 			usleep_range(3*1000, 3*1000 + 10);
 		}
-		gpio_set_value(panel->reset_config.reset_gpio, 0);
+		oplus_panel_gpio_set_value(panel->reset_config.reset_gpio, 0);
 	}
 #else /* OPLUS_FEATURE_DISPLAY */
 		gpio_set_value(panel->reset_config.reset_gpio, 0);

@@ -3506,7 +3506,6 @@ static void cam_vfe_bus_ver3_handle_output_resource_violation(
 			}
 		}
 	}
-
 }
 
 static void cam_vfe_check_violations_out_dyn(

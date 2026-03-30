@@ -113,18 +113,33 @@
 				qcom,mdss-dsi-on-command=[
 					/* DSC Setting, 10bit, DSCv1.2, SCRv4 */
 					39 00 00 40 00 00 5A 9E 12 00 00 AB 30 80 08 C8 09
-									     B0 01 19 04 D8 04 D8 02 00 04
-									     09 00 20 1C D2 00 11 00 0F 00
-									     6E 00 29 18 00 11 00 07 10 20
-									     00 06 0F 0F 33 0E 1C 2A 38 46
-									     54 62 69 70 77 79 7B 7D 7E 02
-									     02 22 00 2A 40 2A BE 3A FC 3A
-									     FA 3A F8 3B 38 3B 78 3B B6 4B
-									     B6 4B F4 4B F4 6C 34 84 74 00
+										 B0 01 19 04 D8 04 D8 02 00 04
+										 09 00 20 1C D2 00 11 00 0F 00
+										 6E 00 29 18 00 11 00 07 10 20
+										 00 06 0F 0F 33 0E 1C 2A 38 46
+										 54 62 69 70 77 79 7B 7D 7E 02
+										 02 22 00 2A 40 2A BE 3A FC 3A
+										 FA 3A F8 3B 38 3B 78 3B B6 4B
+										 B6 4B F4 4B F4 6C 34 84 74 00
 					15 00 00 00 00 00 02 9D 01
+					/* Panel Setting */
+					39 00 00 40 00 00 03 F0 5A 5A
+					39 00 00 40 00 00 03 F1 5A 5A
+					15 00 00 40 00 00 02 D0 08
+					39 00 00 40 00 00 06 F4 BA 8B 1C 01 A7
+					39 00 00 40 00 00 03 F1 A5 A5
+					39 00 00 00 00 00 03 F0 A5 A5
+					/* PMIC_RESET Setting */
+					39 00 00 40 00 00 03 F0 5A 5A
+					39 00 00 40 00 00 03 F1 5A 5A
+					15 00 00 40 00 00 02 D0 08
+					39 00 00 40 00 00 04 B0 00 0A B1
+					15 00 00 40 00 00 02 B1 00
+					39 00 00 40 00 00 03 F1 A5 A5
+					39 00 00 00 00 00 03 F0 A5 A5
 
 					/* sleep out */
-					05 00 00 00 78 00 01 11
+					05 00 00 00 C8 00 01 11
 					/* TE ON */
 					15 00 00 00 00 00 02 35 00
 					/* CASET/PASET SETING */
@@ -194,11 +209,11 @@
 					/* EE esd */
 					39 00 00 40 00 00 03 F0 5A 5A
 					15 00 00 40 00 00 02 E5 15
-					39 00 00 40 00 00 04 ED 00 41 60
+					39 00 00 40 00 00 05 ED 02 41 60 0D
 					39 00 00 40 00 00 04 B0 00 59 F4
-					15 00 00 40 00 00 02 F4 10
+					15 00 00 40 00 00 02 F4 50
 					39 00 00 40 00 00 04 B0 00 5F F4
-					15 00 00 40 00 00 02 F4 02
+					15 00 00 40 00 00 02 F4 22
 					39 00 00 00 00 00 03 F0 A5 A5
 					/* display on */
 					05 00 00 00 00 00 01 29
@@ -208,6 +223,9 @@
 					39 00 00 00 00 00 03 F0 A5 A5
 				];
 				qcom,dsi-panel-date-switch-command = [
+					39 00 00 00 00 00 03 F0 5A 5A
+				];
+				qcom,mdss-dsi-esd-switch-page-command = [
 					39 00 00 00 00 00 03 F0 5A 5A
 				];
 				qcom,mdss-dsi-off-command = [
@@ -257,7 +275,7 @@
 					15 00 00 40 00 00 02 60 02
 					39 00 00 00 00 00 03 F0 A5 A5
 
-                ];
+				];
 				qcom,mdss-dsi-ultra-low-power-aod-off-command = [
 					39 00 00 40 00 00 03 F0 5A 5A
 					15 00 00 40 00 00 02 60 00
@@ -304,6 +322,7 @@
 				qcom,mdss-dsi-timing-switch-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-on-command-state = "dsi_lp_mode";
 				qcom,mdss-dsi-off-command-state = "dsi_hs_mode";
+				qcom,mdss-dsi-esd-switch-page-command-state = "dsi_hs_mode";
 				qcom,dsi-panel-date-switch-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-default-switch-page-command-state = "dsi_lp_mode";
 
@@ -383,18 +402,33 @@
 				qcom,mdss-dsi-on-command=[
 					/* DSC Setting, 10bit, DSCv1.2, SCRv4 */
 					39 00 00 40 00 00 5A 9E 12 00 00 AB 30 80 08 C8 09
-									     B0 01 19 04 D8 04 D8 02 00 04
-									     09 00 20 1C D2 00 11 00 0F 00
-									     6E 00 29 18 00 11 00 07 10 20
-									     00 06 0F 0F 33 0E 1C 2A 38 46
-									     54 62 69 70 77 79 7B 7D 7E 02
-									     02 22 00 2A 40 2A BE 3A FC 3A
-									     FA 3A F8 3B 38 3B 78 3B B6 4B
-									     B6 4B F4 4B F4 6C 34 84 74 00
+										 B0 01 19 04 D8 04 D8 02 00 04
+										 09 00 20 1C D2 00 11 00 0F 00
+										 6E 00 29 18 00 11 00 07 10 20
+										 00 06 0F 0F 33 0E 1C 2A 38 46
+										 54 62 69 70 77 79 7B 7D 7E 02
+										 02 22 00 2A 40 2A BE 3A FC 3A
+										 FA 3A F8 3B 38 3B 78 3B B6 4B
+										 B6 4B F4 4B F4 6C 34 84 74 00
 					15 00 00 00 00 00 02 9D 01
+					/* Panel Setting */
+					39 00 00 40 00 00 03 F0 5A 5A
+					39 00 00 40 00 00 03 F1 5A 5A
+					15 00 00 40 00 00 02 D0 08
+					39 00 00 40 00 00 06 F4 BA 8B 1C 01 A7
+					39 00 00 40 00 00 03 F1 A5 A5
+					39 00 00 00 00 00 03 F0 A5 A5
+					/* PMIC_RESET Setting */
+					39 00 00 40 00 00 03 F0 5A 5A
+					39 00 00 40 00 00 03 F1 5A 5A
+					15 00 00 40 00 00 02 D0 08
+					39 00 00 40 00 00 04 B0 00 0A B1
+					15 00 00 40 00 00 02 B1 00
+					39 00 00 40 00 00 03 F1 A5 A5
+					39 00 00 00 00 00 03 F0 A5 A5
 
 					/* sleep out */
-					05 00 00 00 78 00 01 11
+					05 00 00 00 C8 00 01 11
 					/* TE ON */
 					15 00 00 00 00 00 02 35 00
 					/* CASET/PASET SETING */
@@ -464,11 +498,11 @@
 					/* EE esd */
 					39 00 00 40 00 00 03 F0 5A 5A
 					15 00 00 40 00 00 02 E5 15
-					39 00 00 40 00 00 04 ED 00 41 60
+					39 00 00 40 00 00 05 ED 02 41 60 0D
 					39 00 00 40 00 00 04 B0 00 59 F4
-					15 00 00 40 00 00 02 F4 10
+					15 00 00 40 00 00 02 F4 50
 					39 00 00 40 00 00 04 B0 00 5F F4
-					15 00 00 40 00 00 02 F4 02
+					15 00 00 40 00 00 02 F4 22
 					39 00 00 00 00 00 03 F0 A5 A5
 					/* display on */
 					05 00 00 00 00 00 01 29
@@ -479,6 +513,9 @@
 				];
 
 				qcom,dsi-panel-date-switch-command = [
+					39 00 00 00 00 00 03 F0 5A 5A
+				];
+				qcom,mdss-dsi-esd-switch-page-command = [
 					39 00 00 00 00 00 03 F0 5A 5A
 				];
 				qcom,mdss-dsi-off-command = [
@@ -527,7 +564,7 @@
 					15 00 00 40 00 00 02 60 02
 					39 00 00 00 00 00 03 F0 A5 A5
 
-                ];
+				];
 				qcom,mdss-dsi-ultra-low-power-aod-off-command = [
 					39 00 00 40 00 00 03 F0 5A 5A
 					15 00 00 40 00 00 02 60 00
@@ -574,6 +611,7 @@
 				qcom,mdss-dsi-timing-switch-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-on-command-state = "dsi_lp_mode";
 				qcom,mdss-dsi-off-command-state = "dsi_hs_mode";
+				qcom,mdss-dsi-esd-switch-page-command-state = "dsi_hs_mode";
 				qcom,dsi-panel-date-switch-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-default-switch-page-command-state = "dsi_lp_mode";
 
@@ -655,18 +693,33 @@
 				qcom,mdss-dsi-on-command=[
 					/* DSC Setting, 10bit, DSCv1.2, SCRv4 */
 					39 00 00 40 00 00 5A 9E 12 00 00 AB 30 80 08 C8 09
-									     B0 01 19 04 D8 04 D8 02 00 04
-									     09 00 20 1C D2 00 11 00 0F 00
-									     6E 00 29 18 00 11 00 07 10 20
-									     00 06 0F 0F 33 0E 1C 2A 38 46
-									     54 62 69 70 77 79 7B 7D 7E 02
-									     02 22 00 2A 40 2A BE 3A FC 3A
-									     FA 3A F8 3B 38 3B 78 3B B6 4B
-									     B6 4B F4 4B F4 6C 34 84 74 00
+										 B0 01 19 04 D8 04 D8 02 00 04
+										 09 00 20 1C D2 00 11 00 0F 00
+										 6E 00 29 18 00 11 00 07 10 20
+										 00 06 0F 0F 33 0E 1C 2A 38 46
+										 54 62 69 70 77 79 7B 7D 7E 02
+										 02 22 00 2A 40 2A BE 3A FC 3A
+										 FA 3A F8 3B 38 3B 78 3B B6 4B
+										 B6 4B F4 4B F4 6C 34 84 74 00
 					15 00 00 00 00 00 02 9D 01
+					/* Panel Setting */
+					39 00 00 40 00 00 03 F0 5A 5A
+					39 00 00 40 00 00 03 F1 5A 5A
+					15 00 00 40 00 00 02 D0 08
+					39 00 00 40 00 00 06 F4 BA 8B 1C 01 A7
+					39 00 00 40 00 00 03 F1 A5 A5
+					39 00 00 00 00 00 03 F0 A5 A5
+					/* PMIC_RESET Setting */
+					39 00 00 40 00 00 03 F0 5A 5A
+					39 00 00 40 00 00 03 F1 5A 5A
+					15 00 00 40 00 00 02 D0 08
+					39 00 00 40 00 00 04 B0 00 0A B1
+					15 00 00 40 00 00 02 B1 00
+					39 00 00 40 00 00 03 F1 A5 A5
+					39 00 00 00 00 00 03 F0 A5 A5
 
 					/* sleep out */
-					05 00 00 00 78 00 01 11
+					05 00 00 00 C8 00 01 11
 					/* TE ON */
 					15 00 00 00 00 00 02 35 00
 					/* CASET/PASET SETING */
@@ -737,11 +790,11 @@
 					/* EE esd */
 					39 00 00 40 00 00 03 F0 5A 5A
 					15 00 00 40 00 00 02 E5 15
-					39 00 00 40 00 00 04 ED 00 41 60
+					39 00 00 40 00 00 05 ED 02 41 60 0D
 					39 00 00 40 00 00 04 B0 00 59 F4
-					15 00 00 40 00 00 02 F4 10
+					15 00 00 40 00 00 02 F4 50
 					39 00 00 40 00 00 04 B0 00 5F F4
-					15 00 00 40 00 00 02 F4 02
+					15 00 00 40 00 00 02 F4 22
 					39 00 00 00 00 00 03 F0 A5 A5
 					/* display on */
 					05 00 00 00 00 00 01 29
@@ -752,6 +805,9 @@
 				];
 
 				qcom,dsi-panel-date-switch-command = [
+					39 00 00 00 00 00 03 F0 5A 5A
+				];
+				qcom,mdss-dsi-esd-switch-page-command = [
 					39 00 00 00 00 00 03 F0 5A 5A
 				];
 				qcom,mdss-dsi-off-command = [
@@ -801,7 +857,7 @@
 					15 00 00 40 00 00 02 60 02
 					39 00 00 00 00 00 03 F0 A5 A5
 
-                ];
+				];
 				qcom,mdss-dsi-ultra-low-power-aod-off-command = [
 					39 00 00 40 00 00 03 F0 5A 5A
 					15 00 00 40 00 00 02 60 00
@@ -848,6 +904,7 @@
 				qcom,mdss-dsi-timing-switch-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-on-command-state = "dsi_lp_mode";
 				qcom,mdss-dsi-off-command-state = "dsi_hs_mode";
+				qcom,mdss-dsi-esd-switch-page-command-state = "dsi_hs_mode";
 				qcom,dsi-panel-date-switch-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-default-switch-page-command-state = "dsi_lp_mode";
 
@@ -1409,13 +1466,12 @@
 	qcom,mdss-dsi-panel-status-command = [
 		06 00 00 00 00 00 01 0A
 		06 00 00 00 00 00 01 0E
-		06 00 00 00 00 00 01 EE
 	];
 	qcom,mdss-dsi-panel-status-command-state = "dsi_lp_mode";
 	qcom,mdss-dsi-panel-status-value = <
-		0x9F 0x80 0x00 0x00
+		0x9F 0x80
 	>;
-	qcom,mdss-dsi-panel-status-read-length = <1 1 2>;
+	qcom,mdss-dsi-panel-status-read-length = <1 1>;
 	oplus,mdss-dsi-panel-status-match-modes = <0x00000000>;
 
 	/* MIPI ERR check config */

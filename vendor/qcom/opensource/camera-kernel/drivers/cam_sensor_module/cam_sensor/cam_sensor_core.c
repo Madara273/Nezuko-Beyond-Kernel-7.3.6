@@ -1334,6 +1334,12 @@ int cam_sensor_match_id(struct cam_sensor_ctrl_t *s_ctrl)
 	}
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
 	oplus_get_sensor_gpio_status(s_ctrl);
+	int ret = 0;
+	ret = oplus_sensor_special_config(s_ctrl);
+	if (ret < 0) {
+		CAM_ERR(CAM_SENSOR, "oplus_sensor_special_config failed ret:%d", ret);
+		return -EINVAL;
+	}
 #endif
 	rc = camera_io_dev_read(
 		&(s_ctrl->io_master_info),

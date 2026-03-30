@@ -3987,10 +3987,12 @@ int oplus_ofp_aod_off_backlight_recovery(void *sde_encoder_virt)
 	if (last_aod_layer_status && !new_aod_layer_status) {
 		OFP_INFO("recovery backlight level = %d after aod layer disappear\n", display->panel->bl_config.bl_level);
 		mutex_lock(&display->panel->panel_lock);
+		display->panel->oplus_panel.aod_backlight_async = true;
 		rc = dsi_panel_set_backlight(display->panel, display->panel->bl_config.bl_level);
 		if (rc) {
 			OFP_ERR("unable to set backlight\n");
 		}
+		display->panel->oplus_panel.aod_backlight_async = false;
 		mutex_unlock(&display->panel->panel_lock);
 	}
 

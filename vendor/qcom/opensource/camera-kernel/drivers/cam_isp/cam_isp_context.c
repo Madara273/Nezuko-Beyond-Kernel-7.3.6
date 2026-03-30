@@ -3322,12 +3322,27 @@ static int __cam_isp_ctx_handle_buf_done_verify_addr(
 	bool irq_delay_detected = false;
 	struct cam_ctx_request *req;
 	struct cam_ctx_request *next_req = NULL;
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	struct cam_isp_ctx_req *req_isp;
+#endif
 	struct cam_context *ctx = ctx_isp->base;
 
 	if (list_empty(&ctx->active_req_list)) {
 		return __cam_isp_ctx_check_deferred_buf_done(
 			ctx_isp, done, bubble_state);
 	}
+
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	if (!list_empty(&ctx->wait_req_list)) {
+		req = list_first_entry(&ctx->wait_req_list, struct cam_ctx_request, list);
+		req_isp = (struct cam_isp_ctx_req *) req->req_priv;
+		if (__cam_isp_ctx_check_buf_done_match_for_request(ctx_isp,
+			req_isp, done, ctx_isp->frmhdr_verify_buf_done)) {
+			return __cam_isp_ctx_check_deferred_buf_done(
+				ctx_isp, done, bubble_state);
+		}
+	}
+#endif
 
 	req = list_first_entry(&ctx->active_req_list,
 			struct cam_ctx_request, list);
@@ -3608,8 +3623,24 @@ static int __cam_isp_ctx_reg_upd_in_epoch_bubble_state(
 				CAM_REQ_MGR_SOF_EVENT_SUCCESS);
 		}
 	} else {
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+		if (!atomic_read(&ctx_isp->last_applied_default) || atomic_read(&ctx_isp->apply_in_progress))
+#else
 		if (!atomic_read(&ctx_isp->last_applied_default))
+#endif
 			atomic_set(&ctx_isp->unserved_rup, 1);
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+		CAM_WARN_RATE_LIMIT(CAM_ISP,
+			"ctx:%u Unexpected regupdate in activated Substate[%s] for frame_id:%lld",
+			"last_applied_default:%d, apply_in_progress: %d, unserved_rup:%d",
+			ctx_isp->base->ctx_id,
+			__cam_isp_ctx_substate_val_to_type(
+			ctx_isp->substate_activated),
+			ctx_isp->frame_id,
+			atomic_read(&ctx_isp->last_applied_default),
+			atomic_read(&ctx_isp->apply_in_progress),
+			atomic_read(&ctx_isp->unserved_rup));
+#else
 		CAM_WARN_RATE_LIMIT(CAM_ISP,
 			"ctx:%u Unexpected regupdate in activated Substate[%s] for frame_id:%lld",
 			"last_applied_default:%d, unserved_rup:%d",
@@ -3619,9 +3650,15 @@ static int __cam_isp_ctx_reg_upd_in_epoch_bubble_state(
 			ctx_isp->frame_id,
 			atomic_read(&ctx_isp->last_applied_default),
 			atomic_read(&ctx_isp->unserved_rup));
+#endif
 
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+		/* Other functions should handle this */
+		if (!atomic_read(&ctx_isp->apply_in_progress))
+			atomic_set(&ctx_isp->last_applied_default, 0);
+#else
 		atomic_set(&ctx_isp->last_applied_default, 0);
-
+#endif
 		__cam_isp_ctx_send_sof_timestamp(ctx_isp, 0,
 			CAM_REQ_MGR_SOF_EVENT_SUCCESS);
 	}
@@ -7950,6 +7987,8 @@ static int __cam_isp_ctx_config_dev_in_top_state(
 	uint32_t                         packet_opcode = 0;
 	struct cam_isp_ch_ctx_fcg_config_internal *sfe_ch_ctx_fcg, *ife_ch_ctx_fcg;
 	struct cam_kmd_buf_info *kmd_buff = NULL;
+	struct cam_ctx_request            *cleanup_req = NULL;
+	struct cam_ctx_request            *temp_req = NULL;
 
 	CAM_DBG(CAM_ISP, "get free request object......ctx_idx: %u, link: 0x%x",
 		ctx->ctx_id, ctx->link_hdl);
@@ -8015,9 +8054,24 @@ static int __cam_isp_ctx_config_dev_in_top_state(
 	} else if ((packet_opcode == CAM_ISP_PACKET_INIT_DEV)
 		&& (packet->header.request_id <= ctx->last_flush_req)
 		&& ctx->last_flush_req && packet->header.request_id) {
+		/* Clean up any stale request at this point */
+		spin_lock_bh(&ctx->lock);
+		list_for_each_entry_safe(cleanup_req, temp_req, &ctx->pending_req_list, list) {
+			CAM_DBG(CAM_ISP, "Clearing request %llu, ctx_idx: %u, link: 0x%x",
+				cleanup_req->request_id, ctx->ctx_id, ctx->link_hdl);
+			list_del_init(&cleanup_req->list);
+			__cam_isp_ctx_move_req_to_free_list(ctx, cleanup_req);
+		}
+		spin_unlock_bh(&ctx->lock);
+
+		CAM_INFO(CAM_ISP, "post flushed [%d]", ctx_isp->num_inits_post_flush);
+		if (ctx_isp->num_inits_post_flush > 0)
+			ctx_isp->num_inits_post_flush--;
+
 		CAM_WARN(CAM_ISP,
-			"last flushed req is %lld, config dev(init) for req %lld, ctx_idx: %u, link: 0x%x",
-			ctx->last_flush_req, packet->header.request_id, ctx->ctx_id, ctx->link_hdl);
+			"last flushed req is %lld, config dev(init) for req %lld, ctx_idx: %u, link: 0x%x, post[%d]",
+			ctx->last_flush_req, packet->header.request_id, ctx->ctx_id, ctx->link_hdl,
+			ctx_isp->num_inits_post_flush);
 		rc = -EBADR;
 		goto free_packet;
 	}
@@ -8133,8 +8187,10 @@ static int __cam_isp_ctx_config_dev_in_top_state(
 			else
 				ctx_isp->resume_hw_in_flushed = false;
 
-			if (ctx->state == CAM_CTX_FLUSHED)
+			if (ctx->state == CAM_CTX_FLUSHED) {
 				ctx_isp->num_inits_post_flush++;
+				CAM_INFO(CAM_ISP, "init packet in flushed [%d]", ctx_isp->num_inits_post_flush);
+			}
 		} else {
 			rc = -EINVAL;
 			CAM_ERR(CAM_ISP, "Received INIT pkt in wrong state:%d, ctx:%u, link:0x%x",
@@ -8193,8 +8249,8 @@ static int __cam_isp_ctx_config_dev_in_top_state(
 		cam_isp_ctx_dump_req(req_isp, 0, 0, NULL, false);
 
 	CAM_DBG(CAM_REQ|CAM_ISP,
-		"Preprocessing Config req_id %lld successful on ctx %u, link: 0x%x",
-		req->request_id, ctx->ctx_id, ctx->link_hdl);
+		"Preprocessing Config req_id %lld successful on ctx %u, link: 0x%x, init_post: [%d]",
+		req->request_id, ctx->ctx_id, ctx->link_hdl, ctx_isp->num_inits_post_flush);
 
 	if (ctx_isp->offline_context && atomic_read(&ctx_isp->rxd_epoch))
 		__cam_isp_ctx_schedule_apply_req(ctx_isp);
@@ -9265,7 +9321,7 @@ static int __cam_isp_ctx_issue_resume_util(struct cam_context *ctx)
 	 * which needs to be applied at EOF IRQ. When dynamic EOF feature is enabled,
 	 * needs to explicitly check and register EOF IRQ accordingly.
 	 */
-	if (ctx->ctx_crm_intf && ctx->ctx_crm_intf->notify_msg) {
+	 if ((!rc) && (ctx->ctx_crm_intf && ctx->ctx_crm_intf->notify_msg)) {
 		struct cam_req_mgr_notify_msg msg = {0};
 
 		msg.link_hdl = ctx->link_hdl;
@@ -9324,10 +9380,11 @@ static int __cam_isp_ctx_config_dev_in_flushed(struct cam_context *ctx,
 		goto end;
 	}
 
-	CAM_DBG(CAM_ISP, "vfps_ctx:%s resume_hw_in_flushed:%d ctx:%u link: 0x%x",
+	CAM_DBG(CAM_ISP, "vfps_ctx:%s resume_hw_in_flushed:%d ctx:%u link: 0x%x, post_flush[%d]",
 		CAM_BOOL_TO_YESNO(ctx_isp->vfps_aux_context),
 		ctx_isp->resume_hw_in_flushed,
-		ctx->ctx_id, ctx->link_hdl);
+		ctx->ctx_id, ctx->link_hdl,
+		ctx_isp->num_inits_post_flush);
 
 	if (ctx_isp->vfps_aux_context) {
 		/* Resume the HW only when we get first valid req */

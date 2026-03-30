@@ -345,7 +345,7 @@ error:
 
 #ifdef OPLUS_FEATURE_DISPLAY
 	if (!rc) {
-		if (oplus_display_ops.panel_set_backlight_post) {
+		if (oplus_display_ops.panel_set_backlight_post && oplus_display_ops.get_aod_state && !oplus_display_ops.get_aod_state()) {
 			oplus_display_ops.panel_set_backlight_post(panel, bl_temp);
 		}
 	}
@@ -894,6 +894,9 @@ static void dsi_display_set_cmd_tx_ctrl_flags(struct dsi_display *display,
 			}
 #endif /* OPLUS_FEATURE_DISPLAY */
 		} else {
+			if (((unsigned char*)(msg->tx_buf))[0] == 0x51  && (display->panel->oplus_panel.aod_backlight_async)) {
+					flags |= DSI_CTRL_CMD_ASYNC_WAIT;
+			}
 			if (msg->flags & MIPI_DSI_MSG_CMD_DMA_SCHED)
 				flags |= DSI_CTRL_CMD_CUSTOM_DMA_SCHED;
 			if (flags & DSI_CTRL_CMD_BROADCAST)
@@ -956,11 +959,8 @@ static int dsi_display_read_status(struct dsi_display_ctrl *ctrl,
 		return 0;
 
 #ifdef OPLUS_FEATURE_DISPLAY
-	if (oplus_display_ops.display_read_status) {
-		rc = oplus_display_ops.display_read_status(panel);
-		if (rc) {
-			return rc;
-		}
+	if (oplus_display_ops.display_read_status_pre) {
+		oplus_display_ops.display_read_status_pre(panel);
 	}
 #endif /* OPLUS_FEATURE_DISPLAY */
 
@@ -1023,6 +1023,12 @@ static int dsi_display_read_status(struct dsi_display_ctrl *ctrl,
 	if (iris_is_chip_supported())
 		iris_check_reg_read(display->panel);
 #endif
+
+#ifdef OPLUS_FEATURE_DISPLAY
+	if (oplus_display_ops.display_read_status_post) {
+		oplus_display_ops.display_read_status_post(panel);
+	}
+#endif /* OPLUS_FEATURE_DISPLAY */
 
 	return rc;
 }

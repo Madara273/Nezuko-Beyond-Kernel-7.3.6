@@ -158,6 +158,7 @@
  * check for specified AP.
  * @ACTION_OUI_ENABLE_DYNAMIC_SMPS: Enable Dynamic SMPS for specified AP,
  * priority higher than ACTION_OUI_DISABLE_DYNAMIC_SMPS
+ * @ACTION_OUI_ENABLE_AMSDU_2G: Enable AMSDU for 2.4 GHz STA connections with specified APs
  * @ACTION_OUI_MAXIMUM_ID: maximum number of action oui types
  */
 enum action_oui_id {
@@ -191,6 +192,7 @@ enum action_oui_id {
 	ACTION_OUI_EXT_MLD_CAP_OP,
 	ACTION_OUI_SKIP_BCN_CH_MISMATCH_CHK,
 	ACTION_OUI_ENABLE_DYNAMIC_SMPS,
+	ACTION_OUI_ENABLE_AMSDU_2G,
 	ACTION_OUI_MAXIMUM_ID
 };
 

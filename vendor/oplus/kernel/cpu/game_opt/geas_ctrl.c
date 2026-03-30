@@ -141,15 +141,17 @@ static long geas_ctrl_ioctl(struct file* file, unsigned int cmd, unsigned long a
 	}
 
 	switch (cmd) {
-		case CMD_ID_UPDATE_GEAS_PARAMS:
-			update_geas_params(uarg);
-			// TODO
-		break;
+	case CMD_ID_UPDATE_GEAS_PARAMS:
+		update_geas_params(uarg);
+		// TODO
+	break;
 
-		case CMD_ID_UPDATE_LPM_CPU:
-			gameopt_update_lpm_cpu(uarg);
-		break;
-		default:
+#if IS_ENABLED(CONFIG_CPU_IDLE_GOV_QCOM_LPM)
+	case CMD_ID_UPDATE_LPM_CPU:
+		gameopt_update_lpm_cpu(uarg);
+	break;
+#endif /* CONFIG_CPU_IDLE_GOV_QCOM_LPM */
+	default:
 		return -ENOTTY;
 	}
 
@@ -181,6 +183,7 @@ static const struct proc_ops geas_ctrl_proc_ops = {
 	.proc_lseek     = default_llseek,
 };
 
+#if IS_ENABLED(CONFIG_CPU_IDLE_GOV_QCOM_LPM)
 static int lpm_disable_show(struct seq_file *m, void *v)
 {
 	if (g_debug_enable == 1) {
@@ -205,6 +208,7 @@ static const struct proc_ops lpm_disable_proc_ops = {
 	.proc_lseek		= seq_lseek,
 	.proc_release	= single_release,
 };
+#endif /* CONFIG_CPU_IDLE_GOV_QCOM_LPM */
 
 int geas_ctrl_init(void) {
 	if (unlikely(!game_opt_dir)) {
@@ -212,6 +216,7 @@ int geas_ctrl_init(void) {
 	}
 
 	proc_create_data("geas_ctrl", 0664, game_opt_dir, &geas_ctrl_proc_ops, NULL);
+#if IS_ENABLED(CONFIG_CPU_IDLE_GOV_QCOM_LPM)
 	proc_create_data("lpm_disable", 0664, game_opt_dir, &lpm_disable_proc_ops, NULL);
 
 	int cpu;
@@ -219,6 +224,7 @@ int geas_ctrl_init(void) {
 		per_cpu(cpu_lpm_disable, cpu) = 0;
 	}
 	game_lpm_disable_cpu = gameopt_lpm_disable_cpu;
+#endif /* CONFIG_CPU_IDLE_GOV_QCOM_LPM */
 	return 0;
 }
 

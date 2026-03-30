@@ -526,6 +526,7 @@
 		clock-rates = <19200000>;
 		ftm_setting_compatible = <'W' 0xFCFC 2 2 0x4000  'R' 0x0000 2 2 0x38E5>;
 		status = "ok";
+		is_need_clk_stretch = <1>;
 	};
 };
 

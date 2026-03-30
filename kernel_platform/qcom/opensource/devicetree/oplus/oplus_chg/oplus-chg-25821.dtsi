@@ -41,12 +41,12 @@
 
 		oplus_virtual_buck: oplus,virtual_buck {
 			compatible = "oplus,virtual_buck";
-			oplus,buck_ic = <&oplus_pm8550_charger &byb_hl7603>;
-			oplus,buck_ic_index = <0 1>;
+			oplus,buck_ic = <&oplus_pm8550_charger>;
+			oplus,buck_ic_index = <0>;
 			oplus,buck_ic_connect = <OPLUS_CHG_IC_CONNECT_PARALLEL>;
 			oplus,main_charger = <0>;
-			oplus,buck_ic_current_ratio = <100 0>;
-			oplus,buck_ic_func_group = <&plat_pm8550_groups &byb_hl7603_groups>;
+			oplus,buck_ic_current_ratio = <100>;
+			oplus,buck_ic_func_group = <&plat_pm8550_groups>;
 
 			oplus,ic_type = <OPLUS_CHG_IC_VIRTUAL_BUCK>;
 			oplus,ic_index = <0>;
@@ -83,13 +83,15 @@
 		deep_spec,support;
 		deep_spec,uv_thr = <2750>;
 		deep_spec,count_thr = <50>;
-		deep_spec,vbat_soc = <20>;
+		deep_spec,vbat_soc = <80>;
 		deep_spec,count_step = <0 10 0
 					350 12 1
 					450 15 2
 					530 20 3>;
 
 		deep_spec,term_coeff = <2900 600 2
+					2910 600 2
+					2950 650 3
 					3000 650 4
 					3010 650 4
 					3050 750 6
@@ -105,14 +107,14 @@
 		deep_spec,ddbc_curve {
 			oplus,temp_type = <OPLUS_STRATEGY_USE_BATT_TEMP>;
 			oplus,temp_range = <(-100) 0 200>;
-			deep_spec,ddbc_temp_cold = <500 3310 5
-						   10000 3260 2>;
-			deep_spec,ddbc_temp_cool = <500 3310 5
-						   10000 3260 2>;
-			deep_spec,ddbc_temp_normal = <500 3310 5
-						   10000 3260 2>;
-			deep_spec,ddbc_temp_warm = <500 3310 5
-						   10000 3260 2>;
+			deep_spec,ddbc_temp_cold = <500 3250 5
+						   10000 3200 2>;
+			deep_spec,ddbc_temp_cool = <500 3250 5
+						   10000 3200 2>;
+			deep_spec,ddbc_temp_normal = <500 3250 5
+						   10000 3200 2>;
+			deep_spec,ddbc_temp_warm = <500 3250 5
+						   10000 3200 2>;
 		};
 
 		ddrc_strategy {
@@ -399,6 +401,7 @@
 					OPLUS_IC_FUNC_BUCK_GET_INPUT_CURR
 					OPLUS_IC_FUNC_BUCK_GET_INPUT_VOL
 					OPLUS_IC_FUNC_BUCK_AICL_RERUN
+					OPLUS_IC_FUNC_BUCK_ITEM_CHECK
 					OPLUS_IC_FUNC_GET_CHARGER_CYCLE
 					OPLUS_IC_FUNC_OTG_BOOST_ENABLE
 					OPLUS_IC_FUNC_SET_OTG_BOOST_CURR_LIMIT
@@ -428,6 +431,8 @@
 					OPLUS_IC_FUNC_BUCK_GET_BATT_BTB_TEMP
 					OPLUS_IC_FUNC_BUCK_GET_USB_AICL_ENHANCE
 					OPLUS_IC_FUNC_BUCK_SET_AICL_POINT
+					OPLUS_IC_FUNC_BUCK_SET_OVP_FORCED
+					OPLUS_IC_FUNC_BUCK_SET_DPDM_OVP_DISABLE
 				>;
 				virqs = <
 					OPLUS_IC_VIRQ_ERR
@@ -439,19 +444,6 @@
 					OPLUS_IC_VIRQ_OTG_ENABLE
 					OPLUS_IC_VIRQ_SVID
 					OPLUS_IC_VIRQ_TYPEC_STATE
-				>;
-			};
-			byb_hl7603_groups: oplus,byb-hl7603-groups {
-				functions = <
-					OPLUS_IC_FUNC_INIT
-					OPLUS_IC_FUNC_EXIT
-					OPLUS_IC_FUNC_REG_DUMP
-					OPLUS_IC_FUNC_BUCK_GET_BYB_STATUS
-					OPLUS_IC_FUNC_BUCK_GET_BYB_VOUT
-					OPLUS_IC_FUNC_BUCK_SET_BYB_VOUT
-				>;
-				virqs = <
-					OPLUS_IC_VIRQ_ERR
 				>;
 			};
 		};
@@ -540,6 +532,7 @@
 					OPLUS_IC_FUNC_GAUGE_GET_VCT
 					OPLUS_IC_FUNC_GAUGE_GET_GAUGE_CAR_C
 					OPLUS_IC_FUNC_GAUGE_GET_BATT_SOC_CENTI
+					OPLUS_IC_FUNC_GAUGE_SET_FAST_SAMPLING
 				>;
 				virqs = <
 					OPLUS_IC_VIRQ_ERR
@@ -555,6 +548,7 @@
 					OPLUS_IC_FUNC_REG_DUMP
 					OPLUS_IC_FUNC_SMT_TEST
 					OPLUS_IC_FUNC_GAUGE_GET_SUBBOARD_TEMP
+					OPLUS_IC_FUNC_GAUGE_GET_FCL_VOLT
 				>;
 				virqs = <
 					OPLUS_IC_VIRQ_ERR
@@ -579,7 +573,6 @@
 					OPLUS_IC_FUNC_CP_GET_IIN
 					OPLUS_IC_FUNC_CP_GET_VOUT
 					OPLUS_IC_FUNC_CP_GET_IOUT
-					OPLUS_IC_FUNC_CP_GET_VAC
 					OPLUS_IC_FUNC_CP_SET_WORK_START
 					OPLUS_IC_FUNC_CP_GET_WORK_STATUS
 					OPLUS_IC_FUNC_CP_SET_ADC_ENABLE
@@ -658,7 +651,7 @@
 		compatible = "oplus,wired";
 
 		oplus,vooc-support;
-
+		oplus,qc-curr-check-support;
 		oplus_spec,vbatt_pdqc_to_5v_thr = <4500>;
 		oplus_spec,vbatt_pdqc_to_9v_thr = <4500>;
 		oplus_spec,pd-iclmax-ma = <2000>;
@@ -812,6 +805,7 @@
 		oplus_spec,batt_full_low_soc = <99>;
 		oplus_spec,batt_full_low_soc_time = <600>;
 		oplus_spec,smooth_strategy_name = "bs";
+		oplus_spec,hw_iterm_support;
 		smooth_strategy {
 			oplus_spec,reserve_table_centipercent =
 				/* start(%) end(%) dischg_reserve(0.01%) full_reserve(0.01%) chg_reserve(0.01%) chg_split(%) */
@@ -838,6 +832,7 @@
 		oplus,subboard_ntc_abnormal_current = <4000>;
 		oplus,cp_cooldown_limit_percent_75 = <CP_CURR_LIMIT_7BIT_6_0A>;
  		oplus,cp_cooldown_limit_percent_85 = <CP_CURR_LIMIT_7BIT_4_0A>;
+		oplus,qc_detect_dpdm_ovp_disable;
 
 		/* first data is strategy used temp type */
 		oplus,general_strategy_name = "cgcl";
@@ -1025,6 +1020,10 @@
 		oplus,lift_vbus_use_cpvout;
 		oplus,ufcs_need_reset_adapter;
 
+		oplus,support_pr;
+		oplus,pr_r_input_mohm = <100>;
+		oplus,pr_r_btb_mohm = <10>;
+
 		oplus,ufcs_warm_allow_vol = <4000>;
 		oplus,ufcs_warm_allow_soc = <55>;
 		oplus,ufcs_strategy_normal_current = <9100>;
@@ -1039,18 +1038,19 @@
 		oplus,ufcs_full_normal_hw_vbat = <4560>;
 		oplus,ufcs_full_warm_vbat = <4130>;
 		oplus,ufcs_full_cool_sw_vbat_third = <4050>;
-		oplus,ufcs_full_normal_sw_vbat_third = <4500>;
-		oplus,ufcs_full_normal_hw_vbat_third = <4540>;
+		oplus,ufcs_full_normal_sw_vbat_third = <4550>;
+		oplus,ufcs_full_normal_hw_vbat_third = <4560>;
 		oplus,ufcs_strategy_batt_high_temp = <405 420 430 395 410 425>;
 		oplus,ufcs_strategy_high_current = <5000 2500 2000 9100 5000 2500>;
 		oplus,ufcs_little_cool_high_temp = <210>;
 		oplus,curve_strategy_name = "pps_ufcs_curve_v2";
+		oplus,ufcs_full_recheck_temp = <210>;
 		oplus,ufcs_charge_strategy_temp = <50 50 120 160 350 440 510>;
 		oplus_spec,ufcs_low_temp = <50>;
 		oplus_spec,ufcs_high_temp = <500>;
 		oplus_spec,ufcs_low_soc = <0>;
-		oplus_spec,ufcs_high_soc = <90>;
-		oplus_spec,ufcs_high_soc_third = <90>;
+		oplus_spec,ufcs_high_soc = <95>;
+		oplus_spec,ufcs_high_soc_third = <95>;
 
 		oplus,temperature_strategy_name = "cgcl";
 		oplus,temperature_strategy_data = <OPLUS_STRATEGY_USE_SHELL_TEMP
@@ -1141,8 +1141,16 @@
 
 		ufcs_charge_third_strategy {
 			oplus,temp_type = <OPLUS_STRATEGY_USE_SHELL_TEMP>;
-			oplus,soc_range = <0 20 35 55 75 85 90>;
+			oplus,soc_range = <0 20 35 55 75 85 95>;
 			oplus,temp_range = <0 50 120 160 210 350 440 510>;
+			oplus,iterm = <2000 /* 0 ~ 5 */
+				       2000 /* 5 ~ 12 */
+				       2000 /* 12 ~ 16 */
+				       2000 /* 16 ~ 21 */
+				       2000 /* 21 ~ 35 */
+				       2400 /* 35 ~ 44 */
+				       2000 /* 44 ~ 51 */
+					>;
 
 			strategy_soc_range_min { /* 0 ~ 20 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
@@ -1153,31 +1161,14 @@
 				strategy_temp_little_cool =	<11000 4050 2700 0 0
 								 11000 4050 2500 0 0
 								 11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_little_cool_high =<11000 4050 4000 0 0
 								 11000 4050 3500 0 0
 								 11000 4050 3000 0 0
-								 11000 4150 2700 0 0
-								 11000 4150 2500 0 0
-								 11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1191,31 +1182,14 @@
 				strategy_temp_little_cool =	<11000 4050 2700 0 0
 								 11000 4050 2500 0 0
 								 11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_little_cool_high =<11000 4050 4000 0 0
 								 11000 4050 3500 0 0
 								 11000 4050 3000 0 0
-								 11000 4150 2700 0 0
-								 11000 4150 2500 0 0
-								 11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1229,31 +1203,14 @@
 				strategy_temp_little_cool =	<11000 4050 2700 0 0
 								 11000 4050 2500 0 0
 								 11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_little_cool_high =<11000 4050 4000 0 0
 								 11000 4050 3500 0 0
 								 11000 4050 3000 0 0
-								 11000 4150 2700 0 0
-								 11000 4150 2500 0 0
-								 11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1261,22 +1218,20 @@
 			strategy_soc_range_mid { /* 56 ~ 75*/
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4040 1500 0 0
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
 								 11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_little_cool_high =<11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1284,13 +1239,17 @@
 			strategy_soc_range_mid_high { /* 76 ~ 85 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_little_cool_high =<11000 4050 3000 0 0
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1298,11 +1257,14 @@
 			strategy_soc_range_high { /* 86 ~ 90 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4485 1000 1 0>;
+				strategy_temp_cool =		<11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2000 0 0
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_little_cool_high =<11000 4150 2500 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4550 3000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4550 3000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1311,8 +1273,16 @@
 
 		ufcs_charge_oplus_strategy {
 			oplus,temp_type = <OPLUS_STRATEGY_USE_SHELL_TEMP>;
-			oplus,soc_range = <0 20 35 55 75 85 90>;
+			oplus,soc_range = <0 20 35 55 75 85 95>;
 			oplus,temp_range = <0 50 120 160 210 350 440 510>;
+			oplus,iterm = <2000 /* 0 ~ 5 */
+				       2000 /* 5 ~ 12 */
+				       2000 /* 12 ~ 16 */
+				       2000 /* 16 ~ 21 */
+				       2000 /* 21 ~ 35 */
+				       2400 /* 35 ~ 44 */
+				       2000 /* 44 ~ 51 */
+					>;
 
 			strategy_soc_range_min { /* 0 ~ 20 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
@@ -1323,56 +1293,31 @@
 				strategy_temp_little_cool =	<11000 4050 2700 0 0
 								 11000 4050 2500 0 0
 								 11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_little_cool_high =<11000 4050 4050 0 0
 								 11000 4050 4000 0 0
 								 11000 4050 3500 0 0
 								 11000 4050 3000 0 0
-								 11000 4150 2700 0 0
-								 11000 4150 2500 0 0
-								 11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4550 1000 1 0>;
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_normal_low =	<11000 4030 9100 0 60
 								 11000 4030 7500 0 0
 								 11000 4060 7400 0 270
 								 11000 4060 7000 0 0
 								 11000 4060 6000 0 0
-								 11000 4160 5700 0 510
-								 11000 4160 5500 0 0
-								 11000 4380 5050 0 0
-								 11000 4380 5000 0 0
-								 11000 4380 4500 0 0
-								 11000 4510 4400 0 0
-								 11000 4540 4200 0 0
-								 11000 4540 4000 0 0
-								 11000 4540 3500 0 0
-								 11000 4540 3000 0 0
-								 11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1000 1 0>;
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_normal_high =	<11000 4030 9100 0 60
 								 11000 4030 7500 0 0
 								 11000 4060 7400 0 270
 								 11000 4060 7000 0 0
 								 11000 4060 6000 0 0
-								 11000 4160 5700 0 510
-								 11000 4160 5500 0 0
-								 11000 4380 5050 0 0
-								 11000 4380 5000 0 0
-								 11000 4380 4500 0 0
-								 11000 4510 4400 0 0
-								 11000 4540 4200 0 0
-								 11000 4540 4000 0 0
-								 11000 4540 3500 0 0
-								 11000 4540 3000 0 0
-								 11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1200 1 0>;
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1386,56 +1331,31 @@
 				strategy_temp_little_cool =	<11000 4050 2700 0 0
 								 11000 4050 2500 0 0
 								 11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_little_cool_high =<11000 4050 4050 0 0
 								 11000 4050 4000 0 0
 								 11000 4050 3500 0 0
 								 11000 4050 3000 0 0
-								 11000 4150 2700 0 0
-								 11000 4150 2500 0 0
-								 11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4550 1000 1 0>;
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_normal_low =	<11000 4030 9100 0 60
 								 11000 4030 7500 0 0
 								 11000 4060 7400 0 270
 								 11000 4060 7000 0 0
 								 11000 4060 6000 0 0
-								 11000 4160 5700 0 510
-								 11000 4160 5500 0 0
-								 11000 4380 5050 0 0
-								 11000 4380 5000 0 0
-								 11000 4380 4500 0 0
-								 11000 4510 4400 0 0
-								 11000 4540 4200 0 0
-								 11000 4540 4000 0 0
-								 11000 4540 3500 0 0
-								 11000 4540 3000 0 0
-								 11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1000 1 0>;
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_normal_high =	<11000 4030 9100 0 60
 								 11000 4030 7500 0 0
 								 11000 4060 7400 0 270
 								 11000 4060 7000 0 0
 								 11000 4060 6000 0 0
-								 11000 4160 5700 0 510
-								 11000 4160 5500 0 0
-								 11000 4380 5050 0 0
-								 11000 4380 5000 0 0
-								 11000 4380 4500 0 0
-								 11000 4510 4400 0 0
-								 11000 4540 4200 0 0
-								 11000 4540 4000 0 0
-								 11000 4540 3500 0 0
-								 11000 4540 3000 0 0
-								 11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1200 1 0>;
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1449,49 +1369,31 @@
 				strategy_temp_little_cool =	<11000 4050 2700 0 0
 								 11000 4050 2500 0 0
 								 11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4050 4000 0 0
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_little_cool_high =<11000 4050 4050 0 0
+								 11000 4050 4000 0 0
 								 11000 4050 3500 0 0
 								 11000 4050 3000 0 0
-								 11000 4150 2700 0 0
-								 11000 4150 2500 0 0
-								 11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4550 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4060 7000 0 0
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4030 9100 0 60
+								 11000 4030 7500 0 0
+								 11000 4060 7400 0 270
+								 11000 4060 7000 0 0
 								 11000 4060 6000 0 0
-								 11000 4160 5700 0 510
-								 11000 4160 5500 0 0
-								 11000 4380 5050 0 0
-								 11000 4380 5000 0 0
-								 11000 4380 4500 0 0
-								 11000 4510 4400 0 0
-								 11000 4540 4200 0 0
-								 11000 4540 4000 0 0
-								 11000 4540 3500 0 0
-								 11000 4540 3000 0 0
-								 11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4060 7000 0 0
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4030 9100 0 60
+								 11000 4030 7500 0 0
+								 11000 4060 7400 0 270
+								 11000 4060 7000 0 0
 								 11000 4060 6000 0 0
-								 11000 4160 5700 0 510
-								 11000 4160 5500 0 0
-								 11000 4380 5050 0 0
-								 11000 4380 5000 0 0
-								 11000 4380 4500 0 0
-								 11000 4510 4400 0 0
-								 11000 4540 4200 0 0
-								 11000 4540 4000 0 0
-								 11000 4540 3500 0 0
-								 11000 4540 3000 0 0
-								 11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1200 1 0>;
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1499,24 +1401,30 @@
 			strategy_soc_range_mid { /* 56 ~ 75 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4040 1500 0 0
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
 								 11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4050 2000 0 0
-								 11000 4190 1650 0 0
-								 11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4150 2000 0 0
-								 11000 4150 1500 0 0
-								 11000 4550 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4540 3000 0 0
-								 11000 4540 2500 0 0
-								 11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1200 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_little_cool_high =<11000 4050 4050 0 0
+								 11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4060 6000 0 0
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4060 7000 0 0
+								 11000 4060 6000 0 0
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1524,16 +1432,26 @@
 			strategy_soc_range_mid_high { /* 76 ~ 85 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4190 1500 0 0
-								 11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4150 1500 0 0
-								 11000 4550 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4540 1500 0 0
-								 11000 4550 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4540 2000 0 0
-								 11000 4540 1500 0 0
-								 11000 4550 1200 1 0>;
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_little_cool_high =<11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4380 5000 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4060 6000 0 0
+								 11000 4160 5700 CURVE_CV 510
+								 11000 4380 5050 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1541,11 +1459,17 @@
 			strategy_soc_range_high { /* 86 ~ 90 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4550 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4550 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4550 1200 1 0>;
+				strategy_temp_cool =		<11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2000 0 0
+								 11000 4200 1650 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_little_cool_high =<11000 4050 3000 0 0
+								 11000 4150 2700 CURVE_CV 0
+								 11000 4550 1000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_low =	<11000 4550 4000 (CURVE_CV | CURVE_EXIT) 0>;
+				strategy_temp_normal_high =	<11000 4380 5000 CURVE_CV 0
+								 11000 4510 4400 CURVE_CV 0
+								 11000 4550 4200 (CURVE_CV | CURVE_EXIT) 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1616,18 +1540,19 @@
 		oplus,pps_ibat_over_third = <11400>;
 		oplus,pps_ibat_over_oplus = <11400>;
 		oplus,pps_full_cool_sw_vbat = <4050>;
-		oplus,pps_full_normal_sw_vbat = <4500>;
-		oplus,pps_full_normal_hw_vbat = <4540>;
+		oplus,pps_full_normal_sw_vbat = <4550>;
+		oplus,pps_full_normal_hw_vbat = <4560>;
 		oplus,pps_full_warm_vbat = <4130>;
 		oplus,pps_full_cool_sw_vbat_third = <4050>;
-		oplus,pps_full_normal_sw_vbat_third= <4500>;
-		oplus,pps_full_normal_hw_vbat_third = <4540>;
+		oplus,pps_full_normal_sw_vbat_third= <4550>;
+		oplus,pps_full_normal_hw_vbat_third = <4560>;
 		oplus,pps_strategy_batt_high_temp = <410 430 435 400 425 430>;
 		oplus,pps_strategy_high_current = <5000 3000 2000 5000 5000 5000>;
 		oplus,pps_little_cool_high_temp = <210>;
 		oplus,curve_strategy_name = "pps_ufcs_curve_v2";
 		oplus,pps_charge_strategy_soc = <0 20 35 55 75 85 90>;
 		oplus,pps_charge_strategy_temp = <50 50 120 160 350 440 510>;
+		oplus,pps_full_recheck_temp = <210>;
 		oplus,pps_low_temp = <50>;
 		oplus,temperature_strategy_name = "cgcl";
 		oplus,temperature_strategy_data = <OPLUS_STRATEGY_USE_SHELL_TEMP
@@ -1645,36 +1570,36 @@
 			oplus,temp_range = <0 50 120 160 210 380 440>;
 
 			strategy_temp_range_curves {
-				strategy_temp_range_t0 =	<400  4510 0
-								 375  4500 0
-								 350  4490 0
-								 325  4480 0
-								 300  4470 1>;
-				strategy_temp_range_t1 =	<400  4510 0
-								 365  4505 0
-								 330  4490 0
-								 295  4480 0
-								 260  4470 1>;
-				strategy_temp_range_t2 =	<1150 4550 0
-								 1100 4545 0
-								 1000 4530 0
-								 900  4520 0
-								 750  4510 1>;
-				strategy_temp_range_t3 =	<1200 4550 0
-								 1150 4545 0
-								 1050 4530 0
-								 950  4520 0
-								 800  4510 1>;
-				strategy_temp_range_t4 =	<1750 4550 0
-								 1700 4545 0
-								 1600 4530 0
-								 1500 4520 0
-								 1350 4510 1>;
-				strategy_temp_range_t5 =	<3500 4546 0
-								 3300 4541 0
-								 2550 4515 0
-								 1800 4505 0
-								 1000 4485 1>;
+				strategy_temp_range_t0 =	<356  4530 0
+								 331  4520 0
+								 306  4510 0
+								 281  4500 0
+								 256  4490 1>;
+				strategy_temp_range_t1 =	<850  4550 0
+								 800  4545 0
+								 750  4530 0
+								 650  4520 0
+								 550  4510 1>;
+				strategy_temp_range_t2 =	<1050 4550 0
+								 1000 4545 0
+								 900  4530 0
+								 800  4520 0
+								 650  4510 1>;
+				strategy_temp_range_t3 =	<1250 4550 0
+								 1200 4545 0
+								 1100 4530 0
+								 1000 4520 0
+								 850  4510 1>;
+				strategy_temp_range_t4 =	<1450 4550 0
+								 1400 4545 0
+								 1300 4530 0
+								 1200 4520 0
+								 1050 4510 1>;
+				strategy_temp_range_t5 =	<2100 4546 0
+								 1900 4543 0
+								 1600 4535 0
+								 1300 4525 0
+								 1000 4515 1>;
 			};
 		};
 
@@ -1741,29 +1666,29 @@
 								 11000 4150 2500 0 0
 								 11000 4150 2000 0 0
 								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_low =	<11000 4380 5000 0 0
 								 11000 4380 4500 0 0
-								 11000 4490 4400 0 0
-								 11000 4490 4200 0 0
-								 11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_high =	<11000 4380 5000 0 0
- 								 11000 4380 4500 0 0
-								 11000 4475 4400 0 0
-								 11000 4475 4200 0 0
-								 11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1788,34 +1713,81 @@
 								 11000 4150 2500 0 0
 								 11000 4150 2000 0 0
 								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_low =	<11000 4380 5000 0 0
 								 11000 4380 4500 0 0
-								 11000 4490 4400 0 0
-								 11000 4490 4200 0 0
-								 11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_high =	<11000 4380 5000 0 0
- 								 11000 4380 4500 0 0
-								 11000 4475 4400 0 0
-								 11000 4475 4200 0 0
-								 11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
 			strategy_soc_range_mid_low { /* 36 ~ 55 */
+				strategy_temp_little_cold =	<11000 4070 1100 0 0
+								 11000 4080 1000 1 0>;
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4050 4050 0 0
+								 11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 0 0
+								 11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_low =	<11000 4380 5000 0 0
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_high =	<11000 4380 5000 0 0
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
+								 11000 4120 1500 0 0
+								 11000 4130 1000 1 0>;
+			};
+			strategy_soc_range_mid { /* 56 ~ 75*/
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
 				strategy_temp_cool =		<11000 4040 1650 0 0
@@ -1834,34 +1806,68 @@
 								 11000 4150 2500 0 0
 								 11000 4150 2000 0 0
 								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4380 5000 0 0
-								 11000 4380 4500 0 0
-								 11000 4490 4400 0 0
-								 11000 4490 4200 0 0
-								 11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_low =	<11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_high =	<11000 4380 5000 0 0
- 								 11000 4380 4500 0 0
-								 11000 4475 4400 0 0
-								 11000 4475 4200 0 0
-								 11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
-			strategy_soc_range_mid { /* 56 ~ 75*/
+			strategy_soc_range_mid_high { /* 76 ~ 85 */
+				strategy_temp_little_cold =	<11000 4070 1100 0 0
+								 11000 4080 1000 1 0>;
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4050 3000 0 0
+								 11000 4150 2700 0 0
+								 11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_low =	<11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_high =	<11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
+								 11000 4120 1500 0 0
+								 11000 4130 1000 1 0>;
+			};
+			strategy_soc_range_high { /* 86 ~ 90 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
 				strategy_temp_cool =		<11000 4040 1500 0 0
@@ -1870,42 +1876,20 @@
 								 11000 4190 1650 0 0
 								 11000 4190 1500 0 0
 								 11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4150 2000 0 0
+				strategy_temp_little_cool_high =<11000 4150 2500 0 0
+								 11000 4150 2000 0 0
 								 11000 4150 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2000 0 0
-								 11000 4120 1500 0 0
-								 11000 4130 1000 1 0>;
-			};
-			strategy_soc_range_mid_high { /* 76 ~ 85 */
-				strategy_temp_little_cold =	<11000 4070 1100 0 0
-								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2000 0 0
-								 11000 4120 1500 0 0
-								 11000 4130 1000 1 0>;
-			};
-			strategy_soc_range_high { /* 86 ~ 90 */
-				strategy_temp_little_cold =	<11000 4070 1100 0 0
-								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4050 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4200 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4485 1000 1 0>;
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_low =	<11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_high =	<11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
 				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
@@ -1920,207 +1904,248 @@
 			strategy_soc_range_min { /* 0 ~ 20 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4080 1800 0 0
-								 11000 4080 1500 0 0
-								 11000 4170 1100 0 0
-								 11000 4180 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4030 2900 0 0
-								 11000 4030 2500 0 0
-								 11000 4030 2000 0 0
-								 11000 4180 1800 0 0
-								 11000 4180 1500 0 0
-								 11000 4490 1100 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4030 4400 0 0
-								 11000 4030 4000 0 0
-								 11000 4180 3750 0 0
-								 11000 4180 3500 0 0
-								 11000 4180 3000 0 0
-								 11000 4180 2500 0 0
-								 11000 4180 2000 0 0
-								 11000 4490 1800 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4050 4050 0 0
+								 11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 0 0
+								 11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_low =	<11000 4380 5000 0 0
-								 11000 4490 4750 0 0
-								 11000 4490 4600 0 0
-								 11000 4490 4500 0 0
-								 11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_high =	<11000 4380 5000 0 0
- 								 11000 4475 4750 0 0
-								 11000 4475 4600 0 0
-								 11000 4475 4500 0 0
-								 11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2150 0 0
-								 11000 4120 2000 0 0
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
 			strategy_soc_range_low { /* 21 ~ 35 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4080 1800 0 0
-								 11000 4080 1500 0 0
-								 11000 4170 1100 0 0
-								 11000 4180 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4030 2900 0 0
-								 11000 4030 2500 0 0
-								 11000 4030 2000 0 0
-								 11000 4180 1800 0 0
-								 11000 4180 1500 0 0
-								 11000 4490 1100 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4030 4400 0 0
-								 11000 4030 4000 0 0
-								 11000 4180 3750 0 0
-								 11000 4180 3500 0 0
-								 11000 4180 3000 0 0
-								 11000 4180 2500 0 0
-								 11000 4180 2000 0 0
-								 11000 4490 1800 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4050 4050 0 0
+								 11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 0 0
+								 11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_low =	<11000 4380 5000 0 0
-								 11000 4490 4750 0 0
-								 11000 4490 4600 0 0
-								 11000 4490 4500 0 0
-								 11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_high =	<11000 4380 5000 0 0
-								 11000 4475 4750 0 0
-								 11000 4475 4600 0 0
-								 11000 4475 4500 0 0
-								 11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2150 0 0
-								 11000 4120 2000 0 0
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
 			strategy_soc_range_mid_low { /* 36 ~ 55 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4080 1800 0 0
-								 11000 4080 1500 0 0
-								 11000 4170 1100 0 0
-								 11000 4180 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4030 29200 0 0
-								 11000 4030 2500 0 0
-								 11000 4030 2000 0 0
-								 11000 4180 1800 0 0
-								 11000 4180 1500 0 0
-								 11000 4490 1100 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4030 4000 0 0
-								 11000 4180 3750 0 0
-								 11000 4180 3500 0 0
-								 11000 4180 3000 0 0
-								 11000 4180 2500 0 0
-								 11000 4180 2000 0 0
-								 11000 4490 1800 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4050 4050 0 0
+								 11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 0 0
+								 11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_low =	<11000 4380 5000 0 0
-								 11000 4490 4750 0 0
-								 11000 4490 4600 0 0
-								 11000 4490 4500 0 0
-								 11000 4490 4000 0 0
-								 11000 4490 3500 0 0
-								 11000 4490 3000 0 0
-								 11000 4490 2500 0 0
-								 11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
 				strategy_temp_normal_high =	<11000 4380 5000 0 0
-								 11000 4475 4750 0 0
-								 11000 4475 4600 0 0
-								 11000 4475 4500 0 0
-								 11000 4475 4000 0 0
-								 11000 4475 3500 0 0
-								 11000 4475 3000 0 0
-								 11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2150 0 0
-								 11000 4120 2000 0 0
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
 			strategy_soc_range_mid { /* 56 ~ 75*/
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4080 1500 0 0
-								 11000 4170 1100 0 0
-								 11000 4180 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4030 2000 0 0
-								 11000 4180 1800 0 0
-								 11000 4180 1500 0 0
-								 11000 4490 1100 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4180 2000 0 0
-								 11000 4490 1800 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 2000 0 0
-								 11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 2500 0 0
-								 11000 4475 2000 0 0
-								 11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2150 0 0
-								 11000 4120 2000 0 0
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2700 0 0
+								 11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4050 4000 0 0
+								 11000 4050 3500 0 0
+								 11000 4050 3000 0 0
+								 11000 4150 2700 0 0
+								 11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_low =	<11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_high =	<11000 4380 5000 0 0
+								 11000 4380 4500 0 0
+								 11000 4510 4400 0 0
+								 11000 4540 4200 0 0
+								 11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
 			strategy_soc_range_mid_high { /* 76 ~ 85 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4180 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4500 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4490 1500 0 0
-								 11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4475 1500 0 0
-								 11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2150 0 0
-								 11000 4120 2000 0 0
+				strategy_temp_cool =		<11000 4040 1650 0 0
+								 11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2500 0 0
+								 11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4050 3000 0 0
+								 11000 4150 2700 0 0
+								 11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_low =	<11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_high =	<11000 4540 4000 0 0
+								 11000 4540 3500 0 0
+								 11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
 			strategy_soc_range_high { /* 86 ~ 90 */
 				strategy_temp_little_cold =	<11000 4070 1100 0 0
 								 11000 4080 1000 1 0>;
-				strategy_temp_cool =		<11000 4180 1000 1 0>;
-				strategy_temp_little_cool =	<11000 4500 1000 1 0>;
-				strategy_temp_little_cool_high =<11000 4500 1000 1 0>;
-				strategy_temp_normal_low =	<11000 4500 1000 1 0>;
-				strategy_temp_normal_high =	<11000 4485 1000 1 0>;
-				strategy_temp_warm =		<11000 4120 2150 0 0
-								 11000 4120 2000 0 0
+				strategy_temp_cool =		<11000 4040 1500 0 0
+								 11000 4050 1000 1 0>;
+				strategy_temp_little_cool =	<11000 4050 2000 0 0
+								 11000 4190 1650 0 0
+								 11000 4190 1500 0 0
+								 11000 4200 1000 1 0>;
+				strategy_temp_little_cool_high =<11000 4150 2500 0 0
+								 11000 4150 2000 0 0
+								 11000 4150 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_low =	<11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1000 1 0>;
+				strategy_temp_normal_high =	<11000 4540 3000 0 0
+								 11000 4540 2500 0 0
+								 11000 4540 2000 0 0
+								 11000 4540 1500 0 0
+								 11000 4550 1200 1 0>;
+				strategy_temp_warm =		<11000 4120 2000 0 0
 								 11000 4120 1500 0 0
 								 11000 4130 1000 1 0>;
 			};
@@ -2307,10 +2332,11 @@
 					<&pmk8850_vadc PMIH010X_ADC5_GEN4_AMUX_THM4_USB_THERM_100K_PU(1, PMIH010X_SID)>,
 					<&pmk8850_vadc PMIH010X_ADC5_GEN4_AMUX2_BAT2_ID_100K_PU(1, PMIH010X_SID)>,
 					<&pmk8850_vadc PMIH010X_ADC5_GEN4_VPH2_PWR(1, PMIH010X_SID)>,
+					<&pmk8850_vadc PMIH010X_ADC5_GEN4_VBAT_SNS_QBG(1, PMIH010X_SID)>,
 					<&pmk8850_vadc PMIH010X_ADC5_GEN4_VBAT_SNS_QBG(1, PMIH010X_SID)>;
 	io-channel-names = "usb_temp_adc_l", "usb_temp_adc_r", "subboard_temp_adc",
 				       "batt_con_therm_adc", "usb_con_therm_adc", "svooc_mos_btb_therm",
-				       "vph_pwr", "vbat_sns_qbg";
+				       "vph_pwr", "vbat_sns_qbg", "pmic_vbat_adc";
 };
 
 &pmh0110_d_gpios {
@@ -2332,64 +2358,6 @@
 	};
 };
 //#endif OPLUS_FEATURE_CHG_BASIC /*for wired charging config*/
-
-&qupv3_se3_i2c_pins {
-	qupv3_se3_i2c_sda_active_oplus: qupv3_se3_i2c_sda_active_oplus {
-		mux {
-			pins = "gpio44";
-			function = "qup1_se3_l0";
-		};
-
-		config {
-			pins = "gpio44";
-			drive-strength = <2>;
-			bias-disable;
-		};
-	};
-
-	qupv3_se3_i2c_scl_active_oplus: qupv3_se3_i2c_scl_active_oplus {
-		mux {
-			pins = "gpio45";
-			function = "qup1_se3_l1";
-		};
-
-		config {
-			pins = "gpio45";
-			drive-strength = <2>;
-			bias-disable;
-		};
-	};
-
-	qupv3_se3_i2c_sleep_oplus: qupv3_se3_i2c_sleep_oplus {
-		mux {
-			pins = "gpio44", "gpio45";
-			function = "gpio";
-		};
-
-		config {
-			pins = "gpio44", "gpio45";
-			drive-strength = <2>;
-		};
-	};
-};
-
-&qupv3_se3_i2c {
-	status = "okay";
-	qcom,clk-freq-out = <400000>;
-	pinctrl-names = "default", "sleep";
-	pinctrl-0 = <&qupv3_se3_i2c_sda_active_oplus>, <&qupv3_se3_i2c_scl_active_oplus>;
-	pinctrl-1 = <&qupv3_se3_i2c_sleep_oplus>;
-
-	byb_hl7603: byb-hl7603@75 {
-		status = "okay";
-		compatible = "oplus,byb-hl7603";
-		reg = <0x75>;
-		oplus,ic_type = <OPLUS_CHG_IC_BOOST>;
-		oplus,ic_index = <0>;
-		oplus,vout-mv = <2900>;
-		oplus,ilim-ma = <8500>;
-	};
-};
 
 &qupv3_se13_i2c_pins {
 	qupv3_se13_i2c_sda_active_oplus: qupv3_se13_i2c_sda_active_oplus {
@@ -2573,7 +2541,6 @@
 		reg = <0x6A>;
 		oplus,use_vooc_phy;
 		oplus,use_ufcs_phy;
-		oplus,vac_support;
 
 		oplus_spec,irq_gpio = <&tlmm 170 0x00>;
 
@@ -2589,6 +2556,7 @@
 		oplus_spec,vooc_bad_volt_suspend = <3450 3400 3350 3300>;
 		oplus_spec,vooc_bad_volt_check_head_mask = /bits/ 8 <0x3>; /* VOOC 2.0/VOOC3.0 */
 		oplus_spec,ap_control_allow;
+		oplus,vbus_adjust_new_method;
 
 		oplus_spec,external_gauge_support;
 		oplus_spec,voocphy_current_default = <91>;
@@ -2612,8 +2580,8 @@
 		ovp_reg = <0x36>;
 		vbus_ovp_reg = /bits/ 8 <0x5A>;
 		oplus_spec,voocphy_dual_cp_support;
-		oplus_spec,slave_cp_enable_thr = <1400>;
-		oplus_spec,slave_cp_disable_thr_high = <1100>;
+		oplus_spec,slave_cp_enable_thr = <1900>;
+		oplus_spec,slave_cp_disable_thr_high = <1600>;
 		oplus_spec,impedance_calculation_newmethod;
 		oplus_spec,svooc_circuit_r_l = <0xa>;
 		oplus_spec,svooc_circuit_r_h = <0x1>;
@@ -2633,6 +2601,7 @@
 		oplus_spec,vooc_normal_high_temp = <440>;
 		oplus_spec,vooc_warm_vol_thr = <4000>;
 		oplus_spec,vooc_warm_soc_thr = <55>;
+		oplus_spec,vooc_full_recheck_temp = <210>;
 
 		oplus_spec,fastchg_timeout_time_init = <183080>;
 		oplus_spec,voocphy_ibat_over_current = <19600>;
@@ -2660,6 +2629,9 @@
 					1 1 1 1 1 1 0	// 4664mV
 					0 0 0 1 0 1 1	// 1100mA
 					1 1 1 1 1 1 0>;	// 4664mV
+
+		oplus,pcc_strategy_name = "pcc_strategy_v2";
+		svooc_pcc_strategy {};
 
 		svooc_lcf_strategy {
 			oplus,temp_type = <OPLUS_STRATEGY_USE_SHELL_TEMP>;
@@ -2842,8 +2814,68 @@
 								 4150 20 0 0 0
 								 4150 15 0 0 0
 								 4550 10 1 0 0>;
-				strategy_temp_normal_low =	<4060 70 0 0 0
+				strategy_temp_normal_low =	<4030 91 0 120 0
+								 4030 75 0 0 0
+								 4060 74 0 540 0
+								 4060 70 0 0 0
 								 4060 60 0 0 0
+								 4160 57 0 1020 0
+								 4160 55 0 0 0
+								 4380 50 0 0 0
+								 4380 45 0 0 0
+								 4510 44 0 0 0
+								 4540 42 0 0 0
+								 4540 40 0 0 0
+								 4540 35 0 0 0
+								 4540 30 0 0 0
+								 4540 25 0 0 0
+								 4540 20 0 0 0
+								 4540 15 0 0 0
+								 4550 10 1 0 0>;
+				strategy_temp_normal_high =	<4030 91 0 120 0
+								 4030 75 0 0 0
+								 4060 74 0 540 0
+								 4060 70 0 0 0
+								 4060 60 0 0 0
+								 4160 57 0 1020 0
+								 4160 55 0 0 0
+								 4380 50 0 0 0
+								 4380 45 0 0 0
+								 4510 44 0 0 0
+								 4540 42 0 0 0
+								 4540 40 0 0 0
+								 4540 35 0 0 0
+								 4540 30 0 0 0
+								 4540 25 0 0 0
+								 4540 20 0 0 0
+								 4540 15 0 0 0
+								 4550 12 1 0 0>;
+				strategy_temp_warm =		<4120 20 0 0 0
+								 4120 15 0 0 0
+								 4130 10 1 0 0>;
+			};
+
+			strategy_soc_50_to_75 { /* 56 ~ 75 */
+				strategy_temp_little_cold =	<4070 11 0 0 0
+								 4080 10 1 0 0>;
+				strategy_temp_cool =		<4040 16 0 0 0
+								 4040 15 0 0 0
+								 4050 10 1 0 0>;
+				strategy_temp_little_cool =	<4050 27 0 0 0
+								 4050 25 0 0 0
+								 4050 20 0 0 0
+								 4190 16 0 0 0
+								 4190 15 0 0 0
+								 4200 10 1 0 0>;
+				strategy_temp_little_cool_high = <4050 40 0 0 0
+								 4050 35 0 0 0
+								 4050 30 0 0 0
+								 4150 27 0 0 0
+								 4150 25 0 0 0
+								 4150 20 0 0 0
+								 4150 15 0 0 0
+								 4550 10 1 0 0>;
+				strategy_temp_normal_low =	<4060 60 0 0 0
 								 4160 57 0 1020 0
 								 4160 55 0 0 0
 								 4380 50 0 0 0
@@ -2877,43 +2909,49 @@
 								 4130 10 1 0 0>;
 			};
 
-			strategy_soc_50_to_75 { /* 56 ~ 75 */
-				strategy_temp_little_cold =	<4070 11 0 0 0
-								 4080 10 1 0 0>;
-				strategy_temp_cool =		<4040 15 0 0 0
-								 4050 10 1 0 0>;
-				strategy_temp_little_cool =	<4050 20 0 0 0
-								 4190 16 0 0 0
-								 4190 15 0 0 0
-								 4200 10 1 0 0>;
-				strategy_temp_little_cool_high = <4150 20 0 0 0
-								 4150 15 0 0 0
-								 4550 10 1 0 0>;
-				strategy_temp_normal_low =	<4540 25 0 0 0
-								 4540 20 0 0 0
-								 4540 15 0 0 0
-								 4550 10 1 0 0>;
-				strategy_temp_normal_high =	<4540 30 0 0 0
-								 4540 25 0 0 0
-								 4540 20 0 0 0
-								 4540 15 0 0 0
-								 4550 12 1 0 0>;
-				strategy_temp_warm =		<4120 20 0 0 0
-								 4120 15 0 0 0
-								 4130 10 1 0 0>;
-			};
-
 			strategy_soc_75_to_85 { /* 76 ~ 85 */
 				strategy_temp_little_cold =	<4070 11 0 0 0
 								 4080 10 1 0 0>;
-				strategy_temp_cool =		<4050 10 1 0 0>;
-				strategy_temp_little_cool =	<4190 15 0 0 0
+				strategy_temp_cool =		<4040 16 0 0 0
+								 4040 15 0 0 0
+								 4050 10 1 0 0>;
+				strategy_temp_little_cool =	<4050 27 0 0 0
+								 4050 25 0 0 0
+								 4050 20 0 0 0
+								 4190 16 0 0 0
+								 4190 15 0 0 0
 								 4200 10 1 0 0>;
-				strategy_temp_little_cool_high = <4150 15 0 0 0
+				strategy_temp_little_cool_high = <4050 40 0 0 0
+								 4050 35 0 0 0
+								 4050 30 0 0 0
+								 4150 27 0 0 0
+								 4150 25 0 0 0
+								 4150 20 0 0 0
+								 4150 15 0 0 0
 								 4550 10 1 0 0>;
-				strategy_temp_normal_low =	<4540 15 0 0 0
+				strategy_temp_normal_low =	<4380 50 0 0 0
+								 4380 45 0 0 0
+								 4510 44 0 0 0
+								 4540 42 0 0 0
+								 4540 40 0 0 0
+								 4540 35 0 0 0
+								 4540 30 0 0 0
+								 4540 25 0 0 0
+								 4540 20 0 0 0
+								 4540 15 0 0 0
 								 4550 10 1 0 0>;
-				strategy_temp_normal_high =	<4540 20 0 0 0
+				strategy_temp_normal_high =	<4060 60 0 0 0
+								 4160 57 0 1020 0
+								 4160 55 0 0 0
+								 4380 50 0 0 0
+								 4380 45 0 0 0
+								 4510 44 0 0 0
+								 4540 42 0 0 0
+								 4540 40 0 0 0
+								 4540 35 0 0 0
+								 4540 30 0 0 0
+								 4540 25 0 0 0
+								 4540 20 0 0 0
 								 4540 15 0 0 0
 								 4550 12 1 0 0>;
 				strategy_temp_warm =		<4120 20 0 0 0
@@ -2924,11 +2962,36 @@
 			strategy_soc_85_to_90 { /* 86 ~ 90 */
 				strategy_temp_little_cold =	<4070 11 0 0 0
 								 4080 10 1 0 0>;
-				strategy_temp_cool =		<4050 10 1 0 0>;
-				strategy_temp_little_cool =	<4200 10 1 0 0>;
-				strategy_temp_little_cool_high = <4550 10 0 0 0>;
-				strategy_temp_normal_low =	<4550 10 1 0 0>;
-				strategy_temp_normal_high =	<4550 12 1 0 0>;
+				strategy_temp_cool =		<4040 15 0 0 0
+								 4050 10 1 0 0>;
+				strategy_temp_little_cool =	<4050 20 0 0 0
+								 4190 16 0 0 0
+								 4190 15 0 0 0
+								 4200 10 1 0 0>;
+				strategy_temp_little_cool_high = <4050 30 0 0 0
+								 4150 27 0 0 0
+								 4150 25 0 0 0
+								 4150 20 0 0 0
+								 4150 15 0 0 0
+								 4550 10 1 0 0>;
+				strategy_temp_normal_low =	<4540 40 0 0 0
+								 4540 35 0 0 0
+								 4540 30 0 0 0
+								 4540 25 0 0 0
+								 4540 20 0 0 0
+								 4540 15 0 0 0
+								 4550 10 1 0 0>;
+				strategy_temp_normal_high =	<4380 50 0 0 0
+								 4380 45 0 0 0
+								 4510 44 0 0 0
+								 4540 42 0 0 0
+								 4540 40 0 0 0
+								 4540 35 0 0 0
+								 4540 30 0 0 0
+								 4540 25 0 0 0
+								 4540 20 0 0 0
+								 4540 15 0 0 0
+								 4550 12 1 0 0>;
 				strategy_temp_warm =		<4120 20 0 0 0
 								 4120 15 0 0 0
 								 4130 10 1 0 0>;
@@ -3038,16 +3101,23 @@
 			strategy_soc_50_to_75 { /* 56 ~ 75 */
 				strategy_temp_little_cold =	<4070 22 0 0 0
 								 4080 20 1 0 0>;
-				strategy_temp_cool =		<4040 30 0 0 0
+				strategy_temp_cool =		<4040 32 0 0 0
+								 4040 30 0 0 0
 								 4050 20 1 0 0>;
-				strategy_temp_little_cool =	<4050 40 0 0 0
+				strategy_temp_little_cool =	<4050 54 0 0 0
+								 4050 50 0 0 0
+								 4050 40 0 0 0
 								 4190 32 0 0 0
 								 4190 30 0 0 0
 								 4200 20 1 0 0>;
-				strategy_temp_little_cool_high =<4150 40 0 0 0
+				strategy_temp_little_cool_high =<4050 60 0 0 0
+								 4150 54 0 0 0
+								 4150 50 0 0 0
+								 4150 40 0 0 0
 								 4150 30 0 0 0
 								 4550 20 1 0 0>;
-				strategy_temp_normal_low =	<4540 50 0 0 0
+				strategy_temp_normal_low =	<4540 60 0 0 0
+								 4540 50 0 0 0
 								 4540 40 0 0 0
 								 4540 30 0 0 0
 								 4550 20 1 0 0>;
@@ -3064,14 +3134,29 @@
 			strategy_soc_75_to_85 { /* 76 ~ 85 */
 				strategy_temp_little_cold =	<4070 22 0 0 0
 								 4080 20 1 0 0>;
-				strategy_temp_cool =		<4050 20 1 0 0>;
-				strategy_temp_little_cool =	<4190 30 0 0 0
+				strategy_temp_cool =		<4040 32 0 0 0
+								 4040 30 0 0 0
+								 4050 20 1 0 0>;
+				strategy_temp_little_cool =	<4050 54 0 0 0
+								 4050 50 0 0 0
+								 4050 40 0 0 0
+								 4190 32 0 0 0
+								 4190 30 0 0 0
 								 4200 20 1 0 0>;
-				strategy_temp_little_cool_high =<4150 30 0 0 0
+				strategy_temp_little_cool_high =<4050 60 0 0 0
+								 4150 54 0 0 0
+								 4150 50 0 0 0
+								 4150 40 0 0 0
+								 4150 30 0 0 0
 								 4550 20 1 0 0>;
-				strategy_temp_normal_low =	<4540 30 0 0 0
+				strategy_temp_normal_low =	<4540 60 0 0 0
+								 4540 50 0 0 0
+								 4540 40 0 0 0
+								 4540 30 0 0 0
 								 4550 20 1 0 0>;
-				strategy_temp_normal_high =	<4540 40 0 0 0
+				strategy_temp_normal_high =	<4540 60 0 0 0
+								 4540 50 0 0 0
+								 4540 40 0 0 0
 								 4540 30 0 0 0
 								 4550 24 1 0 0>;
 				strategy_temp_warm =		<4120 40 0 0 0
@@ -3082,11 +3167,28 @@
 			strategy_soc_85_to_90 { /* 86 ~ 90 */
 				strategy_temp_little_cold =	<4070 22 0 0 0
 								 4080 20 1 0 0>;
-				strategy_temp_cool =		<4050 20 1 0 0>;
-				strategy_temp_little_cool =	<4200 20 1 0 0>;
-				strategy_temp_little_cool_high =<4550 20 1 0 0>;
-				strategy_temp_normal_low =	<4550 20 1 0 0>;
-				strategy_temp_normal_high =	<4550 24 1 0 0>;
+				strategy_temp_cool =		<4040 30 0 0 0
+								 4050 20 1 0 0>;
+				strategy_temp_little_cool =	<4050 40 0 0 0
+								 4190 32 0 0 0
+								 4190 30 0 0 0
+								 4200 20 1 0 0>;
+				strategy_temp_little_cool_high =<4050 60 0 0 0
+								 4150 54 0 0 0
+								 4150 50 0 0 0
+								 4150 40 0 0 0
+								 4150 30 0 0 0
+								 4550 20 1 0 0>;
+				strategy_temp_normal_low =	<4540 60 0 0 0
+								 4540 50 0 0 0
+								 4540 40 0 0 0
+								 4540 30 0 0 0
+								 4550 20 1 0 0>;
+				strategy_temp_normal_high =	<4540 60 0 0 0
+								 4540 50 0 0 0
+								 4540 40 0 0 0
+								 4540 30 0 0 0
+								 4550 24 1 0 0>;
 				strategy_temp_warm =		<4120 40 0 0 0
 								 4120 30 0 0 0
 								 4130 20 1 0 0>;
@@ -3311,15 +3413,15 @@
 						  0x02 0x68 0x55
 						  0x03 0x64 0x55
 						  0x04 0x10 0x5A
-						  0x05 0x10 0x5A
-						  0x1f 0x68 0x55>;
+						  0x05 0x08 0x5A
+						  0x1f 0x58 0x55>;
 		oplus,fastchg-match-q-magcvr = /bits/ 8 <0x00 0x30 0x55
 							 0x01 0x30 0x55
 							 0x02 0x46 0x55
 							 0x03 0x49 0x55
 							 0x04 0x13 0x5A
-							 0x05 0x13 0x5A
-							 0x1f 0x46 0x55>;
+							 0x05 0x0F 0x5A
+							 0x1f 0x3C 0x55>;
 		oplus,fod-parm-array-row-len = <33>;
 		oplus,fastchg-fod-parm-len = <32>;
 		/*oplus,fastchg-fod-parm = /bits/ 8 <0xff  0xff 0x7f 0xff 0x7f 0xa1 0x10 0x9e 0x7f 0xae 0x00 0xa8 0x7f 0xa7 0x40
@@ -3328,39 +3430,39 @@
 		oplus,fastchg-fod-parm =	/bits/ 8 <0x01  0x91 0x3C 0x91 0x3C 0x91 0x32 0x91 0x32 0x91 0x32 0x91 0x32 0x94 0x41 0x99 0x4B
 								0x9C 0x4B 0x9C 0x4B 0x9D 0x50 0x9E 0x50 0xAA 0x5F 0xAA 0x5F 0xA9 0x55 0xA9 0x55
 							  0x02  0x96 0x3C 0x96 0x3C 0x96 0x32 0x96 0x32 0x96 0x32 0x96 0x32 0x96 0x32 0x98 0x34
-								0x98 0x34 0x98 0x3C 0x98 0x3C 0x98 0x3E 0xA5 0x5F 0xA0 0x3B 0x9B 0x37 0x9B 0x37
+								0x98 0x48 0x98 0x50 0x98 0x50 0x98 0x52 0xA5 0x5F 0xA0 0x55 0x9B 0x55 0x9B 0x55
 							  0x03  0x8C 0x42 0x8C 0x42 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x98 0x3C
-								0x9A 0x3C 0x9C 0x46 0x9E 0x46 0x9E 0x46 0xA5 0x55 0xA7 0x5A 0xA7 0x5A 0xA7 0x5A
+								0x9A 0x50 0x9C 0x5A 0x9E 0x5A 0x9E 0x5A 0xA5 0x69 0xA7 0x6E 0xA7 0x6E 0xA7 0x6E
 							  0x04  0x55 0x32 0x5A 0x32 0x5A 0x37 0x64 0x3C 0x6F 0x3C 0x7C 0x3F 0x80 0x41 0x84 0x4B
 								0x86 0x50 0x88 0x5A 0x8A 0x5A 0x8C 0x5C 0x99 0x5F 0xA0 0x64 0xA0 0x64 0xA0 0x64
-							  0x05  0x55 0x32 0x5A 0x32 0x5A 0x37 0x64 0x3C 0x6F 0x3C 0x7C 0x3F 0x80 0x41 0x84 0x4B
-								0x86 0x50 0x88 0x5A 0x8A 0x5A 0x8C 0x5C 0x99 0x5F 0xA0 0x64 0xA0 0x64 0xA0 0x64
-							  0x1f  0x96 0x3C 0x96 0x3C 0x96 0x32 0x96 0x32 0x96 0x32 0x96 0x32 0x96 0x32 0x98 0x34
-								0x98 0x34 0x98 0x3C 0x98 0x3C 0x98 0x3E 0xA5 0x5F 0xA0 0x3B 0x9B 0x37 0x9B 0x37
-							  0xff  0x96 0x3C 0x96 0x3C 0x96 0x32 0x96 0x32 0x96 0x32 0x96 0x32 0x96 0x32 0x98 0x34
-								0x98 0x34 0x98 0x3C 0x98 0x3C 0x98 0x3E 0xA5 0x5F 0xA0 0x3B 0x9B 0x37 0x9B 0x37>;
+							  0x05  0x96 0x28 0x7B 0x28 0x7B 0x28 0x72 0x3C 0x81 0x3C 0x93 0x21 0x9E 0x35 0x9B 0x3A
+								0x96 0x50 0x9A 0x7B 0xA6 0x56 0xA8 0x2D 0xB5 0x3C 0xB6 0x46 0xB6 0x32 0xB6 0x46
+							  0x1f  0x96 0x46 0x96 0x46 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x98 0x3E
+								0x98 0x48 0x98 0x5A 0x98 0x5A 0x98 0x5C 0xA5 0x69 0xA0 0x5F 0x9B 0x5F 0x9B 0x5F
+							  0xff  0x96 0x46 0x96 0x46 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x96 0x3C 0x98 0x3E
+								0x98 0x48 0x98 0x5A 0x98 0x5A 0x98 0x5C 0xA5 0x69 0xA0 0x5F 0x9B 0x5F 0x9B 0x5F>;
 		oplus,fastchg-fod-parm-magcvr = /bits/ 8 <0x01  0x91 0x3C 0x91 0x3C 0x91 0x32 0x91 0x32 0x91 0x32 0x91 0x32 0x94 0x41 0x99 0x4B
 								0x9C 0x4B 0x9C 0x4B 0x9D 0x50 0x9E 0x50 0xAA 0x5F 0xAA 0x5F 0xA9 0x55 0xA9 0x55
 							  0x02  0xA8 0x32 0xA8 0x32 0x9E 0x32 0x9B 0x32 0xA0 0x32 0xA0 0x32 0xA0 0x34 0xA0 0x34
-								0xA0 0x36 0xA0 0x36 0xA2 0x36 0xA2 0x36 0xAF 0x50 0xAF 0x50 0xAA 0x3C 0xA5 0x37
+								0xA0 0x4A 0xA0 0x4A 0xA2 0x4A 0xA2 0x4A 0xAF 0x64 0xAF 0x64 0xAA 0x69 0xA5 0x69
 							  0x03  0xA8 0x46 0xA8 0x46 0x96 0x46 0x9B 0x41 0x9D 0x41 0x9B 0x41 0x9B 0x41 0x9C 0x41
-								0x9D 0x46 0x9E 0x4B 0xA0 0x4B 0xA0 0x4B 0xAA 0x5C 0xAA 0x5F 0xA7 0x5A 0xA7 0x55
+								0x9D 0x5A 0x9E 0x5F 0xA0 0x5F 0xA0 0x5F 0xAA 0x70 0xAA 0x73 0xA7 0x73 0xA7 0x73
 							  0x04  0x91 0x3C 0x91 0x3C 0x91 0x32 0x91 0x32 0x91 0x32 0x91 0x32 0x94 0x41 0x99 0x4B
 								0x9C 0x4B 0x9C 0x4B 0x9D 0x50 0x9E 0x50 0xAA 0x5F 0xAA 0x5F 0xA9 0x55 0xA9 0x55
-							  0x05  0x91 0x3C 0x91 0x3C 0x91 0x32 0x91 0x32 0x91 0x32 0x91 0x32 0x94 0x41 0x99 0x4B
-								0x9C 0x4B 0x9C 0x4B 0x9D 0x50 0x9E 0x50 0xAA 0x5F 0xAA 0x5F 0xA9 0x55 0xA9 0x55
-							  0x1f  0xA8 0x32 0xA8 0x32 0x9E 0x32 0x9B 0x32 0xA0 0x32 0xA0 0x32 0xA0 0x34 0xA0 0x34
-								0xA0 0x36 0xA0 0x36 0xA2 0x36 0xA2 0x36 0xAF 0x50 0xAF 0x50 0xAA 0x3C 0xA5 0x37
-							  0xff  0xA8 0x32 0xA8 0x32 0x9E 0x32 0x9B 0x32 0xA0 0x32 0xA0 0x32 0xA0 0x34 0xA0 0x34
-								0xA0 0x36 0xA0 0x36 0xA2 0x36 0xA2 0x36 0xAF 0x50 0xAF 0x50 0xAA 0x3C 0xA5 0x37>;
-		oplus,bpp-fod-parm = 		/bits/ 8 <0xff  0x7D 0x04 0x7D 0x0B 0x7F 0x11 0x7F 0x12 0x7F 0x15 0x80 0x16 0x81 0x19 0x81 0x19
-								0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff>;
-		oplus,bpp-fod-parm-magcvr =	/bits/ 8 <0xff  0x7D 0x34 0x7D 0x41 0x7F 0x47 0x7F 0x48 0x7F 0x51 0x80 0x52 0x81 0x55 0x81 0x55
-								0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff>;
-		oplus,epp-fod-parm =		/bits/ 8 <0xff  0x78 0x0A 0x74 0x0B 0x74 0x0C 0x7A 0x0F 0x7F 0x12 0x80 0x15 0x81 0x17 0x83 0x1C
-								0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff>;
-		oplus,epp-fod-parm-magcvr =	/bits/ 8 <0xff  0x7B 0x24 0x7F 0x26 0x80 0x26 0x81 0x1D 0x82 0x1C 0x83 0x19 0x84 0x1A 0x85 0x21
-								0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff>;
+							  0x05  0xA0 0x3C 0xA3 0x46 0xA5 0x50 0xA5 0x46 0xA5 0x3C 0xA5 0x3C 0xA5 0x3C 0xA5 0x3C
+								0xA5 0x3C 0xA5 0x3C 0xA5 0x3C 0xA5 0x3C 0xB2 0x46 0xB2 0x50 0xB2 0x50 0xB2 0x50
+							  0x1f  0xA8 0x3C 0xA8 0x3C 0x9E 0x3C 0x9B 0x3C 0xA0 0x3C 0xA0 0x3C 0xA0 0x3E 0xA0 0x3E
+								0xA0 0x54 0xA0 0x54 0xA2 0x54 0xA2 0x54 0xAF 0x6E 0xAF 0x6E 0xAA 0x73 0xA5 0x73
+							  0xff  0xA8 0x3C 0xA8 0x3C 0x9E 0x3C 0x9B 0x3C 0xA0 0x3C 0xA0 0x3C 0xA0 0x3E 0xA0 0x3E
+								0xA0 0x54 0xA0 0x54 0xA2 0x54 0xA2 0x54 0xAF 0x6E 0xAF 0x6E 0xAA 0x73 0xA5 0x73>;
+		oplus,bpp-fod-parm = 		/bits/ 8 <0xff  0x7D 0x28 0x7D 0x29 0x7F 0x2F 0x7F 0x30 0x7F 0x33 0x80 0x34 0x81 0x37 0x81 0x37
+								0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF>;
+		oplus,bpp-fod-parm-magcvr =	/bits/ 8 <0xff  0x7D 0x46 0x7D 0x47 0x7F 0x4D 0x7F 0x4E 0x7F 0x51 0x80 0x52 0x81 0x55 0x81 0x55
+								0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF>;
+		oplus,epp-fod-parm =		/bits/ 8 <0xff  0x78 0x10 0x74 0x11 0x74 0x11 0x7A 0x14 0x7F 0x19 0x80 0x1A 0x81 0x1C 0x83 0x23
+								0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF>;
+		oplus,epp-fod-parm-magcvr =	/bits/ 8 <0xff  0x7B 0x26 0x7F 0x28 0x80 0x28 0x81 0x1F 0x82 0x1E 0x83 0x1E 0x84 0x22 0x85 0x26
+								0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF>;
 		/*only fod parms*/
 		oplus,disable-fod-parm =	/bits/ 8 <0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff
 							  0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff>;
@@ -3594,35 +3696,36 @@
 				strategy_temp_50_to_120 =	<50 430 1600 4040 1		//5~12
 								 50 430 1500 4040 1
 								 50 440 1000 4050 0>;
-				strategy_temp_120_to_160 = 	<120 361 2700 4050 1		//12~16
-								 341 405 2500 4050 1
-								 385 425 2000 4050 1
-								 400 430 1600 4190 1
-								 400 430 1500 4190 1
-								 410 440 1000 4200 0>;
-				strategy_temp_160_to_400 =      <120 361 3500 4050 1		//16~21
-								 341 405 3000 4050 1
-								 385 425 2700 4150 1
-								 385 425 2500 4150 1
-								 385 425 2000 4150 1
-								 400 430 1500 4150 1
-								 410 440 1000 4550 0>;
+				strategy_temp_120_to_160 = 	<120 330 2700 4050 1		//12~16
+								 315 340 2500 4050 1
+								 330 360 2000 4050 1
+								 360 380 1600 4190 1
+								 360 380 1500 4190 1
+								 395 440 1000 4200 0>;
+				strategy_temp_160_to_400 =      <120 310 3500 4050 1		//16~21
+								 290 320 3000 4050 1
+								 300 330 2700 4150 1
+								 315 340 2500 4150 1
+								 330 360 2000 4150 1
+								 360 380 1500 4150 1
+								 395 440 1000 4550 0>;
 				/* 21 ~ little warm */
-				strategy_temp_160_to_400_high = <120 310 5000 4380 30		//21~35
-								 160 343 3500 4540 1
-								 323 361 3000 4540 1
-								 341 371 2600 4540 1
-								 351 405 2500 4540 1
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4550 0>;
-				strategy_temp_400_to_440 =      <120 310 5000 4380 30		//35~44
-								 160 343 3500 4540 1
-								 323 361 3000 4540 1
-								 341 405 2500 4540 1
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4545 0>;
+				strategy_temp_160_to_400_high = <120 300 5000 4380 30		//21~35
+								 160 310 3500 4540 1
+								 290 320 3000 4540 1
+								 315 340 2500 4540 1
+								 330 360 2000 4540 1
+								 350 370 1750 4540 1
+								 360 380 1500 4540 1
+								 375 400 1250 4540 1
+								 395 440 1000 4550 0>;
+				strategy_temp_400_to_440 =      <120 300 5000 4380 30		//35~44
+								 160 310 3500 4540 1
+								 290 320 3000 4540 1
+								 315 340 2500 4540 1
+								 330 360 2000 4540 1
+								 360 380 1500 4540 1
+								 395 440 1000 4545 0>;
 			};
 
 			/* 21~35 */
@@ -3631,32 +3734,34 @@
 				strategy_temp_50_to_120 =	<50 430 1600 4040 1		//5~12
 								 50 430 1500 4040 1
 								 50 440 1000 4050 0>;
-				strategy_temp_120_to_160 = 	<120 361 2700 4050 1		//12~16
-								 341 405 2500 4050 1
-								 385 425 2000 4050 1
-								 400 430 1600 4190 1
-								 400 430 1500 4190 1
-								 410 440 1000 4200 0>;
-				strategy_temp_160_to_400 =      <120 343 3500 4050 1		//16~21
-								 323 361 3000 4050 1
-								 341 405 2700 4150 1
-								 385 425 2500 4150 1
-								 385 425 2000 4150 1
-								 400 430 1500 4150 1
-								 410 440 1000 4550 0>;
+				strategy_temp_120_to_160 = 	<120 330 2700 4050 1		//12~16
+								 315 340 2500 4050 1
+								 330 360 2000 4050 1
+								 360 380 1600 4190 1
+								 360 380 1500 4190 1
+								 395 440 1000 4200 0>;
+				strategy_temp_160_to_400 =      <120 310 3500 4050 1		//16~21
+								 290 320 3000 4050 1
+								 300 330 2700 4150 1
+								 315 340 2500 4150 1
+								 330 360 2000 4150 1
+								 360 380 1500 4150 1
+								 395 440 1000 4550 0>;
 				/* 21 ~ little warm */
-				strategy_temp_160_to_400_high = <120 343 3500 4540 1		//21~35
-								 323 361 3000 4540 1
-								 341 405 2500 4540 1
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4550 0>;
-				strategy_temp_400_to_440 =      <120 343 3500 4540 1		//35~44
-								 323 361 3000 4540 1
-								 341 405 2500 4540 1
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4545 0>;
+				strategy_temp_160_to_400_high = <120 310 3500 4540 1		//21~35
+								 290 320 3000 4540 1
+								 315 340 2500 4540 1
+								 330 360 2000 4540 1
+								 350 370 1750 4540 1
+								 360 380 1500 4540 1
+								 375 400 1250 4540 1
+								 395 440 1000 4550 0>;
+				strategy_temp_400_to_440 =      <120 310 3500 4540 1		//35~44
+								 290 320 3000 4540 1
+								 315 340 2500 4540 1
+								 330 360 2000 4540 1
+								 360 380 1500 4540 1
+								 395 440 1000 4545 0>;
 			};
 
 			/* 36~55 */
@@ -3665,32 +3770,34 @@
 				strategy_temp_50_to_120 =	<50 430 1600 4040 1             //5~12
 								 50 430 1500 4040 1
 								 50 440 1000 4050 0>;
-				strategy_temp_120_to_160 = 	<120 361 2700 4050 1		//12~16
-								 341 405 2500 4050 1
-								 385 425 2000 4050 1
-								 400 430 1600 4190 1
-								 400 430 1500 4190 1
-								 410 440 1000 4200 0>;
-				strategy_temp_160_to_400 =      <120 343 3500 4050 1		//16~21
-								 323 361 3000 4050 1
-								 341 405 2700 4150 1
-								 341 405 2500 4150 1
-								 385 425 2000 4150 1
-								 400 430 1500 4150 1
-								 410 440 1000 4550 0>;
+				strategy_temp_120_to_160 = 	<120 330 2700 4050 1		//12~16
+								 315 340 2500 4050 1
+								 330 360 2000 4050 1
+								 360 380 1600 4190 1
+								 360 380 1500 4190 1
+								 395 440 1000 4200 0>;
+				strategy_temp_160_to_400 =      <120 310 3500 4050 1		//16~21
+								 290 320 3000 4050 1
+								 300 330 2700 4150 1
+								 315 340 2500 4150 1
+								 330 360 2000 4150 1
+								 360 380 1500 4150 1
+								 395 440 1000 4550 0>;
 				/* 21 ~ little warm */
-				strategy_temp_160_to_400_high = <120 343 3500 4540 1		//21~35
-								 323 361 3000 4540 1
-								 341 405 2500 4540 1
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4550 0>;
-				strategy_temp_400_to_440 =      <120 343 3500 4540 1		//35~44
-								 323 361 3000 4540 1
-								 341 405 2500 4540 1
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4545 0>;
+				strategy_temp_160_to_400_high = <120 310 3500 4540 1		//21~35
+								 290 320 3000 4540 1
+								 315 340 2500 4540 1
+								 330 360 2000 4540 1
+								 350 370 1750 4540 1
+								 360 380 1500 4540 1
+								 375 400 1250 4540 1
+								 395 440 1000 4550 0>;
+				strategy_temp_400_to_440 =      <120 310 3500 4540 1		//35~44
+								 290 320 3000 4540 1
+								 315 340 2500 4540 1
+								 330 360 2000 4540 1
+								 360 380 1500 4540 1
+								 395 440 1000 4545 0>;
 			};
 
 			/* 56~75 */
@@ -3698,39 +3805,42 @@
 				strategy_temp_0_to_50 =		<0 440 1000 4050 0>;		//0~5
 				strategy_temp_50_to_120 =	<50 430 1500 4040 1             //5~12
 								 50 440 1000 4050 0>;
-				strategy_temp_120_to_160 = 	<120 425 2000 4050 1		//12~16
-								 400 430 1600 4190 1
-								 400 430 1500 4190 1
-								 410 440 1000 4200 0>;
-				strategy_temp_160_to_400 =      <120 425 2000 4150 1		//16~21
-								 400 430 1500 4150 1
-								 410 440 1000 4550 0>;
+				strategy_temp_120_to_160 = 	<120 360 2000 4050 1		//12~16
+								 360 380 1600 4190 1
+								 360 380 1500 4190 1
+								 395 440 1000 4200 0>;
+				strategy_temp_160_to_400 =      <120 360 2000 4150 1		//16~21
+								 360 380 1500 4150 1
+								 395 440 1000 4550 0>;
 				/* 21 ~ little warm */
-				strategy_temp_160_to_400_high = <120 405 2500 4540 1		//21~35
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4550 0>;
-				strategy_temp_400_to_440 =      <120 361 3000 4540 1		//35~44
-								 341 405 2500 4540 1
-								 385 425 2000 4540 1
-								 400 430 1500 4540 1
-								 410 440 1000 4545 0>;
+				strategy_temp_160_to_400_high = <120 340 2500 4540 1		//21~35
+								 330 360 2000 4540 1
+								 350 370 1750 4540 1
+								 360 380 1500 4540 1
+								 375 400 1250 4540 1
+								 395 440 1000 4550 0>;
+				strategy_temp_400_to_440 =      <120 320 3000 4540 1		//35~44
+								 315 340 2500 4540 1
+								 330 360 2000 4540 1
+								 360 380 1500 4540 1
+								 395 440 1000 4545 0>;
 			};
 
 			/* 76~85 */
 			strategy_soc_70_to_90 {
 				strategy_temp_0_to_50 =		<0 440 1000 4050 0>;		//0~5
 				strategy_temp_50_to_120 =	<0 440 1000 4050 0>;		//5~12
-				strategy_temp_120_to_160 = 	<120 430 1500 4190 1		//12~16
-								 410 440 1000 4200 0>;
-				strategy_temp_160_to_400 =      <120 430 1500 4150 1		//16~21
-								 410 440 1000 4550 0>;
+				strategy_temp_120_to_160 = 	<120 380 1500 4190 1		//12~16
+								 395 440 1000 4200 0>;
+				strategy_temp_160_to_400 =      <120 380 1500 4150 1		//16~21
+								 395 440 1000 4550 0>;
 				/* 21 ~ little warm */
-				strategy_temp_160_to_400_high = <120 430 1500 4540 1		//21~35
-								 410 440 1000 4550 0>;
-				strategy_temp_400_to_440 =      <120 425 2000 4540 1		//35~44
-								 400 430 1500 4540 1
-								 410 440 1000 4545 0>;
+				strategy_temp_160_to_400_high = <120 380 1500 4540 1		//21~35
+								 375 400 1250 4540 1
+								 395 440 1000 4550 0>;
+				strategy_temp_400_to_440 =      <120 360 2000 4540 1		//35~44
+								 360 380 1500 4540 1
+								 395 440 1000 4545 0>;
 			};
 
 			/* 85~95 */
@@ -3759,7 +3869,7 @@
 								 410 440 1000 4200 0>;
 				strategy_temp_160_to_400 =      <120 343 3500 4050 1		//16~21
 								 323 365 3000 4050 1
-								 345 405 2700 4150 1
+								 345 385 2700 4150 1
 								 345 405 2500 4150 1
 								 385 425 2000 4150 1
 								 400 430 1500 4150 1
@@ -3796,7 +3906,7 @@
 								 410 440 1000 4200 0>;
 				strategy_temp_160_to_400 =      <120 343 3500 4050 1		//16~21
 								 323 365 3000 4050 1
-								 345 405 2700 4150 1
+								 345 385 2700 4150 1
 								 345 405 2500 4150 1
 								 385 425 2000 4150 1
 								 400 430 1500 4150 1
@@ -3830,7 +3940,7 @@
 								 410 440 1000 4200 0>;
 				strategy_temp_160_to_400 =      <120 343 3500 4050 1		//16~21
 								 323 365 3000 4050 1
-								 345 405 2700 4150 1
+								 345 385 2700 4150 1
 								 345 405 2500 4150 1
 								 385 425 2000 4150 1
 								 400 430 1500 4150 1

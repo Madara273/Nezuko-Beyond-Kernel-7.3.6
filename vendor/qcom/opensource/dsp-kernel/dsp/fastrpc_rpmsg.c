@@ -18,6 +18,7 @@
 #include <linux/delay.h>
 #include <linux/remoteproc.h>
 #include <linux/rpmsg/qcom_glink.h>
+#include <linux/vmalloc.h>
 
 void fastrpc_channel_ctx_put(struct fastrpc_channel_ctx *cctx);
 void fastrpc_channel_ctx_get(struct fastrpc_channel_ctx *cctx);
@@ -332,7 +333,7 @@ static int fastrpc_rpmsg_probe(struct rpmsg_device *rpdev)
 	else if (!qcom_scm_is_available())
 		return -EPROBE_DEFER;
 
-	data = kzalloc(sizeof(*data), GFP_KERNEL);
+	data = vzalloc(sizeof(*data));
 	if (!data)
 		return -ENOMEM;
 
@@ -433,12 +434,12 @@ static int fastrpc_rpmsg_probe(struct rpmsg_device *rpdev)
 fdev_error:
 	if (data->default_user)
 		fastrpc_channel_default_user_delete(data);
-	kfree(data);
 
 populate_error:
 	if (data->fdevice)
 		misc_deregister(&data->fdevice->miscdev);
 
+	vfree(data);
 	return err;
 }
 

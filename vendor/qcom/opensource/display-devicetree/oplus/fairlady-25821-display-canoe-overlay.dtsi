@@ -60,7 +60,6 @@
 	qcom,init-voltage = <1200000>;
 };
 
-
 &dsi_vtdr6130_amoled_video {
 	qcom,panel-supply-entries = <&oplus_dsi_panel_custom_pwr_supply>;
 	qcom,platform-reset-gpio = <&tlmm 171 0>;

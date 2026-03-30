@@ -1479,8 +1479,22 @@ void cam_ext_sensor_driver_get_dt_data(struct cam_sensor_ctrl_t *s_ctrl)
 	}
 	else
 	{
-		CAM_EXT_INFO(CAM_EXT_SENSOR, "read sensor_setting_id success, value:%d",
+		CAM_EXT_INFO(CAM_EXT_SENSOR, "read is_need_dropframe success, value:%d",
 			s_ctrl->is_need_framedrop);
+	}
+
+	rc = of_property_read_u32(of_node, "is_need_clk_stretch",
+			&s_ctrl->is_need_clk_stretch);
+	if (rc < 0)
+	{
+		s_ctrl->is_need_clk_stretch = 0;
+		CAM_EXT_WARN(CAM_EXT_SENSOR, "get is_need_clk_stretch failed rc:%d, default %d",
+			rc, s_ctrl->is_need_clk_stretch);
+	}
+	else
+	{
+		CAM_EXT_INFO(CAM_EXT_SENSOR, "read is_need_clk_stretch success, value:%d",
+			s_ctrl->is_need_clk_stretch);
 	}
 
 	rc = of_property_read_bool(of_node, "need-write-probe-register");
