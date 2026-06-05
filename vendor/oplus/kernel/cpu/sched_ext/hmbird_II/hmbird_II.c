@@ -19,7 +19,6 @@
 #include <linux/random.h>
 #include <trace/hooks/sched.h>
 #include <trace/events/task.h>
-#include <linux/preempt.h>
 MODULE_LICENSE("GPL v2");
 MODULE_AUTHOR("OPLUS KERNEL III TEAM");
 MODULE_VERSION("1.0");
@@ -50,40 +49,6 @@ struct sched_class *addr_dl_sched_class;
 struct sched_class *addr_rt_sched_class;
 struct sched_class *addr_fair_sched_class;
 struct sched_class *addr_ext_sched_class;
-/*
- * SCX task iterator.
- */
-struct scx_task_iter {
-	struct sched_ext_entity		cursor;
-	struct task_struct		*locked;
-	struct rq			*rq;
-	struct rq_flags			rf;
-	u32				cnt;
-};
-
-static void (*addr_scx_task_iter_start)(struct scx_task_iter *iter);
-static struct task_struct *(*addr_scx_task_iter_next_locked)(struct scx_task_iter *iter);
-static void (*addr_scx_task_iter_unlock)(struct scx_task_iter *iter);
-static bool (*addr_dequeue_task)(struct rq *rq, struct task_struct *p, int flags);
-static void (*addr_sched_deq_and_put_task)(struct task_struct *p, int queue_flags, struct sched_enq_and_set_ctx *ctx);
-static void (*addr_sched_enq_and_set_task)(struct sched_enq_and_set_ctx *ctx);
-static void (*addr_check_class_changing)(struct rq *rq, struct task_struct *p, const struct sched_class *prev_class);
-static void (*addr_check_class_changed)(struct rq *rq, struct task_struct *p, const struct sched_class *prev_class, int oldprio);
-
-LOOKUP_KERNEL_SYMBOL(scx_task_iter_start);
-LOOKUP_KERNEL_SYMBOL(scx_task_iter_next_locked);
-LOOKUP_KERNEL_SYMBOL(scx_task_iter_unlock);
-LOOKUP_KERNEL_SYMBOL(dequeue_task);
-LOOKUP_KERNEL_SYMBOL(sched_deq_and_put_task);
-LOOKUP_KERNEL_SYMBOL(sched_enq_and_set_task);
-LOOKUP_KERNEL_SYMBOL(check_class_changing);
-LOOKUP_KERNEL_SYMBOL(check_class_changed);
-
-static __nocfi void scx_task_iter_stop(struct scx_task_iter *iter)
-{
-	list_del_init(&iter->cursor.tasks_node);
-	addr_scx_task_iter_unlock(iter);
-}
 
 int hmbird_prepare_and_check(void)
 {
@@ -102,20 +67,6 @@ int hmbird_prepare_and_check(void)
 		HMBIRD_ERR("lookup kernel symbols failed\n");
 		return -1;
 	}
-
-	lookup_scx_task_iter_start();
-	lookup_scx_task_iter_next_locked();
-	lookup_scx_task_iter_unlock();
-	lookup_dequeue_task();
-	lookup_sched_deq_and_put_task();
-	lookup_sched_enq_and_set_task();
-	lookup_check_class_changing();
-	lookup_check_class_changed();
-	if (!addr_scx_task_iter_start || !addr_scx_task_iter_next_locked
-		|| !addr_scx_task_iter_unlock || !addr_dequeue_task
-		|| !addr_sched_deq_and_put_task || !addr_sched_enq_and_set_task
-		|| !addr_check_class_changing || !addr_check_class_changed)
-		return -1;
 	return 0;
 }
 
@@ -180,29 +131,6 @@ void replenish_fair_dl_server(void)
 		}
 }
 
-void __nocfi hmbird_change_scx_to_rt(void)
-{
-	struct scx_task_iter sti;
-	struct task_struct *p;
-	const struct sched_class *new_class, *old_class;
-	struct sched_enq_and_set_ctx ctx;
-	addr_scx_task_iter_start(&sti);
-	while ((p = addr_scx_task_iter_next_locked(&sti))) {
-		old_class = p->sched_class;
-		if (!rt_prio(p->prio) || old_class != &ext_sched_class)
-			continue;
-		new_class = addr_rt_sched_class;
-		if (p->se.sched_delayed)
-			addr_dequeue_task(task_rq(p), p, DEQUEUE_SLEEP | DEQUEUE_DELAYED);
-		addr_sched_deq_and_put_task(p, DEQUEUE_SAVE | DEQUEUE_MOVE, &ctx);
-		p->sched_class = new_class;
-		addr_check_class_changing(task_rq(p), p, old_class);
-		addr_sched_enq_and_set_task(&ctx);
-		addr_check_class_changed(task_rq(p), p, old_class, p->prio);
-	}
-	scx_task_iter_stop(&sti);
-}
-
 static void android_vh_scx_ops_enable_state(void *unused, int state)
 {
 	int state_prev;
@@ -220,10 +148,6 @@ static void android_vh_scx_ops_enable_state(void *unused, int state)
 
 	if (state == SCX_OPS_DISABLING) {
 		replenish_fair_dl_server();
-#ifdef CONFIG_OPLUS_SYSTEM_KERNEL_QCOM
-		cpu_rq(0)->scx.flags &= ~SCX_RQ_BYPASS_HOOK;
-		hmbird_change_scx_to_rt();
-#endif
 	}
 
 	pr_info("hmbird_II: scx_ops_enable_state = %d\n", atomic_read(&hb_ops_enable_state_var));

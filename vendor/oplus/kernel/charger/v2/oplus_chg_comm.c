@@ -167,12 +167,6 @@ enum dec_cv_support_type {
 	DEC_CV_SUPPORT_MAX,
 };
 
-enum power_role_type {
-	POWER_ROLE_UNKNOWN = -1,
-	POWER_ROLE_SINK = 0,
-	POWER_ROLE_SOURCE = 1,
-};
-
 enum bdd_voltdiff_trend {
 	BDD_VOLT_DIFF_TREND_NONE,
 	BDD_VOLT_DIFF_TREND_START,
@@ -292,6 +286,13 @@ struct oplus_comm_config {
 	bool support_boost_ic;
 } __attribute__ ((packed));
 
+struct uv_dec_speed_entry {
+	s32 temp;
+	u32 speed;
+};
+
+#define UV_DEC_SPEED_ENTRY_U32_CNT	(sizeof(struct uv_dec_speed_entry) / sizeof(u32))
+
 struct ui_soc_decimal {
 	int ui_soc_decimal;
 	int ui_soc_integer;
@@ -363,6 +364,8 @@ struct oplus_chg_comm {
 
 	struct oplus_comm_spec_config spec;
 	struct oplus_comm_config config;
+	int uv_dec_speed_tbl_cnt;
+	struct uv_dec_speed_entry *uv_dec_speed_tbl;
 	struct ui_soc_decimal soc_decimal;
 	struct reserve_soc_data rsd;
 
@@ -436,6 +439,7 @@ struct oplus_chg_comm {
 	bool hw_sub_batt_full_by_sw;
 	bool batt_full;
 	bool sub_batt_full;
+	bool batt_cv_full;
 	bool authenticate;
 	bool hmac;
 	bool gauge_remuse;
@@ -1342,10 +1346,43 @@ static void oplus_comm_set_rechging(struct oplus_chg_comm *chip, bool rechging)
 	}
 }
 
+static void oplus_comm_set_batt_cv_full(struct oplus_chg_comm *chip)
+{
+	bool batt_cv_full;
+	struct mms_msg *msg;
+	int rc;
+
+	if (chip->sw_full || chip->hw_full_by_sw)
+		batt_cv_full = true;
+	else
+		batt_cv_full = false;
+
+	if (chip->batt_cv_full == batt_cv_full)
+		return;
+
+	chip->batt_cv_full = batt_cv_full;
+
+	msg = oplus_mms_alloc_msg(MSG_TYPE_ITEM, MSG_PRIO_HIGH,
+				  COMM_ITEM_BATT_CV_FULL);
+	if (msg == NULL) {
+		chg_err("alloc msg error\n");
+		return;
+	}
+	rc = oplus_mms_publish_msg(chip->comm_topic, msg);
+	if (rc < 0) {
+		chg_err("publish battery cv full msg error, rc=%d\n", rc);
+		kfree(msg);
+	}
+
+	chg_info("batt_cv_full=%s\n", batt_cv_full ? "true" : "false");
+}
+
 static void oplus_comm_set_batt_full(struct oplus_chg_comm *chip, bool full)
 {
 	struct mms_msg *msg;
 	int rc;
+
+	oplus_comm_set_batt_cv_full(chip);
 
 	full |= chip->sw_full || chip->hw_full_by_sw;
 
@@ -3440,6 +3477,71 @@ reserve_soc_error:
 #define TIMES_OF_LOW_BATT_CONTROL_ENABLE	(DELAY_OF_LOW_BATT_CONTROL_ENABLE / DELAY_OF_ONCE_LOW_BATT_CONTROL)
 #define SEC_OF_ONE_HOUR		(3600)
 #define UI_SOC_LOW_LIMIT		(3)
+
+static void oplus_comm_parse_uv_dec_speed_tbl(struct oplus_chg_comm *comm_dev,
+						    struct device_node *node)
+{
+	const char *prop = "oplus_spec,uv_dec_speed_tbl";
+	int elems, rc, i;
+
+	elems = of_property_count_elems_of_size(node, prop, sizeof(u32));
+	if (elems <= 0 || (elems % UV_DEC_SPEED_ENTRY_U32_CNT)) {
+		chg_err("%s invalid elems=%d\n", prop, elems);
+		return;
+	}
+
+	comm_dev->uv_dec_speed_tbl_cnt = elems / UV_DEC_SPEED_ENTRY_U32_CNT;
+	comm_dev->uv_dec_speed_tbl = devm_kcalloc(comm_dev->dev, comm_dev->uv_dec_speed_tbl_cnt,
+						  sizeof(*comm_dev->uv_dec_speed_tbl), GFP_KERNEL);
+	if (!comm_dev->uv_dec_speed_tbl) {
+		chg_err("alloc uv_dec_speed_tbl fail, cnt=%d\n", comm_dev->uv_dec_speed_tbl_cnt);
+		comm_dev->uv_dec_speed_tbl_cnt = 0;
+		return;
+	}
+
+	rc = of_property_read_u32_array(node, prop, (u32 *)comm_dev->uv_dec_speed_tbl, elems);
+	if (rc < 0) {
+		chg_err("read %s fail, rc=%d\n", prop, rc);
+		goto out_free;
+	}
+
+	for (i = 0; i < comm_dev->uv_dec_speed_tbl_cnt; i++) {
+		if (comm_dev->uv_dec_speed_tbl[i].speed <= 0) {
+			chg_err("invalid speed, i=%d speed=%u\n",
+				i, comm_dev->uv_dec_speed_tbl[i].speed);
+			goto out_free;
+		}
+		if (i > 0 && comm_dev->uv_dec_speed_tbl[i].temp <= comm_dev->uv_dec_speed_tbl[i - 1].temp) {
+			chg_err("temp not increasing, i=%d temp=%d prev_temp=%d\n",
+				i, comm_dev->uv_dec_speed_tbl[i].temp,
+				comm_dev->uv_dec_speed_tbl[i - 1].temp);
+			goto out_free;
+		}
+	}
+
+	return;
+
+out_free:
+	devm_kfree(comm_dev->dev, comm_dev->uv_dec_speed_tbl);
+	comm_dev->uv_dec_speed_tbl = NULL;
+	comm_dev->uv_dec_speed_tbl_cnt = 0;
+}
+
+static unsigned int oplus_comm_get_uv_dec_speed(struct oplus_chg_comm *chip)
+{
+	int i;
+
+	if (!chip->uv_dec_speed_tbl || chip->uv_dec_speed_tbl_cnt <= 0)
+		return UI_SOC_DEC_SPEED_OF_UV_BATT;
+
+	for (i = 0; i < chip->uv_dec_speed_tbl_cnt - 1; i++) {
+		if (chip->shell_temp < chip->uv_dec_speed_tbl[i].temp)
+			return chip->uv_dec_speed_tbl[i].speed;
+	}
+
+	return chip->uv_dec_speed_tbl[chip->uv_dec_speed_tbl_cnt - 1].speed;
+}
+
 static unsigned long oplus_comm_ui_soc_low_battery_control(struct oplus_chg_comm *chip, unsigned long soc_down_jiffies,
 	int vbat_min, bool *p_force_down_1)
 {
@@ -3535,8 +3637,7 @@ static unsigned long oplus_comm_ui_soc_low_battery_control(struct oplus_chg_comm
 					    t_soc_x_to_1, *p_force_down_1, back_rm, load_current);
 				}
 
-				if (t_soc_x_to_1 < UI_SOC_DEC_SPEED_OF_UV_BATT)
-					t_soc_x_to_1 = UI_SOC_DEC_SPEED_OF_UV_BATT;
+				t_soc_x_to_1 = max(t_soc_x_to_1, oplus_comm_get_uv_dec_speed(chip));
 				soc_down_jiffies = chip->soc_down_update_jiffies + (unsigned long)(t_soc_x_to_1 * HZ);
 			}
 		} else {
@@ -3593,6 +3694,116 @@ static void oplus_comm_gauge_r_info_check(struct oplus_chg_comm *chip)
 	pre_soc = chip->soc;
 }
 
+/**
+ * oplus_comm_get_time_diff_for_current_calc - Get time difference for current calculation
+ * @chip: oplus_chg_comm pointer
+ * @time_diff_sec: output parameter for time difference in seconds
+ * @now_tm_sec: output parameter for current time in seconds
+ *
+ * Returns 0 on success, negative error code on failure.
+ * On success, also updates chip->passed_q_save_time for next use.
+ */
+static int oplus_comm_get_time_diff_for_current_calc(struct oplus_chg_comm *chip,
+						      unsigned long *time_diff_sec,
+						      unsigned long *now_tm_sec)
+{
+	int rc;
+
+	if (chip == NULL || time_diff_sec == NULL || now_tm_sec == NULL)
+		return -EINVAL;
+
+	/* Get current real time */
+	rc = oplus_comm_get_current_time(now_tm_sec);
+	if (rc < 0 || chip->passed_q_save_time == 0) {
+		/* If get time failed or save_time is not set, use default time */
+		*time_diff_sec = UV_ADJUSTED_CHECK_TIME;
+		chg_info("use default time %lu sec for current calculation\n", *time_diff_sec);
+	} else {
+		/* Calculate actual time difference */
+		if (*now_tm_sec > chip->passed_q_save_time) {
+			*time_diff_sec = *now_tm_sec - chip->passed_q_save_time;
+		} else {
+			/* Time went backwards or invalid, use default */
+			*time_diff_sec = UV_ADJUSTED_CHECK_TIME;
+			chg_info("invalid time diff, use default time %lu sec\n", *time_diff_sec);
+		}
+		if (*time_diff_sec < 1)
+			*time_diff_sec = 1;
+	}
+
+	/* Update passed_q_save_time after calculation for next use */
+	if (rc >= 0)
+		chip->passed_q_save_time = *now_tm_sec;
+
+	return 0;
+}
+
+/**
+ * oplus_comm_calc_vbat_uv_by_current - Calculate and adjust vbat_uv_thr_mv based on current
+ * @chip: oplus_chg_comm pointer
+ * @base_vbat_uv_thr_mv: base vbat uv threshold in mV
+ * @vbat_uv_thr_mv_adjusted: output parameter for adjusted vbat uv threshold in mV
+ * @current_avg: output parameter for average current in mA
+ *
+ * This function calculates average current and adjusts vbat_uv_thr_mv accordingly
+ * when support_boost_ic is enabled and SOC < 20%.
+ * If conditions are not met, vbat_uv_thr_mv_adjusted will be set to base_vbat_uv_thr_mv.
+ */
+static void oplus_comm_calc_vbat_uv_by_current(struct oplus_chg_comm *chip,
+						int base_vbat_uv_thr_mv,
+						int *vbat_uv_thr_mv_adjusted,
+						int *current_avg)
+{
+	unsigned long now_tm_sec = 0;
+	unsigned long time_diff_sec = 0;
+
+	if (chip == NULL || vbat_uv_thr_mv_adjusted == NULL || current_avg == NULL) {
+		if (vbat_uv_thr_mv_adjusted)
+			*vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv;
+		if (current_avg)
+			*current_avg = 0;
+		return;
+	}
+
+	/* Initialize with base value */
+	*vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv;
+	*current_avg = 0;
+
+
+	/* Get time difference for current calculation */
+	oplus_comm_get_time_diff_for_current_calc(chip, &time_diff_sec, &now_tm_sec);
+
+	/* Adjust vbat_uv_thr_mv based on average current when SOC < 20% */
+	if (chip->config.support_boost_ic &&
+	    chip->soc < UV_ADJUSTED_CHECK_SOC) {
+
+		/* Calculate average current using real time difference */
+		/* current_avg = (passed_q - passed_q_last) * 3600 / time_diff_sec */
+		/* passed_q is in mAh, so (passed_q - passed_q_last) is mAh change */
+		/* Multiply by 3600 to convert mAh to mAs, then divide by seconds to get mA */
+		if (time_diff_sec > 0)
+			*current_avg = -(chip->passed_q - chip->passed_q_last) * 3600 / (int)time_diff_sec;
+		else
+			*current_avg = -1;
+
+		chg_info("SOC %d < 20%%, current_avg=%dmA, passed_q=%d, passed_q_last=%d, time_diff=%lu sec\n",
+				chip->soc, *current_avg, chip->passed_q, chip->passed_q_last, time_diff_sec);
+		if (*current_avg < 0) {
+			*vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv;
+			chg_info("charging, no adjust vbat_uv_thr_mv: %d -> %d\n",
+				base_vbat_uv_thr_mv, *vbat_uv_thr_mv_adjusted);
+		} else if (*current_avg < UV_ADJUSTED_LOW_THR) {
+			*vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv + UV_ADJUSTED_VOLT_THR;
+			chg_info("current_avg < 400, adjust vbat_uv_thr_mv: %d -> %d\n",
+				base_vbat_uv_thr_mv, *vbat_uv_thr_mv_adjusted);
+		} else if (*current_avg > UV_ADJUSTED_HIGH_THR) {
+			*vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv - UV_ADJUSTED_VOLT_THR;
+			chg_info("current_avg > 1000, adjust vbat_uv_thr_mv: %d -> %d\n",
+				base_vbat_uv_thr_mv, *vbat_uv_thr_mv_adjusted);
+		}
+	}
+}
+
 static void oplus_comm_adjust_vbat_uv_by_current(struct oplus_chg_comm *chip,
 						  int base_vbat_uv_thr_mv)
 {
@@ -3600,30 +3811,9 @@ static void oplus_comm_adjust_vbat_uv_by_current(struct oplus_chg_comm *chip,
 	int vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv;
 	int current_avg = 0;
 
-	/* Adjust vbat_uv_thr_mv based on average current when SOC < 20% */
-	if (chip->config.support_boost_ic &&
-	    chip->soc < UV_ADJUSTED_CHECK_SOC) {
-		/* Check if at least 1 minute has passed since last save */
-			/* Calculate average current: current_avg = (passed_q - passed_q_last) * 60 */
-			/* passed_q is in mAh, so (passed_q - passed_q_last) is mAh change in 1 minute */
-			/* Multiply by 60 to get mA (mAh/min * 60 = mA) */
-		current_avg = -(chip->passed_q - chip->passed_q_last) * UV_ADJUSTED_CHECK_TIME;
-		chg_info("SOC %d < 20%%, current_avg=%dmA, passed_q=%d, passed_q_last=%d\n",
-				chip->soc, current_avg, chip->passed_q, chip->passed_q_last);
-		if (current_avg < 0) {
-			vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv;
-				chg_info("charging, no adjust vbat_uv_thr_mv: %d -> %d\n",
-				base_vbat_uv_thr_mv, vbat_uv_thr_mv_adjusted);
-		} else if (current_avg < UV_ADJUSTED_LOW_THR) {
-			vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv + UV_ADJUSTED_VOLT_THR;
-			chg_info("current_avg < 400, adjust vbat_uv_thr_mv: %d -> %d\n",
-				base_vbat_uv_thr_mv, vbat_uv_thr_mv_adjusted);
-		} else if (current_avg > UV_ADJUSTED_HIGH_THR) {
-			vbat_uv_thr_mv_adjusted = base_vbat_uv_thr_mv - UV_ADJUSTED_VOLT_THR;
-			chg_info("current_avg > 1000, adjust vbat_uv_thr_mv: %d -> %d\n",
-				base_vbat_uv_thr_mv, vbat_uv_thr_mv_adjusted);
-		}
-	}
+	/* Calculate and adjust vbat_uv_thr_mv based on current */
+	oplus_comm_calc_vbat_uv_by_current(chip, base_vbat_uv_thr_mv,
+					  &vbat_uv_thr_mv_adjusted, &current_avg);
 
 	if (vbat_uv_thr_mv_adjusted != base_vbat_uv_thr_mv) {
 		spec->vbat_uv_thr_mv = vbat_uv_thr_mv_adjusted;
@@ -3726,8 +3916,8 @@ static void oplus_comm_passed_q_save_work(struct work_struct *work)
 	}
 
 	chip->passed_q = passed_q_total;
-	chg_info("save passed_q: %d, passed_q_last: %d\n",
-		 chip->passed_q, chip->passed_q_last);
+	chg_info("save passed_q: %d, passed_q_last: %d, save_time: %lu\n",
+		 chip->passed_q, chip->passed_q_last, chip->passed_q_save_time);
 
 	/* Update vbat_uv_thr_mv based on current if needed */
 	rc = oplus_mms_get_item_data(chip->gauge_topic, GAUGE_ITEM_VBAT_UV,
@@ -4039,7 +4229,7 @@ static void oplus_comm_ui_soc_update(struct oplus_chg_comm *chip)
 				    charging, vbat_min, chip->vbat_mv,
 				    force_dec_interval, config->chg_shutdown_max_mv, chip->ui_soc);
 				soc_down_jiffies = chip->soc_down_update_jiffies +
-						   (unsigned long)(UI_SOC_DEC_SPEED_OF_UV_BATT * HZ);
+						   (unsigned long)(oplus_comm_get_uv_dec_speed(chip) * HZ);
 				force_down_2 = true;
 			} else {
 				force_down_2 = false;
@@ -4051,7 +4241,7 @@ static void oplus_comm_ui_soc_update(struct oplus_chg_comm *chip)
 		/* Force ui_soc to drop to 0 when the voltage is too low */
 		if (time_is_before_jiffies(vbat_uv_jiffies)) {
 			soc_down_jiffies = chip->soc_down_update_jiffies +
-					   (unsigned long)(UI_SOC_DEC_SPEED_OF_UV_BATT * HZ);
+					   (unsigned long)(oplus_comm_get_uv_dec_speed(chip) * HZ);
 			force_down_2 = true;
 		} else {
 			force_down_2 = false;
@@ -4179,7 +4369,7 @@ done:
 
 	//When the voltage is greater than soc 3% and the ui_soc is less than or equal to 3%, maintain 3% ui_soc.
 	if (chip->deep_support && chip->config.ui_soc_3_voltage_comp_mv != INT_MAX &&
-	    is_gauge_term_voltage_votable_available(chip) && chip->config.support_boost_ic) {
+	    is_gauge_term_voltage_votable_available(chip)) {
 		for (dex = 0; dex < LOW_VOLT_UISOC_LADDER_NUMBER - 1; dex++) {
 			if (chip->config.temp_ladder_of_keep_soc_3[dex] == 0 ||
 			    chip->config.support_uisoc_low_battery_control == false)
@@ -4266,9 +4456,10 @@ static void oplus_chg_kpoc_power_off_check(struct oplus_chg_comm *chip)
 				vbus_mv = oplus_wired_get_vbus();
 				oplus_mms_get_item_data(chip->wired_topic, WIRED_ITEM_ONLINE, &data, true);
 				wired_online = data.intval;
-				if (!wired_online && vbus_mv < POWER_OFF_VBUS_CHECK) {
-					chg_info("Schedule power off check work after 7s\n");
-					schedule_delayed_work(&chip->power_off_check_work, msecs_to_jiffies(7000));
+				if (!wired_online && vbus_mv < POWER_OFF_VBUS_CHECK &&
+					(!chip->vooc_online && !chip->vooc_online_keep)) {
+					chg_info("Schedule power off check work after 57s\n");
+					schedule_delayed_work(&chip->power_off_check_work, msecs_to_jiffies(57000));
 				}
 			}
 		} else {
@@ -4929,6 +5120,10 @@ int oplus_comm_switch_ffc(struct oplus_mms *topic)
 	}
 	if (!chip->wired_online && !chip->wls_online) {
 		chg_err("wired and wireless charge is offline\n");
+		if (is_wired_charging_disable_votable_available(chip)) {
+			vote(chip->wired_charging_disable_votable,
+			     FASTCHG_VOTER, false, 0, false);
+		}
 		rc = -EINVAL;
 		goto err;
 	}
@@ -6348,6 +6543,7 @@ static void oplus_comm_subscribe_gauge_topic(struct oplus_mms *topic,
 	struct mms_msg *msg;
 	int rc;
 	int shutdown_soc;
+	unsigned long now_tm_sec = 0;
 
 	chip->gauge_subs =
 		oplus_mms_subscribe(topic, chip,
@@ -6427,9 +6623,18 @@ static void oplus_comm_subscribe_gauge_topic(struct oplus_mms *topic,
 
 	/* Initialize passed_q save work if enabled */
 	if (chip->config.support_boost_ic) {
-		chip->passed_q = 0;
+		rc = oplus_gauge_get_car_c(chip->gauge_topic, 0, &chip->passed_q);
+		if (rc < 0)
+			rc = oplus_gauge_get_dod0_passed_q(chip->gauge_topic, 0, &chip->passed_q);
 		chip->passed_q_last = 0;
 		chip->passed_q_save_time = jiffies;
+		rc = oplus_comm_get_current_time(&now_tm_sec);
+		if (rc < 0) {
+			chg_err("get current time failed for passed_q_save_time init, rc=%d\n", rc);
+			chip->passed_q_save_time = 0;
+		} else {
+			chip->passed_q_save_time = now_tm_sec;
+		}
 		schedule_delayed_work(&chip->passed_q_save_work, msecs_to_jiffies(UV_ADJUSTED_CHECK_TIME * 1000));
 		chg_info("passed_q tracking initialized for vbat_uv_curr_adjust\n");
 	}
@@ -7471,6 +7676,25 @@ static int oplus_comm_update_chg_sub_batt_full(struct oplus_mms *mms,
 	return 0;
 }
 
+static int oplus_comm_update_batt_cv_full(struct oplus_mms *mms,
+				       union mms_msg_data *data)
+{
+	struct oplus_chg_comm *chip;
+
+	if (mms == NULL) {
+		chg_err("mms is NULL");
+		return -EINVAL;
+	}
+	if (data == NULL) {
+		chg_err("data is NULL");
+		return -EINVAL;
+	}
+	chip = oplus_mms_get_drvdata(mms);
+
+	data->intval = chip->batt_cv_full;
+
+	return 0;
+}
 
 static int oplus_comm_update_ffc_status(struct oplus_mms *mms,
 				       union mms_msg_data *data)
@@ -8068,7 +8292,6 @@ static int oplus_comm_wired_update_flash_mode(struct oplus_mms *mms, union mms_m
 
 	return 0;
 }
-
 static struct mms_item oplus_comm_item[] = {
 	{
 		.desc = {
@@ -8414,6 +8637,16 @@ static struct mms_item oplus_comm_item[] = {
 			.down_thr_enable = false,
 			.dead_thr_enable = false,
 			.update = oplus_comm_wired_update_flash_mode,
+		}
+	},
+	{
+		.desc = {
+			.item_id = COMM_ITEM_BATT_CV_FULL,
+			.str_data = false,
+			.up_thr_enable = false,
+			.down_thr_enable = false,
+			.dead_thr_enable = false,
+			.update = oplus_comm_update_batt_cv_full,
 		}
 	}
 };
@@ -9398,6 +9631,8 @@ static int oplus_comm_parse_dt(struct oplus_chg_comm *comm_dev)
 
 	config->vooc_dis_show_ui_power =
 		of_property_read_bool(node, "oplus,vooc_dis_show_ui_power");
+
+	oplus_comm_parse_uv_dec_speed_tbl(comm_dev, node);
 
 	rc = read_signed_data_from_node(node, "oplus_spec,drop_soc_2_temp_ladder",
 					  (u32 *)&config->temp_ladder_of_drop_soc_2, LOW_VOLT_UISOC_LADDER_NUMBER);
@@ -11057,7 +11292,20 @@ static void oplus_comm_flash_mode_boost_work(struct work_struct *work)
 	struct oplus_chg_comm *chip = container_of(dwork, struct oplus_chg_comm, flash_mode_boost_work);
 
 	chg_info("start boost\n");
-	vote(chip->chg_disable_votable, FLASH_MODE_VOTER, 0, 0, false);
+	oplus_set_flash_mode(chip, false);
+}
+
+static void oplus_comm_flash_mode_enable_chg(struct oplus_chg_comm *chip)
+{
+	if (!chip) {
+		chg_err("invalid chip\n");
+		return;
+	}
+
+	if (is_wired_icl_votable_available(chip))
+		rerun_election(chip->wired_icl_votable, true);
+	if (is_wired_charging_disable_votable_available(chip))
+		vote(chip->wired_charging_disable_votable, FLASH_MODE_VOTER, false, 0, false);
 }
 
 static void oplus_comm_offline_clean_work(struct work_struct *work)
@@ -11084,7 +11332,6 @@ void oplus_chg_set_camera_on(bool val)
 	if (val) {
 		oplus_set_flash_mode(chip, val);
 		cancel_delayed_work_sync(&chip->flash_mode_boost_work);
-		vote(chip->chg_disable_votable, FLASH_MODE_VOTER, true, 1, false);
 		vbus_volt = oplus_wired_get_vbus();
 		chg_info("vbus_volt=%dmv\n", vbus_volt);
 		while (vbus_volt > FLASH_MODE_SAFETY_VOLTAGE && count > 0) {
@@ -11098,8 +11345,8 @@ void oplus_chg_set_camera_on(bool val)
 	} else {
 		if (is_flash_mode_votable_available(chip))
 			vote(chip->flash_mode_votable, FLASH_MODE_VOTER, false, 0, false);
-		oplus_set_flash_mode(chip, val);
 		schedule_delayed_work(&chip->flash_mode_boost_work, msecs_to_jiffies(FLASH_MODE_DELAY));
+		oplus_comm_flash_mode_enable_chg(chip);
 	}
 	return;
 }

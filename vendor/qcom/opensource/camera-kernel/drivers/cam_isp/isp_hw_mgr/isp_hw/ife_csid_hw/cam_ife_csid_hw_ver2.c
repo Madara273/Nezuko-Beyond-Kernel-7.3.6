@@ -3882,6 +3882,11 @@ static void cam_ife_csid_ver2_dump_imp_regs(
 	mem_base = soc_info->reg_map[CAM_IFE_CSID_CLC_MEM_BASE_ID].mem_base;
 	hw_idx = csid_hw->hw_intf->hw_idx;
 
+	if (hw_idx > CAM_CESTA_MAX_CLIENTS) {
+		CAM_ERR(CAM_ISP, "CSID[%u] out of bound, return...", hw_idx);
+		return;
+	}
+
 	/* Dumping CSID top irq registers */
 	top_irq_val[0] = cam_io_r_mb(mem_base +
 		csid_reg->cmn_reg->top_irq_status_addr[CAM_IFE_CSID_TOP_IRQ_STATUS_REG0]);

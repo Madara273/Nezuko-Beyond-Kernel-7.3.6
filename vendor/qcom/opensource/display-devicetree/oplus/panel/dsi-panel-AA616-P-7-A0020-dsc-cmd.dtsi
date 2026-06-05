@@ -169,30 +169,23 @@
 					15 00 00 40 00 00 02 A0 0C
 					39 00 00 40 00 00 04 FF 5A A5 13
 					15 00 00 40 00 00 02 F9 3C
-					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F4 11 10 3E 17 17
-					39 00 00 40 00 00 08 D9 00 F3 11 10 3E 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
-					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
-					15 00 00 40 00 00 02 DD 01
-					15 00 00 40 00 00 02 DE F1
-					15 00 00 40 00 00 02 DF 80
-					39 00 00 00 00 00 07 E0 02 00 5F 21 00 28
 
 					39 00 00 40 00 00 04 FF 5A A5 00
 					15 00 00 00 00 00 02 7D 00
 
 					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17
-					39 00 00 40 00 00 08 D9 00 F5 11 10 38 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
+					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17 //120.58&60.3
+					39 00 00 40 00 00 08 D9 00 F6 11 10 38 17 17 //90.14
+					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16 //144.3HZ
+					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16 //165.4HZ
 					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
 					15 00 00 40 00 00 02 DD 01
 					15 00 00 40 00 00 02 DE F1
 					15 00 00 40 00 00 02 DF 80
 					39 00 00 40 00 00 07 E0 02 00 5F 21 00 28
+					39 00 00 40 00 00 04 FF 5A A5 1F
+					39 00 00 00 00 00 1F C4 EB FE E9 E9 86 FF 86 86 86 86 FF 86 86 86 86 BF 96 86 86 86 FF 86 86 86 86 FF 86 86 86 86
+
 					15 00 00 40 00 00 02 5E 01 // Skip frame Enable
 					15 00 00 40 00 00 02 60 00 // Normal mode1=120Hz
 					15 00 00 40 00 00 02 61 02 //AOD in Mode3=30Hz
@@ -637,6 +630,10 @@
 					/* wait for te and blocking one frame */
 					39 00 00 20 00 00 04 FF 5A A5 00
 				];
+				oplus,dsi-panel-switch-low-pwm-aod-on-command = [
+				];
+				oplus,dsi-panel-switch-low-pwm-aod-off-command = [
+				];
 				qcom,mdss-dsi-hbm-off-command = [
 				];
 				qcom,mdss-dsi-hbm-on-command = [
@@ -674,8 +671,11 @@
 				];
 				qcom,mdss-dsi-hbm-exit-max-command = [
 				];
+				mdss-dsi-timing-switch-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-lp1-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-nolp-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-on-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-off-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-pwm-mode2-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-command-state = "dsi_lp_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-onepulse-command-state = "dsi_lp_sync1_mode";
@@ -831,30 +831,23 @@
 					15 00 00 40 00 00 02 A0 0C
 					39 00 00 40 00 00 04 FF 5A A5 13
 					15 00 00 40 00 00 02 F9 3C
-					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F4 11 10 3E 17 17
-					39 00 00 40 00 00 08 D9 00 F3 11 10 3E 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
-					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
-					15 00 00 40 00 00 02 DD 01
-					15 00 00 40 00 00 02 DE F1
-					15 00 00 40 00 00 02 DF 80
-					39 00 00 00 00 00 07 E0 02 00 5F 21 00 28
 
 					39 00 00 40 00 00 04 FF 5A A5 00
 					15 00 00 00 00 00 02 7D 00
 
 					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17
-					39 00 00 40 00 00 08 D9 00 F5 11 10 38 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
+					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17 //120.58&60.3
+					39 00 00 40 00 00 08 D9 00 F6 11 10 38 17 17 //90.14
+					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16 //144.3HZ
+					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16 //165.4HZ
 					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
 					15 00 00 40 00 00 02 DD 01
 					15 00 00 40 00 00 02 DE F1
 					15 00 00 40 00 00 02 DF 80
 					39 00 00 40 00 00 07 E0 02 00 5F 21 00 28
+					39 00 00 40 00 00 04 FF 5A A5 1F
+					39 00 00 00 00 00 1F C4 EB FE E9 E9 86 FF 86 86 86 86 FF 86 86 86 86 BF 96 86 86 86 FF 86 86 86 86 FF 86 86 86 86
+
 					15 00 00 40 00 00 02 5E 01 // Skip frame Enable
 					15 00 00 40 00 00 02 60 00 // Normal mode1=120Hz
 					15 00 00 40 00 00 02 61 02 //AOD in Mode3=30Hz
@@ -1193,6 +1186,10 @@
 					05 00 00 00 14 00 01 28
 					05 00 00 00 78 00 01 10
 				];
+				oplus,dsi-panel-switch-low-pwm-aod-on-command = [
+				];
+				oplus,dsi-panel-switch-low-pwm-aod-off-command = [
+				];
 				qcom,mdss-dsi-timing-switch-compensation-command = [
 					39 00 00 40 00 00 04 FF 5A A5 08 // PAGE 08
 					15 00 00 40 00 00 02 98 02 //Queue Start Close CDM FIFO Reset
@@ -1341,8 +1338,11 @@
 				];
 				qcom,mdss-dsi-hbm-exit-max-command = [
 				];
+				mdss-dsi-timing-switch-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-lp1-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-nolp-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-on-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-off-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-pwm-mode2-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-command-state = "dsi_lp_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-onepulse-command-state = "dsi_lp_sync1_mode";
@@ -1502,30 +1502,23 @@
 					15 00 00 40 00 00 02 A0 0C
 					39 00 00 40 00 00 04 FF 5A A5 13
 					15 00 00 40 00 00 02 F9 3C
-					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F4 11 10 3E 17 17
-					39 00 00 40 00 00 08 D9 00 F3 11 10 3E 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
-					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
-					15 00 00 40 00 00 02 DD 01
-					15 00 00 40 00 00 02 DE F1
-					15 00 00 40 00 00 02 DF 80
-					39 00 00 00 00 00 07 E0 02 00 5F 21 00 28
 
 					39 00 00 40 00 00 04 FF 5A A5 00
 					15 00 00 00 00 00 02 7D 00
 
 					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17
-					39 00 00 40 00 00 08 D9 00 F5 11 10 38 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
+					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17 //120.58&60.3
+					39 00 00 40 00 00 08 D9 00 F6 11 10 38 17 17 //90.14
+					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16 //144.3HZ
+					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16 //165.4HZ
 					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
 					15 00 00 40 00 00 02 DD 01
 					15 00 00 40 00 00 02 DE F1
 					15 00 00 40 00 00 02 DF 80
 					39 00 00 40 00 00 07 E0 02 00 5F 21 00 28
+					39 00 00 40 00 00 04 FF 5A A5 1F
+					39 00 00 00 00 00 1F C4 EB FE E9 E9 86 FF 86 86 86 86 FF 86 86 86 86 BF 96 86 86 86 FF 86 86 86 86 FF 86 86 86 86
+
 					15 00 00 40 00 00 02 5E 01 // Skip frame Enable
 					15 00 00 40 00 00 02 60 00 // Normal mode1=120Hz
 					15 00 00 40 00 00 02 61 02 //AOD in Mode3=30Hz
@@ -1975,6 +1968,18 @@
 					/* wait for te and blocking one frame */
 					39 00 00 20 00 00 04 FF 5A A5 00
 				];
+				oplus,dsi-panel-switch-low-pwm-aod-on-command = [
+					39 00 00 40 00 00 04 FF 5A A5 53
+					39 00 00 40 00 00 15 90 44 00 00 03 00 44 00 00 04 00 44 00 00 04 00 44 00 00 04 00
+                                        39 00 00 40 00 00 04 FF 5A A5 00
+					15 00 00 00 00 00 02 60 06
+				];
+				oplus,dsi-panel-switch-low-pwm-aod-off-command = [
+                                        39 00 00 40 00 00 04 FF 5A A5 53
+                                        39 00 00 40 00 00 15 90 44 00 00 03 70 44 00 00 04 00 44 00 00 04 00 44 00 00 04 00
+					39 00 00 40 00 00 04 FF 5A A5 00
+					15 00 00 00 00 00 02 60 05
+				];
 				qcom,mdss-dsi-hbm-off-command = [
 				];
 				qcom,mdss-dsi-hbm-on-command = [
@@ -2012,8 +2017,11 @@
 				];
 				qcom,mdss-dsi-hbm-exit-max-command = [
 				];
+				mdss-dsi-timing-switch-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-lp1-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-nolp-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-on-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-off-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-pwm-mode2-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-command-state = "dsi_lp_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-onepulse-command-state = "dsi_lp_sync1_mode";
@@ -2170,16 +2178,6 @@
 					15 00 00 40 00 00 02 A0 0C
 					39 00 00 40 00 00 04 FF 5A A5 13
 					15 00 00 40 00 00 02 F9 3C
-					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F4 11 10 3E 17 17
-					39 00 00 40 00 00 08 D9 00 F3 11 10 3E 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
-					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
-					15 00 00 40 00 00 02 DD 01
-					15 00 00 40 00 00 02 DE F1
-					15 00 00 40 00 00 02 DF 80
-					39 00 00 00 00 00 07 E0 02 00 5F 21 00 28
 
 					39 00 00 40 00 00 04 FF 5A A5 00
 					15 00 00 00 00 00 02 7D 00
@@ -2245,16 +2243,20 @@
 					15 00 00 40 00 00 02 7D 02
 					39 00 00 40 00 00 04 FF 5A A5 20
 					15 00 00 40 00 00 02 BB 05 //sync setting
+
 					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17
-					39 00 00 40 00 00 08 D9 00 F5 11 10 38 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
+					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17 //120.58&60.3
+					39 00 00 40 00 00 08 D9 00 F6 11 10 38 17 17 //90.14
+					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16 //144.3HZ
+					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16 //165.4HZ
 					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
 					15 00 00 40 00 00 02 DD 01
 					15 00 00 40 00 00 02 DE F1
 					15 00 00 40 00 00 02 DF 80
 					39 00 00 40 00 00 07 E0 02 00 5F 21 00 28
+					39 00 00 40 00 00 04 FF 5A A5 1F
+					39 00 00 00 00 00 1F C4 EB FE E9 E9 86 FF 86 86 86 86 FF 86 86 86 86 BF 96 86 86 86 FF 86 86 86 86 FF 86 86 86 86
+
 					15 00 00 40 00 00 02 5E 01 // Skip frame Enable
 					15 00 00 40 00 00 02 60 00 // Normal mode1=120Hz
 					15 00 00 40 00 00 02 61 02 //AOD in Mode3=30Hz
@@ -2593,6 +2595,10 @@
 					05 00 00 00 14 00 01 28
 					05 00 00 00 78 00 01 10
 				];
+				oplus,dsi-panel-switch-low-pwm-aod-on-command = [
+				];
+				oplus,dsi-panel-switch-low-pwm-aod-off-command = [
+				];
 				qcom,mdss-dsi-timing-switch-compensation-command = [
 					39 00 00 40 00 00 04 FF 5A A5 08 // PAGE 08
 					15 00 00 40 00 00 02 98 02 //Queue Start Close CDM FIFO Reset
@@ -2684,8 +2690,11 @@
 				];
 				qcom,mdss-dsi-hbm-exit-max-command = [
 				];
+				mdss-dsi-timing-switch-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-lp1-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-nolp-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-on-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-off-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-pwm-mode2-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-command-state = "dsi_lp_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-onepulse-command-state = "dsi_lp_sync1_mode";
@@ -2876,30 +2885,23 @@
 					15 00 00 40 00 00 02 A0 0C
 					39 00 00 40 00 00 04 FF 5A A5 13
 					15 00 00 40 00 00 02 F9 3C
-					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F4 11 10 3E 17 17
-					39 00 00 40 00 00 08 D9 00 F3 11 10 3E 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
-					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
-					15 00 00 40 00 00 02 DD 01
-					15 00 00 40 00 00 02 DE F1
-					15 00 00 40 00 00 02 DF 80
-					39 00 00 00 00 00 07 E0 02 00 5F 21 00 28
 
 					39 00 00 40 00 00 04 FF 5A A5 00
 					15 00 00 00 00 00 02 7D 03 //165Hz FFC
 
 					39 00 00 40 00 00 04 FF 5A A5 22
-					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17
-					39 00 00 40 00 00 08 D9 00 F5 11 10 38 17 17
-					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16
-					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16
+					39 00 00 40 00 00 08 D8 00 F6 11 10 38 17 17 //120.58&60.3
+					39 00 00 40 00 00 08 D9 00 F6 11 10 38 17 17 //90.14
+					39 00 00 40 00 00 08 DA 00 EA 11 10 2B 16 16 //144.3HZ
+					39 00 00 40 00 00 08 DB 00 E9 11 10 2B 16 16 //165.4HZ
 					39 00 00 40 00 00 0A DC 84 94 BB 00 20 C4 A1 CC 10
 					15 00 00 40 00 00 02 DD 01
 					15 00 00 40 00 00 02 DE F1
 					15 00 00 40 00 00 02 DF 80
 					39 00 00 40 00 00 07 E0 02 00 5F 21 00 28
+					39 00 00 40 00 00 04 FF 5A A5 1F
+					39 00 00 00 00 00 1F C4 EB FE E9 E9 86 FF 86 86 86 86 FF 86 86 86 86 BF 96 86 86 86 FF 86 86 86 86 FF 86 86 86 86
+
 					15 00 00 40 00 00 02 5E 01 // Skip frame Enable
 					15 00 00 40 00 00 02 60 00 // Normal mode1=120Hz
 					15 00 00 40 00 00 02 61 02 //AOD in Mode3=30Hz
@@ -3312,7 +3314,10 @@
 					05 00 00 00 14 00 01 28
 					05 00 00 00 78 00 01 10
 				];
-
+				oplus,dsi-panel-switch-low-pwm-aod-on-command = [
+				];
+				oplus,dsi-panel-switch-low-pwm-aod-off-command = [
+				];
 				qcom,mdss-dsi-hbm-off-command = [
 				];
 				qcom,mdss-dsi-hbm-on-command = [
@@ -3351,8 +3356,11 @@
 				];
 				qcom,mdss-dsi-hbm-exit-max-command = [
 				];
+				mdss-dsi-timing-switch-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-lp1-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-nolp-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-on-command-state = "dsi_hs_sync1_mode";
+				oplus,dsi-panel-switch-low-pwm-aod-off-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-pwm-mode2-command-state = "dsi_hs_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-command-state = "dsi_lp_sync1_mode";
 				qcom,mdss-dsi-aod-off-compensation-onepulse-command-state = "dsi_lp_sync1_mode";

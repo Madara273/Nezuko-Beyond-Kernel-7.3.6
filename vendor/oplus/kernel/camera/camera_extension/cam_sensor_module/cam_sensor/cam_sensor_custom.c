@@ -210,7 +210,31 @@ int cam_ext_sensor_start_thread(void *arg)
 			CAM_EXT_ERR(CAM_EXT_SENSOR, "Enter CAM_SENSOR_SETTING_WRITE_INVALID Done!");
 			if(rc < 0)
 			{
-				CAM_EXT_ERR(CAM_EXT_SENSOR, "write setting failed!");
+				CAM_EXT_ERR(CAM_EXT_SENSOR, "write setting failed! retry");
+				mutex_unlock(&(s_ctrl->sensor_initsetting_mutex));
+				usleep_range(1000, 1010);
+				cam_sensor_power_down(s_ctrl);
+				cam_sensor_power_up(s_ctrl);
+				mutex_lock(&(s_ctrl->sensor_initsetting_mutex));
+				if (s_ctrl->is_surpport_wr_continuous == TRUE)
+				{
+					rc = cam_ext_sensor_write_continuous(s_ctrl);
+				}
+				else
+				{
+					rc = camera_io_dev_write(&(s_ctrl->io_master_info),
+						&(s_ctrl->sensor_init_setting));
+				}
+
+				if(rc < 0)
+				{
+					CAM_EXT_ERR(CAM_EXT_SENSOR, "write setting failed! retry failed!");
+				}
+				else
+				{
+					CAM_EXT_INFO(CAM_EXT_SENSOR, "retry write setting success!");
+					s_ctrl->sensor_initsetting_state = CAM_SENSOR_SETTING_WRITE_SUCCESS;
+				}
 			}
 			else
 			{

@@ -986,7 +986,7 @@
 
 &dsi_panel_AC306_P_1_A0002_dsc_cmd {
 	/* adfr config */
-	oplus,adfr-config = <0x1>;  // 0b0000'0000'0000'0001
+	oplus,adfr-config = <0x4001>;  // 0b0000'0000'0000'0001
 	oplus,adfr-test-te-gpio = <&tlmm 85 0>;
 	/* just for qsync enable */
 	qcom,qsync-enable;
