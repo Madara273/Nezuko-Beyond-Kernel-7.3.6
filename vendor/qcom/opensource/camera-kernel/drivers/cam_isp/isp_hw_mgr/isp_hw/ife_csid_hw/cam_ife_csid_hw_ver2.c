@@ -2324,6 +2324,9 @@ static int cam_ife_csid_ver2_rx_err_process_bottom_half(
 				"UNBOUNDED_FRAME: Frame started with EOF or No EOF");
 			CAM_ERR(CAM_ISP, "CSID[%u] Fatal Errors: %s",
 				csid_hw->hw_intf->hw_idx, log_buf);
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+			KEVENT_FB_FRAME_ERROR(fb_payload, "UNBOUNDED FRAME", (csid_hw->rx_cfg.phy_sel - 1));
+#endif
 		}
 
 		len = 0;

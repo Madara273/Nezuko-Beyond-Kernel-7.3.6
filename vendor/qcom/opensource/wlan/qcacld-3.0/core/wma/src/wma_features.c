@@ -2763,7 +2763,7 @@ static struct miscdevice wlan_object;
 static struct work_struct mWork;
 static volatile unsigned char mUeventInit = 0;
 static volatile unsigned char mMiscDevInit = 0;
-static char mUevent[256] = {'\0'};
+static char mUevent[512] = {'\0'};
 
 static void oplusWorkHandler(struct work_struct *data)
 {
@@ -2821,7 +2821,7 @@ static int oplusLpmSendUevent(const char *src)
 	}
 
 	if (mUeventInit == INIT_FINISHED) {
-		strcpy(mUevent, src);
+		strscpy(mUevent, src, sizeof(mUevent));
 		schedule_work(&mWork);
 	}
 

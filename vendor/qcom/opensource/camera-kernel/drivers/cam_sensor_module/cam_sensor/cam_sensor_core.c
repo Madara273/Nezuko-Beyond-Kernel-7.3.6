@@ -1356,6 +1356,10 @@ int cam_sensor_match_id(struct cam_sensor_ctrl_t *s_ctrl)
 		CAM_WARN(CAM_SENSOR, "%s read id: 0x%x expected id 0x%x:",
 				s_ctrl->sensor_name, chipid,
 				slave_info->sensor_id);
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+		char fb_payload[PAYLOAD_LENGTH] = {0};
+		KEVENT_FB_SNESOR_PROBE_FAILED(fb_payload, "sensor match failed", slave_info->sensor_id);
+#endif
 		return -ENODEV;
 	}
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
