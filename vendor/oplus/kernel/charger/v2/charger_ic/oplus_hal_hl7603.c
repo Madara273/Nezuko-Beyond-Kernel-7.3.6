@@ -492,6 +492,7 @@ struct oplus_chg_ic_virq hl7603_virq_table[] = {
 #define TRACK_UPLOAD_COUNT_MAX 10
 #define TRACK_LOCAL_T_NS_TO_S_THD 1000000000
 #define TRACK_DEVICE_ABNORMAL_UPLOAD_PERIOD (24 * 3600)
+
 static int hl7603_push_err(struct oplus_chg_ic_dev *ic_dev,
 				   bool i2c_error, int err_code, char *reg, bool tsd)
 {

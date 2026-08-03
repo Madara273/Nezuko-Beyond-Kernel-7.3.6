@@ -11,13 +11,24 @@ def define_oplus_local_modules():
         zram_opt_ko_deps = ["//soc-repo:{}/drivers/block/zram/zram".format(kernel_build_variant),"//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",":oplus_bsp_mm_osvelte"]
         hybridswap_zram_ko_deps = []
     elif bazel_support_platform == "mtk" :
-        hybridswap_zram_ko_deps = ["//kernel_device_modules-6.12/drivers/gpu/drm/mediatek/mediatek_v2:mtk_disp_notify",":oplus_bsp_mm_osvelte"]
-        if target in ["k6789v1_64", "k6895v1_64"] :
-            zram_opt_ko_deps = ["//vendor/oplus/kernel/mm:oplus_bsp_hybridswap_zram","//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",":oplus_bsp_mm_osvelte"]
+        hybridswap_zram_ko_deps = [
+            "//kernel_device_modules-6.12/drivers/gpu/drm/mediatek/mediatek_v2:mtk_disp_notify",
+            ":oplus_bsp_mm_osvelte",
+            "//kernel_device_modules-6.12/drivers/dma-buf/heaps:oplus_boost_pool_mtk",
+            "//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+        ]
+        if target == "k6789v1_64" :
+            zram_opt_ko_deps = [
+                "//vendor/oplus/kernel/mm:oplus_bsp_hybridswap_zram",
+                "//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+                ":oplus_bsp_mm_osvelte",
+            ]
         else :
-            zram_opt_ko_deps = ["//kernel_device_modules-6.12/drivers/misc/mediatek/mtk_zram:mtk_zram","//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",":oplus_bsp_mm_osvelte"]
-    else :
-        zram_opt_ko_deps = ["//vendor/oplus/kernel/mm:oplus_bsp_hybridswap_zram","//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",":oplus_bsp_mm_osvelte"]
+            zram_opt_ko_deps = [
+                "//kernel_device_modules-6.12/drivers/misc/mediatek/mtk_zram:mtk_zram",
+                "//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+                ":oplus_bsp_mm_osvelte",
+            ]
 
 #    define_oplus_ddk_module(
 #        name = "oplus_bsp_memleak_detect_simple",
@@ -39,9 +50,7 @@ def define_oplus_local_modules():
             "hybridswap_zram/hybridswap/hybridmain.c",
             "hybridswap_zram/hybridswap/hybridswapd.c",
             "hybridswap_zram/hybridswap/hybridswap.c",
-            "hybridswap_zram/hybridswap/ezreclaimd.c",
             "hybridswap_zram/hybridswap/display.c",
-            "hybridswap_zram/hybridswap/ezreclaimd.h",
         ]),
         hdrs = native.glob(["**/*.h"]),
         ko_deps = hybridswap_zram_ko_deps,
@@ -51,7 +60,6 @@ def define_oplus_local_modules():
             "CONFIG_HYBRIDSWAP_SWAPD",
             "CONFIG_HYBRIDSWAP_CORE",
             "CONFIG_HYBRIDSWAP_OPLUS_ZRAM",
-            "CONFIG_OPLUS_FEATURE_MM_EZRECLAIMD",
             "CONFIG_CRYPTO_ZSTDN_O",
             "CONFIG_KCOMPRESSD"
         ],
@@ -229,8 +237,14 @@ def define_oplus_local_modules():
             "mm_osvelte/mm-trace.h",
             "mm_osvelte/proc-memstat.h",
             "mm_osvelte/sys-memstat.h",
+            "mm_osvelte/mm-hooks.h",
+            "mm_osvelte/hooks.c",
         ]),
         includes = ["."],
+        conditional_defines = {
+            "qcom":  [ "CONFIG_OPLUS_VENDOR_QCOM" ],
+            "mtk": [ "CONFIG_OPLUS_VENDOR_MTK" ],
+        },
         local_defines = ["CONFIG_OPLUS_FEATURE_MM_BOOSTPOOL"],
     )
 
