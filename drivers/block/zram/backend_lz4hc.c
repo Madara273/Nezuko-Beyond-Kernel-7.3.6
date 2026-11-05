@@ -93,7 +93,9 @@ static int lz4hc_compress(struct zcomp_params *params, struct zcomp_ctx *ctx,
 				      zctx->mem);
 	} else {
 		/* Cstrm needs to be reset */
-		LZ4_resetStreamHC(zctx->cstrm, params->level);
+		if (!LZ4_initStreamHC(zctx->cstrm, sizeof(*zctx->cstrm)))
+			return -EINVAL;
+		LZ4_resetStreamHC_fast(zctx->cstrm, params->level);
 		ret = LZ4_loadDictHC(zctx->cstrm, params->dict,
 				     params->dict_sz);
 		if (ret != params->dict_sz)
