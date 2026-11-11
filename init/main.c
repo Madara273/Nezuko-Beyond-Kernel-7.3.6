@@ -544,12 +544,24 @@ static int __init unknown_bootoption(char *param, char *val,
 				     const char *unused, void *arg)
 {
 	size_t len = strlen(param);
+	/*
+	 * Well-known bootloader identifiers:
+	 * 1. LILO/Grub pass "BOOT_IMAGE=...";
+	 * 2. kexec/kdump (kexec-tools) pass "kexec".
+	 */
+	const char *bootloader[] = { "BOOT_IMAGE=", "kexec", NULL };
 
 	/* Handle params aliased to sysctls */
 	if (sysctl_is_alias(param))
 		return 0;
 
 	repair_env_string(param, val);
+
+	/* Handle bootloader identifier */
+	for (int i = 0; bootloader[i]; i++) {
+		if (strstarts(param, bootloader[i]))
+			return 0;
+	}
 
 	/* Handle obsolete-style parameters */
 	if (obsolete_checksetup(param))
@@ -1286,14 +1298,34 @@ static inline void do_trace_initcall_finish(initcall_t fn, int ret)
 }
 #endif /* !TRACEPOINTS_ENABLED */
 
+#if IS_ENABLED(CONFIG_MTK_AEE_UT)
+static void (*last_init_name_callback)(const char *str);
+void init_register_callback(void (* fn)(const char *str))
+{
+	last_init_name_callback = fn;
+}
+EXPORT_SYMBOL(init_register_callback);
+#endif
+
 int __init_or_module do_one_initcall(initcall_t fn)
 {
 	int count = preempt_count();
 	char msgbuf[64];
+#if IS_ENABLED(CONFIG_MTK_AEE_UT)
+	char func_name[64];
+#endif
 	int ret;
 
 	if (initcall_blacklisted(fn))
 		return -EPERM;
+
+#if IS_ENABLED(CONFIG_MTK_AEE_UT)
+	memset(func_name, 0, sizeof(func_name));
+	if (fn)
+		scnprintf(func_name, sizeof(func_name), "%ps", fn);
+	if (last_init_name_callback)
+		last_init_name_callback(func_name);
+#endif
 
 	do_trace_initcall_start(fn);
 	ret = fn();

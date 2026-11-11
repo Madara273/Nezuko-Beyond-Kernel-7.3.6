@@ -2440,11 +2440,27 @@ vm_fault_t vmf_insert_pfn_prot(struct vm_area_struct *vma, unsigned long addr,
 	BUG_ON((vma->vm_flags & VM_PFNMAP) && is_cow_mapping(vma->vm_flags));
 	BUG_ON((vma->vm_flags & VM_MIXEDMAP) && pfn_valid(pfn));
 
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+	if (addr < vma->vm_start || addr >= vma->vm_end) {
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: addr < vma->vm_start || addr >= vma->vm_end: %s:%d\n",
+			__func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+
+	if (!pfn_modify_allowed(pfn, pgprot)) {
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: !pfn_modify_allowed(pfn, pgprot): %s:%d\n",
+			__func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+#else
 	if (addr < vma->vm_start || addr >= vma->vm_end)
 		return VM_FAULT_SIGBUS;
 
 	if (!pfn_modify_allowed(pfn, pgprot))
 		return VM_FAULT_SIGBUS;
+#endif
 
 	track_pfn_insert(vma, &pgprot, __pfn_to_pfn_t(pfn, PFN_DEV));
 
@@ -2503,6 +2519,31 @@ static vm_fault_t __vm_insert_mixed(struct vm_area_struct *vma,
 	pgprot_t pgprot = vma->vm_page_prot;
 	int err;
 
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+	if (!vm_mixed_ok(vma, pfn, mkwrite)) {
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: !vm_mixed_ok(vma, pfn, mkwrite): %s:%d\n",
+			__func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+
+	if (addr < vma->vm_start || addr >= vma->vm_end) {
+		if (current->pid == 0x1)
+			pr_info("aVM_FAULT_SIGBUS: ddr < vma->vm_start || addr >= vma->vm_end: %s:%d\n",
+			__func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+
+	track_pfn_insert(vma, &pgprot, pfn);
+
+	if (!pfn_modify_allowed(pfn_t_to_pfn(pfn), pgprot)) {
+		if (current->pid == 0x1) {
+			pr_info("!VM_FAULT_SIGBUS: pfn_modify_allowed(pfn_t_to_pfn(pfn), pgprot): %s:%d\n",
+				__func__, __LINE__);
+		}
+		return VM_FAULT_SIGBUS;
+	}
+#else
 	if (!vm_mixed_ok(vma, pfn, mkwrite))
 		return VM_FAULT_SIGBUS;
 
@@ -2513,6 +2554,7 @@ static vm_fault_t __vm_insert_mixed(struct vm_area_struct *vma,
 
 	if (!pfn_modify_allowed(pfn_t_to_pfn(pfn), pgprot))
 		return VM_FAULT_SIGBUS;
+#endif
 
 	/*
 	 * If we don't have pte special, then we have to use the pfn_valid()
@@ -2538,8 +2580,16 @@ static vm_fault_t __vm_insert_mixed(struct vm_area_struct *vma,
 
 	if (err == -ENOMEM)
 		return VM_FAULT_OOM;
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+	if (err < 0 && err != -EBUSY) {
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: err < 0 && err != -EBUSY %s:%d\n", __func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+#else
 	if (err < 0 && err != -EBUSY)
 		return VM_FAULT_SIGBUS;
+#endif
 
 	return VM_FAULT_NOPAGE;
 }
@@ -2839,11 +2889,11 @@ static int apply_to_pte_range(struct mm_struct *mm, pmd_t *pmd,
 	if (fn) {
 		do {
 			if (create || !pte_none(ptep_get(pte))) {
-				err = fn(pte++, addr, data);
+				err = fn(pte, addr, data);
 				if (err)
 					break;
 			}
-		} while (addr += PAGE_SIZE, addr != end);
+		} while (pte++, addr += PAGE_SIZE, addr != end);
 	}
 	*mask |= PGTBL_PTE_MODIFIED;
 
@@ -3182,9 +3232,19 @@ static vm_fault_t do_page_mkwrite(struct vm_fault *vmf, struct folio *folio)
 
 	vmf->flags = FAULT_FLAG_WRITE|FAULT_FLAG_MKWRITE;
 
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+	if (vmf->vma->vm_file &&
+	    IS_SWAPFILE(vmf->vma->vm_file->f_mapping->host)) {
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: vmf->vma->vm_file->f_mapping->host: %s:%d\n",
+		__func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+#else
 	if (vmf->vma->vm_file &&
 	    IS_SWAPFILE(vmf->vma->vm_file->f_mapping->host))
 		return VM_FAULT_SIGBUS;
+#endif
 
 	ret = vmf->vma->vm_ops->page_mkwrite(vmf);
 	/* Restore original flags so that caller is not surprised */
@@ -3284,6 +3344,7 @@ static inline void wp_page_reuse(struct vm_fault *vmf, struct folio *folio)
 	flush_cache_page(vma, vmf->address, pte_pfn(vmf->orig_pte));
 	entry = pte_mkyoung(vmf->orig_pte);
 	entry = maybe_mkwrite(pte_mkdirty(entry), vma);
+	trace_android_vh_wp_page_reuse(vmf, folio);
 	if (ptep_set_access_flags(vma, vmf->address, vmf->pte, entry, 1))
 		update_mmu_cache_range(vmf, vma, vmf->address, vmf->pte, 1);
 	pte_unmap_unlock(vmf->pte, vmf->ptl);
@@ -4019,8 +4080,17 @@ static vm_fault_t handle_pte_marker(struct vm_fault *vmf)
 	 * PTE markers should never be empty.  If anything weird happened,
 	 * the best thing to do is to kill the process along with its mm.
 	 */
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+	if (WARN_ON_ONCE(!marker)) {
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: WARN_ON_ONCE(!marker): %s:%d\n",
+			__func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+#else
 	if (WARN_ON_ONCE(!marker))
 		return VM_FAULT_SIGBUS;
+#endif
 
 	/* Higher priority than uffd-wp when data corrupted */
 	if (marker & PTE_MARKER_POISONED)
@@ -4034,6 +4104,11 @@ static vm_fault_t handle_pte_marker(struct vm_fault *vmf)
 		return pte_marker_handle_uffd_wp(vmf);
 
 	/* This is an unknown pte marker */
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+	if (current->pid == 0x1)
+		pr_info("VM_FAULT_SIGBUS: pte_marker_handle_uffd_wp before return: %s:%d\n",
+		__func__, __LINE__);
+#endif
 	return VM_FAULT_SIGBUS;
 }
 
@@ -4293,6 +4368,10 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 			ret = handle_pte_marker(vmf);
 		} else {
 			print_bad_pte(vma, vmf->address, vmf->orig_pte, NULL);
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+			if (current->pid == 0x1)
+				pr_info("VM_FAULT_SIGBUS: print_bad_pte: %s:%d\n", __func__, __LINE__);
+#endif
 			ret = VM_FAULT_SIGBUS;
 		}
 		goto out;
@@ -4329,6 +4408,7 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 				 * to entry reuse.
 				 */
 				if (swapcache_prepare(entry, nr_pages)) {
+					trace_android_vh_do_swap_page_wait(folio, vmf);
 					/*
 					 * Relax a bit to prevent rapid
 					 * repeated page faults.
@@ -4387,6 +4467,7 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 		goto out_release;
 	}
 
+	trace_android_vh_do_swap_page_folio_lock_check(folio, vmf);
 	ret |= folio_lock_or_retry(folio, vmf);
 	if (ret & VM_FAULT_RETRY)
 		goto out_release;
@@ -4443,6 +4524,11 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 		goto out_nomap;
 
 	if (unlikely(!folio_test_uptodate(folio))) {
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: unlikely(!folio_test_uptodate(folio)): %s:%d\n",
+			__func__, __LINE__);
+#endif
 		ret = VM_FAULT_SIGBUS;
 		goto out_nomap;
 	}
@@ -4744,6 +4830,7 @@ static struct folio *alloc_anon_folio(struct vm_fault *vmf)
 	if (folio)
 		goto allocated;
 
+	trace_android_vh_customize_thp_gfp_orders(&gfp, &orders, &order);
 	while (orders) {
 		addr = ALIGN_DOWN(vmf->address, PAGE_SIZE << order);
 		folio = vma_alloc_folio(gfp, order, vma, addr, true);
@@ -4783,8 +4870,17 @@ static vm_fault_t do_anonymous_page(struct vm_fault *vmf)
 	pte_t entry;
 
 	/* File mapping without ->vm_ops ? */
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+	if (vma->vm_flags & VM_SHARED) {
+		if (current->pid == 0x1)
+			pr_info("VM_FAULT_SIGBUS: vma->vm_flags & VM_SHARED: %s:%d\n",
+			__func__, __LINE__);
+		return VM_FAULT_SIGBUS;
+	}
+#else
 	if (vma->vm_flags & VM_SHARED)
 		return VM_FAULT_SIGBUS;
+#endif
 
 	/*
 	 * Use pte_alloc() instead of pte_alloc_map(), so that OOM can
@@ -5281,8 +5377,18 @@ static vm_fault_t do_fault_around(struct vm_fault *vmf)
 	pgoff_t pte_off = pte_index(vmf->address);
 	/* The page offset of vmf->address within the VMA. */
 	pgoff_t vma_off = vmf->pgoff - vmf->vma->vm_pgoff;
+	pgoff_t nr_data_pages = vma_data_pages(vmf->vma);
 	pgoff_t from_pte, to_pte;
 	vm_fault_t ret;
+
+	trace_android_vh_do_fault_around(vmf, &nr_pages);
+
+	/*
+	 * Fault occurred in the padding region. There are no file-cache pages
+	 * to map in this region, so skip fault-around.
+	 */
+	if (vma_off >= nr_data_pages)
+		return 0;
 
 	/* The PTE offset of the start address, clamped to the VMA. */
 	from_pte = max(ALIGN_DOWN(pte_off, nr_pages),
@@ -5290,7 +5396,7 @@ static vm_fault_t do_fault_around(struct vm_fault *vmf)
 
 	/* The PTE offset of the end address, clamped to the VMA and PTE. */
 	to_pte = min3(from_pte + nr_pages, (pgoff_t)PTRS_PER_PTE,
-		      pte_off + vma_data_pages(vmf->vma) - vma_off) - 1;
+		      pte_off + nr_data_pages - vma_off) - 1;
 
 	if (pmd_none(*vmf->pmd)) {
 		vmf->prealloc_pte = pte_alloc_one(vmf->vma->vm_mm);
@@ -5466,8 +5572,17 @@ static vm_fault_t do_fault(struct vm_fault *vmf)
 	if (!vma->vm_ops->fault) {
 		vmf->pte = pte_offset_map_lock(vmf->vma->vm_mm, vmf->pmd,
 					       vmf->address, &vmf->ptl);
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+		if (unlikely(!vmf->pte)) {
+			if (current->pid == 0x1)
+				pr_info("VM_FAULT_SIGBUS: unlikely(!vmf->pte): %s:%d\n",
+				__func__, __LINE__);
+			return VM_FAULT_SIGBUS;
+		}
+#else
 		if (unlikely(!vmf->pte))
 			ret = VM_FAULT_SIGBUS;
+#endif
 		else {
 			/*
 			 * Make sure this is not a temporary clearing of pte
@@ -5476,8 +5591,17 @@ static vm_fault_t do_fault(struct vm_fault *vmf)
 			 * we don't have concurrent modification by hardware
 			 * followed by an update.
 			 */
+#if IS_ENABLED(CONFIG_MTK_VM_DEBUG)
+			if (unlikely(pte_none(ptep_get(vmf->pte)))) {
+				if (current->pid == 0x1)
+					pr_info("VM_FAULT_SIGBUS: pte_none(ptep_get(vmf->pte)): %s:%d\n",
+					__func__, __LINE__);
+				ret = VM_FAULT_SIGBUS;
+			}
+#else
 			if (unlikely(pte_none(ptep_get(vmf->pte))))
 				ret = VM_FAULT_SIGBUS;
+#endif
 			else
 				ret = VM_FAULT_NOPAGE;
 

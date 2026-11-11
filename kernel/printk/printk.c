@@ -531,6 +531,18 @@ static char __log_buf[__LOG_BUF_LEN] __aligned(LOG_ALIGN);
 static char *log_buf = __log_buf;
 static u32 log_buf_len = __LOG_BUF_LEN;
 
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+#define UART_INDEX	(30)
+#define CPU_INDEX	(24)
+
+static atomic_t uart_status __read_mostly = ATOMIC_INIT(0);
+void set_uart_status(int value)
+{
+	atomic_set(&uart_status, value);
+}
+EXPORT_SYMBOL_GPL(set_uart_status);
+#endif
+
 /*
  * Define the average message size. This only affects the number of
  * descriptors that will be available. Underestimating is better than
@@ -666,16 +678,29 @@ static ssize_t info_print_ext_header(char *buf, size_t size,
 				     struct printk_info *info)
 {
 	u64 ts_usec = info->ts_nsec;
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	char caller[21];
+#else
 	char caller[20];
+#endif
+
 #ifdef CONFIG_PRINTK_CALLER
 	int vh_ret = 0;
 	u32 id = info->caller_id;
 
 	trace_android_vh_printk_ext_header(caller, sizeof(caller), id, &vh_ret);
 
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	u32 pid = id & ~0x80000000;
+	if (!vh_ret)
+		snprintf(caller, sizeof(caller), ",caller=%c%1u%02u%08u",
+			 id & 0x80000000 ? 'C' : 'T', pid >> UART_INDEX,
+			 (pid & ~0x40000000) >> CPU_INDEX,  pid & ~0xFF000000);
+#else
 	if (!vh_ret)
 		snprintf(caller, sizeof(caller), ",caller=%c%u",
 			 id & 0x80000000 ? 'C' : 'T', id & ~0x80000000);
+#endif
 #else
 	caller[0] = '\0';
 #endif
@@ -1163,6 +1188,17 @@ static unsigned int __init add_to_rb(struct printk_ringbuffer *rb,
 
 static char setup_text_buf[PRINTKRB_RECORD_MAX] __initdata;
 
+static void print_log_buf_usage_stats(void)
+{
+	unsigned int descs_count = log_buf_len >> PRB_AVGBITS;
+	size_t meta_data_size;
+
+	meta_data_size = descs_count * (sizeof(struct prb_desc) + sizeof(struct printk_info));
+
+	pr_info("log buffer data + meta data: %u + %zu = %zu bytes\n",
+		log_buf_len, meta_data_size, log_buf_len + meta_data_size);
+}
+
 void __init setup_log_buf(int early)
 {
 	struct printk_info *new_infos;
@@ -1192,20 +1228,25 @@ void __init setup_log_buf(int early)
 	if (!early && !new_log_buf_len)
 		log_buf_add_cpu();
 
-	if (!new_log_buf_len)
+	if (!new_log_buf_len) {
+		/* Show the memory stats only once. */
+		if (!early)
+			goto out;
+
 		return;
+	}
 
 	new_descs_count = new_log_buf_len >> PRB_AVGBITS;
 	if (new_descs_count == 0) {
 		pr_err("new_log_buf_len: %lu too small\n", new_log_buf_len);
-		return;
+		goto out;
 	}
 
 	new_log_buf = memblock_alloc(new_log_buf_len, LOG_ALIGN);
 	if (unlikely(!new_log_buf)) {
 		pr_err("log_buf_len: %lu text bytes not available\n",
 		       new_log_buf_len);
-		return;
+		goto out;
 	}
 
 	new_descs_size = new_descs_count * sizeof(struct prb_desc);
@@ -1268,7 +1309,7 @@ void __init setup_log_buf(int early)
 		       prb_next_seq(&printk_rb_static) - seq);
 	}
 
-	pr_info("log_buf_len: %u bytes\n", log_buf_len);
+	print_log_buf_usage_stats();
 	pr_info("early log buf free: %u(%u%%)\n",
 		free, (free * 100) / __LOG_BUF_LEN);
 	return;
@@ -1277,6 +1318,8 @@ err_free_descs:
 	memblock_free(new_descs, new_descs_size);
 err_free_log_buf:
 	memblock_free(new_log_buf, new_log_buf_len);
+out:
+	print_log_buf_usage_stats();
 }
 
 static bool __read_mostly ignore_loglevel;
@@ -1373,13 +1416,25 @@ static size_t print_time(u64 ts, char *buf)
 #ifdef CONFIG_PRINTK_CALLER
 static size_t print_caller(u32 id, char *buf)
 {
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	char caller[13];
+#else
 	char caller[12];
+#endif
 	int vh_ret = 0;
 
 	trace_android_vh_printk_caller(caller, sizeof(caller), id, &vh_ret);
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	u32 pid = id & ~0x80000000;
+	if (!vh_ret)
+		snprintf(caller, sizeof(caller), "%c%1u%02u%08u",
+			 id & 0x80000000 ? 'C' : 'T', pid >> UART_INDEX,
+			 (pid & ~0x40000000) >> CPU_INDEX,  pid & ~0xFF000000);
+#else
 	if (!vh_ret)
 		snprintf(caller, sizeof(caller), "%c%u",
 			 id & 0x80000000 ? 'C' : 'T', id & ~0x80000000);
+#endif
 	return sprintf(buf, "[%6s]", caller);
 }
 #else
@@ -2154,8 +2209,13 @@ static inline u32 printk_caller_id(void)
 	if (caller_id)
 		return caller_id;
 
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	return (in_task() ? 0 : 0x80000000) + (atomic_read(&uart_status) << UART_INDEX) +
+		(smp_processor_id() << CPU_INDEX) + task_pid_nr(current);
+#else
 	return in_task() ? task_pid_nr(current) :
 		0x80000000 + smp_processor_id();
+#endif
 }
 
 /**
@@ -2209,6 +2269,10 @@ static u16 printk_sprint(char *text, u16 size, int facility,
 			 va_list args)
 {
 	u16 text_len;
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	u16 mtk_prefix_len;
+	char textbuf[TASK_COMM_LEN + 3];
+#endif
 
 	text_len = vscnprintf(text, size, fmt, args);
 
@@ -2228,6 +2292,21 @@ static u16 printk_sprint(char *text, u16 size, int facility,
 			memmove(text, text + prefix_len, text_len);
 		}
 	}
+
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	if (!(*flags & LOG_CONT)) {
+		mtk_prefix_len = scnprintf(textbuf, sizeof(textbuf), "%s: ", current->comm);
+		if (likely((text_len + mtk_prefix_len) < size)) {
+			memmove(text + mtk_prefix_len, text, text_len);
+			text_len += mtk_prefix_len;
+		} else {
+			memmove(text + mtk_prefix_len, text, size - 1 - mtk_prefix_len);
+			text_len = size - 1;
+		}
+		memcpy(text, textbuf, mtk_prefix_len);
+		text[size - 1] = '\0';
+	}
+#endif
 
 	trace_console(text, text_len);
 
@@ -2265,6 +2344,7 @@ int vprintk_store(int facility, int level,
 	ts_nsec = local_clock();
 
 	caller_id = printk_caller_id();
+	trace_android_vh_printk_save_irq(&caller_id, irqflags);
 
 	/*
 	 * The sprintf needs to come first since the syslog prefix might be
@@ -2314,6 +2394,11 @@ int vprintk_store(int facility, int level,
 	 * prb_reserve_in_last() and prb_reserve() purposely invalidate the
 	 * structure when they fail.
 	 */
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	reserve_size += strnlen(current->comm, TASK_COMM_LEN) + 2;
+	if (reserve_size > PRINTKRB_RECORD_MAX)
+		reserve_size = PRINTKRB_RECORD_MAX;
+#endif
 	prb_rec_init_wr(&r, reserve_size);
 	if (!prb_reserve(&e, prb, &r)) {
 		/* truncate the message if it is too long for empty buffer */
@@ -2472,7 +2557,6 @@ asmlinkage __visible int _printk(const char *fmt, ...)
 }
 EXPORT_SYMBOL(_printk);
 
-static bool pr_flush(int timeout_ms, bool reset_on_progress);
 static bool __pr_flush(struct console *con, int timeout_ms, bool reset_on_progress);
 
 #else /* CONFIG_PRINTK */
@@ -2485,7 +2569,6 @@ static bool __pr_flush(struct console *con, int timeout_ms, bool reset_on_progre
 
 static u64 syslog_seq;
 
-static bool pr_flush(int timeout_ms, bool reset_on_progress) { return true; }
 static bool __pr_flush(struct console *con, int timeout_ms, bool reset_on_progress) { return true; }
 
 #endif /* CONFIG_PRINTK */
@@ -3354,7 +3437,12 @@ void console_unblank(void)
 	 */
 	cookie = console_srcu_read_lock();
 	for_each_console_srcu(c) {
-		if ((console_srcu_read_flags(c) & CON_ENABLED) && c->unblank) {
+		short flags = console_srcu_read_flags(c);
+
+		if (flags & CON_SUSPENDED)
+			continue;
+
+		if ((flags & CON_ENABLED) && c->unblank) {
 			found_unblank = true;
 			break;
 		}
@@ -3391,7 +3479,12 @@ void console_unblank(void)
 
 	cookie = console_srcu_read_lock();
 	for_each_console_srcu(c) {
-		if ((console_srcu_read_flags(c) & CON_ENABLED) && c->unblank)
+		short flags = console_srcu_read_flags(c);
+
+		if (flags & CON_SUSPENDED)
+			continue;
+
+		if ((flags & CON_ENABLED) && c->unblank)
 			c->unblank();
 	}
 	console_srcu_read_unlock(cookie);
@@ -4101,6 +4194,11 @@ void register_console(struct console *newcon)
 
 	console_sysfs_notify();
 
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	if (!strncmp(newcon->name, "ttyS", 4))
+		atomic_set(&uart_status, 1);
+#endif
+
 	/*
 	 * By unregistering the bootconsoles after we enable the real console
 	 * we get the "console xxx enabled" message on all the consoles -
@@ -4139,6 +4237,11 @@ static int unregister_console_locked(struct console *console)
 	int res;
 
 	lockdep_assert_console_list_lock_held();
+
+#ifdef CONFIG_MTK_PRINTK_DEBUG
+	if (!strncmp(console->name, "ttyS", 4))
+		atomic_set(&uart_status, 0);
+#endif
 
 	con_printk(KERN_INFO, console, "disabled\n");
 
@@ -4478,7 +4581,7 @@ static bool __pr_flush(struct console *con, int timeout_ms, bool reset_on_progre
  * Context: Process context. May sleep while acquiring console lock.
  * Return: true if all usable printers are caught up.
  */
-static bool pr_flush(int timeout_ms, bool reset_on_progress)
+bool pr_flush(int timeout_ms, bool reset_on_progress)
 {
 	return __pr_flush(NULL, timeout_ms, reset_on_progress);
 }

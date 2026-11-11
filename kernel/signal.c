@@ -910,9 +910,17 @@ static bool prepare_signal(int sig, struct task_struct *p, bool force)
 	struct task_struct *t;
 	sigset_t flush;
 
+#if IS_ENABLED(CONFIG_MTK_AVOID_TRUNCATE_COREDUMP)
+	if (signal->flags & SIGNAL_GROUP_EXIT ||
+		 (signal->ncore_state && sig == SIGKILL)) {
+		if (signal->core_state || (signal->ncore_state && sig == SIGKILL))
+			pr_info("[%d:%s] skip sig %d due to coredump\n",
+				p->pid, p->comm, sig);
+#else
 	if (signal->flags & SIGNAL_GROUP_EXIT) {
 		if (signal->core_state)
 			return sig == SIGKILL;
+#endif
 		/*
 		 * The process is in the middle of dying, drop the signal.
 		 */
@@ -2078,8 +2086,7 @@ bool do_notify_parent(struct task_struct *tsk, int sig)
 	WARN_ON_ONCE(!tsk->ptrace &&
 	       (tsk->group_leader != tsk || !thread_group_empty(tsk)));
 	/*
-	 * tsk is a group leader and has no threads, wake up the
-	 * non-PIDFD_THREAD waiters.
+	 * Notify for thread-group leaders without subthreads.
 	 */
 	if (thread_group_empty(tsk))
 		do_notify_pidfd(tsk);
@@ -2831,6 +2838,12 @@ relock:
 		if (ka->sa.sa_handler == SIG_IGN) /* Do nothing.  */
 			continue;
 		if (ka->sa.sa_handler != SIG_DFL) {
+#if IS_ENABLED(CONFIG_MTK_AVOID_TRUNCATE_COREDUMP)
+			if ((ksig->info.si_signo == SIGSEGV) &&
+					((ksig->info.si_code == SEGV_MTEAERR) ||
+					(ksig->info.si_code == SEGV_MTESERR)))
+				signal->ncore_state = 1;
+#endif
 			/* Run the handler.  */
 			ksig->ka = *ka;
 
@@ -4017,7 +4030,10 @@ err:
 	}
 	}
 
-	return do_pidfd_send_signal(pid, sig, type, info, flags);
+	ret = do_pidfd_send_signal(pid, sig, type, info, flags);
+	put_pid(pid);
+
+	return ret;
 }
 
 static int
