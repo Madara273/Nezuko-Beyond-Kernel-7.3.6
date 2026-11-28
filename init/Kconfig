@@ -604,6 +604,15 @@ config HAVE_SCHED_AVG_IRQ
 	depends on IRQ_TIME_ACCOUNTING || PARAVIRT_TIME_ACCOUNTING
 	depends on SMP
 
+config SCHED_CASS
+	bool "Capacity Aware Superset Scheduler"
+	depends on SMP && ARM64
+	default n
+	help
+	  Rank eligible CPUs by relative load, capacity and idle latency.
+	  Qualcomm WALT uses its window demand for the same ranking while
+	  retaining vendor affinity, boost and CPU availability policies.
+
 config SCHED_HW_PRESSURE
 	bool
 	default y if ARM && ARM_CPU_TOPOLOGY

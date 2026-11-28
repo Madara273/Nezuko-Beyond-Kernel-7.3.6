@@ -8841,6 +8841,10 @@ unlock:
 	return target;
 }
 
+#ifdef CONFIG_SCHED_CASS
+#include "cass.c"
+#endif
+
 /*
  * select_task_rq_fair: Select target runqueue for the waking task in domains
  * that have the relevant SD flag set. In practice, this is SD_BALANCE_WAKE,
@@ -8870,6 +8874,19 @@ select_task_rq_fair(struct task_struct *p, int prev_cpu, int wake_flags)
 			wake_flags, &target_cpu);
 	if (target_cpu >= 0)
 		return target_cpu;
+#ifdef CONFIG_SCHED_CASS
+	if ((wake_flags & WF_CURRENT_CPU) &&
+	    cpumask_test_cpu(cpu, p->cpus_ptr))
+		return cpu;
+	if (!(sd_flag & SD_BALANCE_EXEC)) {
+		if (!(sd_flag & SD_BALANCE_FORK))
+			sync_entity_load_avg(&p->se);
+		target_cpu = sched_cass_select_cpu(p, p->cpus_ptr, prev_cpu,
+						 sync, false, NULL);
+		if (target_cpu >= 0)
+			return target_cpu;
+	}
+#endif
 
 	/*
 	 * required for stable ->cpus_allowed
