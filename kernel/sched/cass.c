@@ -25,6 +25,8 @@
  * satisfy the overall load at any given moment.
  */
 
+#include <linux/sched/cass.h>
+
 struct cass_cpu_cand {
 	int cpu;
 	unsigned int exit_lat;
@@ -38,16 +40,26 @@ struct cass_cpu_cand {
 };
 
 static __always_inline
-void cass_cpu_util(struct cass_cpu_cand *c, int this_cpu, bool sync)
+void cass_cpu_util(struct cass_cpu_cand *c, int this_cpu, bool sync,
+		   const struct sched_cass_load *load)
 {
 	struct rq *rq = cpu_rq(c->cpu);
 	struct cfs_rq *cfs_rq = &rq->cfs;
 	unsigned long est;
 
+	if (load) {
+		/* WALT's aggregate includes every tracked scheduling class. */
+		c->util = load->cpu_util(c->cpu);
+		if (sync && c->cpu == this_cpu)
+			c->util -= min(c->util, load->current_util);
+		c->hard_util = 0;
+		goto capacity;
+	}
+
 	/* Get this CPU's utilization from CFS tasks */
 	c->util = READ_ONCE(cfs_rq->avg.util_avg);
 	if (sched_feat(UTIL_EST)) {
-		est = READ_ONCE(cfs_rq->avg.util_est.enqueued);
+		est = READ_ONCE(cfs_rq->avg.util_est);
 		if (est > c->util) {
 			/* Don't deduct @current's util from estimated util */
 			sync = false;
@@ -65,6 +77,7 @@ void cass_cpu_util(struct cass_cpu_cand *c, int this_cpu, bool sync)
 	/* Get the utilization of everything other than CFS tasks */
 	c->hard_util = cpu_util_rt(rq) + cpu_util_dl(rq) + cpu_util_irq(rq);
 
+capacity:
 	/*
 	 * Account for lost capacity due to time spent in RT/DL tasks and IRQs.
 	 * Capacity is considered lost to RT tasks even when @p is an RT task in
@@ -84,12 +97,14 @@ void cass_cpu_util(struct cass_cpu_cand *c, int this_cpu, bool sync)
 static __always_inline
 bool cass_prime_cpu(const struct cass_cpu_cand *c)
 {
-	/*
-	 * On arm64, the prime CPU is always the last CPU. If it doesn't have
-	 * the same original capacity as the prior CPU, then it is prime.
-	 */
-	return c->cpu == nr_cpu_ids - 1 &&
-	       arch_scale_cpu_capacity(nr_cpu_ids - 2) != SCHED_CAPACITY_SCALE;
+	int cpu;
+
+	if (c->cap_orig != SCHED_CAPACITY_SCALE)
+		return false;
+	for_each_possible_cpu(cpu)
+		if (cpu != c->cpu && arch_scale_cpu_capacity(cpu) >= c->cap_orig)
+			return false;
+	return true;
 }
 
 /* Returns true if @a is a better CPU than @b */
@@ -156,10 +171,12 @@ done:
 	return res > 0;
 }
 
-static int cass_best_cpu(struct task_struct *p, int prev_cpu, bool sync, bool rt)
+int sched_cass_select_cpu(struct task_struct *p, const struct cpumask *allowed,
+			  int prev_cpu, bool sync, bool rt,
+			  const struct sched_cass_load *load)
 {
-	/* Initialize @best such that @best always has a valid CPU at the end */
-	struct cass_cpu_cand cands[2], *best = cands;
+	/* No candidate may be compared until the first valid CPU is sampled. */
+	struct cass_cpu_cand cands[2], *best = NULL;
 	int this_cpu = raw_smp_processor_id();
 	unsigned long p_util, uc_min;
 	bool has_idle = false;
@@ -169,8 +186,9 @@ static int cass_best_cpu(struct task_struct *p, int prev_cpu, bool sync, bool rt
 	 * Get the utilization and uclamp minimum threshold for this task. Note
 	 * that RT tasks don't have per-entity load tracking.
 	 */
-	p_util = rt ? 0 : task_util_est(p);
-	uc_min = uclamp_eff_value(p, UCLAMP_MIN);
+	p_util = rt ? 0 : (load ? load->task_util : task_util_est(p));
+	uc_min = min(uclamp_eff_value(p, UCLAMP_MIN),
+		     uclamp_eff_value(p, UCLAMP_MAX));
 
 	/*
 	 * Find the best CPU to wake @p on. Although idle_get_state() requires
@@ -178,25 +196,22 @@ static int cass_best_cpu(struct task_struct *p, int prev_cpu, bool sync, bool rt
 	 * preemptible and RCU-sched is unified with normal RCU. Therefore,
 	 * non-preemptible contexts are implicitly RCU-safe.
 	 *
-	 * Note: @curr->cpu must be initialized before this loop ends. This is
-	 * necessary to ensure @best->cpu contains a valid CPU upon returning;
-	 * otherwise, if only one CPU is allowed and it is skipped before
-	 * @curr->cpu is set, then @best->cpu will be garbage.
 	 */
-	for_each_cpu_and(cpu, p->cpus_ptr, cpu_active_mask) {
+	for_each_cpu_and(cpu, allowed, cpu_active_mask) {
 		/* Use the free candidate slot for @curr */
 		struct cass_cpu_cand *curr = &cands[cidx];
 		struct cpuidle_state *idle_state;
 		struct rq *rq = cpu_rq(cpu);
 
 		/* Get the original, maximum _possible_ capacity of this CPU */
-		curr->cap_orig = arch_scale_cpu_capacity(cpu);
+		curr->cap_orig = max(arch_scale_cpu_capacity(cpu), 1UL);
 
 		/* Get the _current_, throttled maximum capacity of this CPU */
-		curr->cap_max = curr->cap_orig - thermal_load_avg(rq);
+		curr->cap_max = curr->cap_orig - min(curr->cap_orig - 1,
+			max(hw_load_avg(rq), cpufreq_get_pressure(cpu)));
 
 		/* Prefer the CPU that more closely meets the uclamp minimum */
-		if (curr->cap_max < uc_min && curr->cap_max < best->cap_max)
+		if (best && curr->cap_max < uc_min && curr->cap_max < best->cap_max)
 			continue;
 
 		/*
@@ -215,7 +230,7 @@ static int cass_best_cpu(struct task_struct *p, int prev_cpu, bool sync, bool rt
 			 * candidates.
 			 */
 			if (!has_idle &&
-			    uc_min <= arch_scale_min_freq_capacity(cpu) &&
+			    !uc_min &&
 			    !cass_prime_cpu(curr)) {
 				/* Discard any previous non-idle candidate */
 				best = curr;
@@ -239,14 +254,14 @@ static int cass_best_cpu(struct task_struct *p, int prev_cpu, bool sync, bool rt
 		}
 
 		/* Get this CPU's capacity and utilization */
-		cass_cpu_util(curr, this_cpu, sync);
+		cass_cpu_util(curr, this_cpu, sync, load);
 
 		/*
 		 * Add @p's utilization to this CPU if it's not @p's CPU, to
 		 * find what this CPU's relative utilization would look like if
 		 * @p were on it.
 		 */
-		if (cpu != task_cpu(p))
+		if (cpu != task_cpu(p) || (load && !task_on_rq_queued(p)))
 			curr->util += p_util;
 
 		/*
@@ -283,7 +298,7 @@ static int cass_best_cpu(struct task_struct *p, int prev_cpu, bool sync, bool rt
 		 * If @best == @curr then there's no need to compare them, but
 		 * cidx still needs to be changed to the other candidate slot.
 		 */
-		if (best == curr ||
+		if (!best || best == curr ||
 		    cass_cpu_better(curr, best, p_util, this_cpu, prev_cpu,
 				    sync)) {
 			best = curr;
@@ -291,41 +306,10 @@ static int cass_best_cpu(struct task_struct *p, int prev_cpu, bool sync, bool rt
 		}
 	}
 
-	return best->cpu;
+	return best ? best->cpu : -1;
 }
 
-static int cass_select_task_rq(struct task_struct *p, int prev_cpu,
-			       int wake_flags, bool rt)
-{
-	bool sync;
+EXPORT_SYMBOL_GPL(sched_cass_select_cpu);
 
-	/* Don't balance on exec since we don't know what @p will look like */
-	if (wake_flags & SD_BALANCE_EXEC)
-		return prev_cpu;
-
-	/*
-	 * If there aren't any valid CPUs which are active, then just return the
-	 * first valid CPU since it's possible for certain types of tasks to run
-	 * on inactive CPUs.
-	 */
-	if (unlikely(!cpumask_intersects(p->cpus_ptr, cpu_active_mask)))
-		return cpumask_first(p->cpus_ptr);
-
-	/* cass_best_cpu() needs the CFS task's utilization, so sync it up */
-	if (!rt && !(wake_flags & SD_BALANCE_FORK))
-		sync_entity_load_avg(&p->se);
-
-	sync = (wake_flags & WF_SYNC) && !(current->flags & PF_EXITING);
-	return cass_best_cpu(p, prev_cpu, sync, rt);
-}
-
-static int cass_select_task_rq_fair(struct task_struct *p, int prev_cpu,
-				    int wake_flags)
-{
-	return cass_select_task_rq(p, prev_cpu, wake_flags, false);
-}
-
-int cass_select_task_rq_rt(struct task_struct *p, int prev_cpu, int wake_flags)
-{
-	return cass_select_task_rq(p, prev_cpu, wake_flags, true);
-}
+#undef cass_cmp
+#undef cass_eq

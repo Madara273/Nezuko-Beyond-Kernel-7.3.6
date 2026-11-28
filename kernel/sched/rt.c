@@ -4,6 +4,7 @@
  * policies)
  */
 
+#include <linux/sched/cass.h>
 #include <trace/hooks/sched.h>
 #undef TRACE_INCLUDE_PATH
 #include "sched.h"
@@ -1905,6 +1906,14 @@ static int find_lowest_rq(struct task_struct *sched_ctx, struct task_struct *exe
 
 	if (!ret)
 		return -1; /* No targets found */
+
+#ifdef CONFIG_SCHED_CASS
+	/* cpupri has already enforced priority and execution-context affinity. */
+	cpu = sched_cass_select_cpu(sched_ctx, lowest_mask,
+				   task_cpu(sched_ctx), false, true, NULL);
+	if (cpu >= 0)
+		return cpu;
+#endif
 
 	cpu = task_cpu(sched_ctx);
 
