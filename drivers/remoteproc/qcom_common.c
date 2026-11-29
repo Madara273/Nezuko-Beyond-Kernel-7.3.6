@@ -5,6 +5,7 @@
  * Copyright (C) 2016 Linaro Ltd
  * Copyright (C) 2015 Sony Mobile Communications Inc
  * Copyright (c) 2012-2013, The Linux Foundation. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #include <linux/firmware.h>
@@ -12,28 +13,42 @@
 #include <linux/module.h>
 #include <linux/notifier.h>
 #include <linux/remoteproc.h>
-#include <linux/remoteproc/qcom_rproc.h>
 #include <linux/auxiliary_bus.h>
 #include <linux/rpmsg/qcom_glink.h>
 #include <linux/rpmsg/qcom_smd.h>
 #include <linux/slab.h>
 #include <linux/soc/qcom/mdt_loader.h>
 #include <linux/soc/qcom/smem.h>
+#include <linux/devcoredump.h>
+#include <trace/hooks/remoteproc.h>
+#include <trace/events/rproc_qcom.h>
 
-#include "remoteproc_internal.h"
+#include "drivers/remoteproc/remoteproc_elf_helpers.h"
+#include "drivers/remoteproc/remoteproc_internal.h"
 #include "qcom_common.h"
+
+#define SSR_NOTIF_TIMEOUT CONFIG_RPROC_SSR_NOTIF_TIMEOUT
 
 #define to_glink_subdev(d) container_of(d, struct qcom_rproc_glink, subdev)
 #define to_smd_subdev(d) container_of(d, struct qcom_rproc_subdev, subdev)
 #define to_ssr_subdev(d) container_of(d, struct qcom_rproc_ssr, subdev)
 #define to_pdm_subdev(d) container_of(d, struct qcom_rproc_pdm, subdev)
 
+#define GLINK_SUBDEV_NAME	"glink"
+#define SMD_SUBDEV_NAME		"smd"
+#define SSR_SUBDEV_NAME		"ssr"
+
+#define MAX_NUM_OF_SS           30
 #define MAX_REGION_NAME_LENGTH  16
 #define SBL_MINIDUMP_SMEM_ID	602
 #define MINIDUMP_REGION_VALID		('V' << 24 | 'A' << 16 | 'L' << 8 | 'I' << 0)
 #define MINIDUMP_SS_ENCR_DONE		('D' << 24 | 'O' << 16 | 'N' << 8 | 'E' << 0)
 #define MINIDUMP_SS_ENABLED		('E' << 24 | 'N' << 16 | 'B' << 8 | 'L' << 0)
 
+#ifdef OPLUS_FEATURE_MODEM_MINIDUMP
+bool SKIP_GENERATE_RAMDUMP = false;
+EXPORT_SYMBOL(SKIP_GENERATE_RAMDUMP);
+#endif
 /**
  * struct minidump_region - Minidump region
  * @name		: Name of the region to be dumped
@@ -79,21 +94,77 @@ struct minidump_global_toc {
 	__le32				status;
 	__le32				md_revision;
 	__le32				enabled;
-	struct minidump_subsystem	subsystems[];
+	struct minidump_subsystem	subsystems[MAX_NUM_OF_SS];
 };
 
 struct qcom_ssr_subsystem {
 	const char *name;
 	struct srcu_notifier_head notifier_list;
+	struct srcu_notifier_head early_notifier_list;
 	struct list_head list;
 };
+
+static struct kobject *sysfs_kobject;
+bool qcom_device_shutdown_in_progress;
+EXPORT_SYMBOL(qcom_device_shutdown_in_progress);
+
+static bool qcom_collect_both_coredumps;
 
 static LIST_HEAD(qcom_ssr_subsystem_list);
 static DEFINE_MUTEX(qcom_ssr_subsys_lock);
 
+void (*rproc_recovery_set_fn)(struct rproc *rproc) = NULL;
+EXPORT_SYMBOL_GPL(rproc_recovery_set_fn);
+
+static const char * const ssr_timeout_msg = "srcu notifier chain for %s:%s taking too long";
+
+static ssize_t qcom_rproc_shutdown_request_store(struct kobject *kobj, struct kobj_attribute *attr,
+						 const char *buf, size_t count)
+{
+	bool val;
+	int ret;
+
+	ret = kstrtobool(buf, &val);
+	if (ret)
+		return ret;
+
+	qcom_device_shutdown_in_progress = val;
+	pr_info("qcom rproc: Device shutdown requested: %s\n", val ? "true" : "false");
+	return count;
+}
+static struct kobj_attribute shutdown_requested_attr = __ATTR(shutdown_in_progress, 0220, NULL,
+							  qcom_rproc_shutdown_request_store);
+
+static ssize_t qcom_collect_both_coredumps_show(struct kobject *kobj, struct kobj_attribute *attr,
+						char *buf)
+{
+	return scnprintf(buf, 3, "%u\n", qcom_collect_both_coredumps);
+}
+
+static ssize_t qcom_collect_both_coredumps_store(struct kobject *kobj, struct kobj_attribute *attr,
+						 const char *buf, size_t count)
+{
+	bool val;
+	int ret;
+
+	ret = kstrtobool(buf, &val);
+	if (ret)
+		return ret;
+
+	qcom_collect_both_coredumps = val;
+	pr_info("qcom rproc: Collect both coredumps: %s\n", val ? "true" : "false");
+	return count;
+}
+
+static struct kobj_attribute both_coredumps_attr =
+	__ATTR(collect_both_coredumps, 0644, qcom_collect_both_coredumps_show,
+	       qcom_collect_both_coredumps_store);
+
 static void qcom_minidump_cleanup(struct rproc *rproc)
 {
 	struct rproc_dump_segment *entry, *tmp;
+
+	dev_err(&rproc->dev, "qcom_minidump_cleanup: for %s\n", rproc->name);
 
 	list_for_each_entry_safe(entry, tmp, &rproc->dump_segments, node) {
 		list_del(&entry->node);
@@ -103,8 +174,7 @@ static void qcom_minidump_cleanup(struct rproc *rproc)
 }
 
 static int qcom_add_minidump_segments(struct rproc *rproc, struct minidump_subsystem *subsystem,
-			void (*rproc_dumpfn_t)(struct rproc *rproc, struct rproc_dump_segment *segment,
-				void *dest, size_t offset, size_t size))
+				      rproc_dumpfn_t dumpfn)
 {
 	struct minidump_region __iomem *ptr;
 	struct minidump_region region;
@@ -113,6 +183,11 @@ static int qcom_add_minidump_segments(struct rproc *rproc, struct minidump_subsy
 	dma_addr_t da;
 	size_t size;
 	char *name;
+/*	char *name, *dbg_buf_name = "md_dbg_buf";
+	int len = strlen(dbg_buf_name);
+			*/
+
+	dev_err(&rproc->dev, "qcom_add_minidump_segments: for %s, subsystem->region_count is %d\n", rproc->name,le32_to_cpu(subsystem->region_count));
 
 	if (WARN_ON(!list_empty(&rproc->dump_segments))) {
 		dev_err(&rproc->dev, "dump segment list already populated\n");
@@ -122,11 +197,19 @@ static int qcom_add_minidump_segments(struct rproc *rproc, struct minidump_subsy
 	seg_cnt = le32_to_cpu(subsystem->region_count);
 	ptr = ioremap((unsigned long)le64_to_cpu(subsystem->regions_baseptr),
 		      seg_cnt * sizeof(struct minidump_region));
+
+	dev_err(&rproc->dev, "dump_segments list inf 0x%lx\n", (unsigned long)ptr);
+
 	if (!ptr)
 		return -EFAULT;
 
 	for (i = 0; i < seg_cnt; i++) {
 		memcpy_fromio(&region, ptr + i, sizeof(region));
+
+		dev_err(&rproc->dev, "dump_segments list seg_cnt(%d)_(%d)\n", seg_cnt, i);
+		dev_err(&rproc->dev, "                                  region.name=%.*s, region.address(0x%llx), region.size(%llu)\n", MAX_REGION_NAME_LENGTH, region.name, le64_to_cpu(region.address), le64_to_cpu(region.size));
+		dev_err(&rproc->dev, "                                  region.valid=0x%x(MINIDUMP_REGION_VALID=0x%x)\n", region.valid, MINIDUMP_REGION_VALID);
+
 		if (le32_to_cpu(region.valid) == MINIDUMP_REGION_VALID) {
 			name = kstrndup(region.name, MAX_REGION_NAME_LENGTH - 1, GFP_KERNEL);
 			if (!name) {
@@ -135,7 +218,7 @@ static int qcom_add_minidump_segments(struct rproc *rproc, struct minidump_subsy
 			}
 			da = le64_to_cpu(region.address);
 			size = le64_to_cpu(region.size);
-			ret = rproc_coredump_add_custom_segment(rproc, da, size, rproc_dumpfn_t,
+			ret = rproc_coredump_add_custom_segment(rproc, da, size, dumpfn,
 								name);
 			if (ret) {
 				kfree(name);
@@ -148,19 +231,125 @@ static int qcom_add_minidump_segments(struct rproc *rproc, struct minidump_subsy
 	return ret;
 }
 
-void qcom_minidump(struct rproc *rproc, unsigned int minidump_id,
-		void (*rproc_dumpfn_t)(struct rproc *rproc,
-		struct rproc_dump_segment *segment, void *dest, size_t offset,
-		size_t size))
+static void qcom_rproc_minidump(struct rproc *rproc, struct device *md_dev)
+{
+	struct rproc_dump_segment *segment;
+	void *shdr;
+	void *ehdr;
+	size_t data_size;
+	size_t strtbl_size = 0;
+	size_t strtbl_index = 1;
+	size_t offset;
+	void *data;
+	u8 class = rproc->elf_class;
+	int shnum;
+	unsigned int dump_conf = rproc->dump_conf;
+	char *str_tbl = "STR_TBL";
+
+	if (list_empty(&rproc->dump_segments) ||
+	    dump_conf == RPROC_COREDUMP_DISABLED)
+		return;
+
+	if (class == ELFCLASSNONE) {
+		dev_err(&rproc->dev, "Elf class is not set\n");
+		return;
+	}
+
+	dev_err(&rproc->dev, "qcom_rproc_minidump  %d, We allocate two extra section headers. The first one is null\n", list_empty(&rproc->dump_segments));
+
+	/*
+	 * We allocate two extra section headers. The first one is null.
+	 * Second section header is for the string table. Also space is
+	 * allocated for string table.
+	 */
+	data_size = elf_size_of_hdr(class) + 2 * elf_size_of_shdr(class);
+	shnum = 2;
+
+	/* the extra byte is for the null character at index 0 */
+	strtbl_size += strlen(str_tbl) + 2;
+
+	list_for_each_entry(segment, &rproc->dump_segments, node) {
+		data_size += elf_size_of_shdr(class);
+		strtbl_size += strlen(segment->priv) + 1;
+		data_size += segment->size;
+		shnum++;
+	}
+
+	data_size += strtbl_size;
+
+	data = vmalloc(data_size);
+	if (!data)
+		return;
+
+	ehdr = data;
+	memset(ehdr, 0, elf_size_of_hdr(class));
+	/* e_ident field is common for both elf32 and elf64 */
+	elf_hdr_init_ident(ehdr, class);
+	elf_hdr_set_e_type(class, ehdr, ET_CORE);
+	elf_hdr_set_e_machine(class, ehdr, rproc->elf_machine);
+	elf_hdr_set_e_version(class, ehdr, EV_CURRENT);
+	elf_hdr_set_e_entry(class, ehdr, rproc->bootaddr);
+	elf_hdr_set_e_shoff(class, ehdr, elf_size_of_hdr(class));
+	elf_hdr_set_e_ehsize(class, ehdr, elf_size_of_hdr(class));
+	elf_hdr_set_e_shentsize(class, ehdr, elf_size_of_shdr(class));
+	elf_hdr_set_e_shnum(class, ehdr, shnum);
+	elf_hdr_set_e_shstrndx(class, ehdr, 1);
+
+	/*
+	 * The zeroth index of the section header is reserved and is rarely used.
+	 * Set the section header as null (SHN_UNDEF) and move to the next one.
+	 */
+	shdr = data + elf_hdr_get_e_shoff(class, ehdr);
+	memset(shdr, 0, elf_size_of_shdr(class));
+	shdr += elf_size_of_shdr(class);
+
+	/* Initialize the string table. */
+	offset = elf_hdr_get_e_shoff(class, ehdr) +
+		 elf_size_of_shdr(class) * elf_hdr_get_e_shnum(class, ehdr);
+	memset(data + offset, 0, strtbl_size);
+
+	/* Fill in the string table section header. */
+	memset(shdr, 0, elf_size_of_shdr(class));
+	elf_shdr_set_sh_type(class, shdr, SHT_STRTAB);
+	elf_shdr_set_sh_offset(class, shdr, offset);
+	elf_shdr_set_sh_size(class, shdr, strtbl_size);
+	elf_shdr_set_sh_entsize(class, shdr, 0);
+	elf_shdr_set_sh_flags(class, shdr, 0);
+	elf_shdr_set_sh_name(class, shdr, elf_strtbl_add(str_tbl, ehdr, class, &strtbl_index));
+	offset += elf_shdr_get_sh_size(class, shdr);
+	shdr += elf_size_of_shdr(class);
+
+	list_for_each_entry(segment, &rproc->dump_segments, node) {
+		memset(shdr, 0, elf_size_of_shdr(class));
+		elf_shdr_set_sh_type(class, shdr, SHT_PROGBITS);
+		elf_shdr_set_sh_offset(class, shdr, offset);
+		elf_shdr_set_sh_addr(class, shdr, segment->da);
+		elf_shdr_set_sh_size(class, shdr, segment->size);
+		elf_shdr_set_sh_entsize(class, shdr, 0);
+		elf_shdr_set_sh_flags(class, shdr, SHF_WRITE);
+		elf_shdr_set_sh_name(class, shdr,
+				     elf_strtbl_add(segment->priv, ehdr, class, &strtbl_index));
+
+		/* No need to copy segments for inline dumps */
+		segment->dump(rproc, segment, data + offset, 0, segment->size);
+		offset += elf_shdr_get_sh_size(class, shdr);
+		shdr += elf_size_of_shdr(class);
+	}
+
+	dev_err(&rproc->dev, "qcom_rproc_minidump,dev_coredumpv.\n");
+
+	dev_coredumpv(md_dev, data, data_size, GFP_KERNEL);
+}
+
+void qcom_minidump(struct rproc *rproc, struct device *md_dev, unsigned int minidump_id,
+		   rproc_dumpfn_t dumpfn, bool both_dumps)
 {
 	int ret;
 	struct minidump_subsystem *subsystem;
 	struct minidump_global_toc *toc;
-	unsigned int num_ss;
-	size_t toc_size;
 
 	/* Get Global minidump ToC*/
-	toc = qcom_smem_get(QCOM_SMEM_HOST_ANY, SBL_MINIDUMP_SMEM_ID, &toc_size);
+	toc = qcom_smem_get(QCOM_SMEM_HOST_ANY, SBL_MINIDUMP_SMEM_ID, NULL);
 
 	/* check if global table pointer exists and init is set */
 	if (IS_ERR(toc) || !toc->status) {
@@ -168,18 +357,39 @@ void qcom_minidump(struct rproc *rproc, unsigned int minidump_id,
 		return;
 	}
 
-	/* Derive the number of subsystems from the actual SMEM item size */
-	num_ss = (toc_size - offsetof(struct minidump_global_toc, subsystems)) /
-		 sizeof(struct minidump_subsystem);
-
-	if (minidump_id >= num_ss) {
-		dev_err(&rproc->dev, "Minidump id %d is out of range: %d\n",
-			minidump_id, num_ss);
-		return;
-	}
+	#ifdef OPLUS_FEATURE_MODEM_MINIDUMP
+	 //Add for customized subsystem ramdump to skip generate dump cause by SAU
+	 if (SKIP_GENERATE_RAMDUMP) {
+		dev_err(&rproc->dev, "Skip ramdump cuase by ap normal trigger.\n");
+		SKIP_GENERATE_RAMDUMP = false;
+		goto clean_minidump;;
+	 }
+	#endif
 
 	/* Get subsystem table of contents using the minidump id */
 	subsystem = &toc->subsystems[minidump_id];
+
+	#ifdef OPLUS_FEATURE_MODEM_MINIDUMP
+	dev_err(&rproc->dev, "qcom_minidump: minidump_global_toc->status is 0x%x\n",
+		(unsigned int)le32_to_cpu(toc->status));
+	dev_err(&rproc->dev, "qcom_minidump: minidump_global_toc->md_revision is 0x%x\n",
+		(unsigned int)le32_to_cpu(toc->md_revision));
+	dev_err(&rproc->dev, "qcom_minidump: minidump_global_toc->enabled is 0x%x\n",
+		(unsigned int)le32_to_cpu(toc->enabled));
+
+	dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->status is 0x%x\n",
+		(unsigned int)le32_to_cpu(subsystem->status));
+	dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->enabled is 0x%x\n",
+		(unsigned int)le32_to_cpu(subsystem->enabled));
+	dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->encryption_status is 0x%x\n",
+		(unsigned int)le32_to_cpu(subsystem->encryption_status));
+	dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->encryption_required is 0x%x\n",
+		(unsigned int)le32_to_cpu(subsystem->encryption_required));
+	dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->region_count is 0x%x\n",
+		(unsigned int)le32_to_cpu(subsystem->region_count));
+	dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->regions_baseptr is 0x%x\n",
+		(unsigned int)subsystem->regions_baseptr);
+	#endif
 
 	/**
 	 * Collect minidump if SS ToC is valid and segment table
@@ -188,13 +398,29 @@ void qcom_minidump(struct rproc *rproc, unsigned int minidump_id,
 	if (subsystem->regions_baseptr == 0 ||
 	    le32_to_cpu(subsystem->status) != 1 ||
 	    le32_to_cpu(subsystem->enabled) != MINIDUMP_SS_ENABLED) {
+
+		#ifdef OPLUS_FEATURE_MODEM_MINIDUMP
+			dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->status is 0x%x\n",
+				(unsigned int)le32_to_cpu(subsystem->status));
+			dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->enabled is 0x%x\n",
+				(unsigned int)le32_to_cpu(subsystem->enabled));
+			dev_err(&rproc->dev, "qcom_minidump: modem minidump_subsystem->regions_baseptr is 0x%x\n",
+				(unsigned int)subsystem->regions_baseptr);
+			dev_err(&rproc->dev, "Continuing with full SSR dump\n");
+		#endif
+
 		return rproc_coredump(rproc);
 	}
 
-	if (le32_to_cpu(subsystem->encryption_status) != MINIDUMP_SS_ENCR_DONE) {
-		dev_err(&rproc->dev, "Minidump not ready, skipping\n");
-		return;
-	}
+	if (both_dumps && IS_ENABLED(CONFIG_QCOM_RPROC_BOTH_DUMPS) &&
+	    qcom_collect_both_coredumps)
+		rproc_coredump(rproc);
+
+	if (le32_to_cpu(subsystem->encryption_status) != MINIDUMP_SS_ENCR_DONE)
+		dev_err(&rproc->dev, "encryption_status != MINIDUMP_SS_ENCR_DONE\n");
+
+	dev_err(&rproc->dev, "qcom_minidump: rproc->elf_class is 0x%x, elf_machine is 0x%x\n", (unsigned int)rproc->elf_class, (unsigned int)rproc->elf_machine);
+	dev_err(&rproc->dev, "qcom_minidump: rproc->dump_conf is 0x%x\n", (unsigned int)rproc->dump_conf);
 
 	/**
 	 * Clear out the dump segments populated by parse_fw before
@@ -202,29 +428,73 @@ void qcom_minidump(struct rproc *rproc, unsigned int minidump_id,
 	 */
 	rproc_coredump_cleanup(rproc);
 
-	ret = qcom_add_minidump_segments(rproc, subsystem, rproc_dumpfn_t);
+	ret = qcom_add_minidump_segments(rproc, subsystem, dumpfn);
 	if (ret) {
 		dev_err(&rproc->dev, "Failed with error: %d while adding minidump entries\n", ret);
 		goto clean_minidump;
 	}
-	rproc_coredump_using_sections(rproc);
+
+	dev_err(&rproc->dev, "dump_segments empty %d\n", list_empty(&rproc->dump_segments));
+
+	if (rproc->elf_class == ELFCLASS64)
+		qcom_rproc_minidump(rproc, md_dev);
+	else
+		rproc_coredump(rproc);
+
 clean_minidump:
 	qcom_minidump_cleanup(rproc);
 }
 EXPORT_SYMBOL_GPL(qcom_minidump);
 
+static int glink_early_ssr_notifier_event(struct notifier_block *this,
+					   unsigned long code, void *data)
+{
+	struct qcom_rproc_glink *glink = container_of(this, struct qcom_rproc_glink, nb);
+
+	trace_rproc_qcom_event(dev_name(glink->dev->parent), GLINK_SUBDEV_NAME, "prepare");
+
+	qcom_glink_smem_early_ssr_notify(glink->edge);
+	return NOTIFY_DONE;
+}
+
 static int glink_subdev_start(struct rproc_subdev *subdev)
 {
 	struct qcom_rproc_glink *glink = to_glink_subdev(subdev);
 
-	glink->edge = qcom_glink_smem_register(glink->dev, glink->node);
+	trace_rproc_qcom_event(dev_name(glink->dev->parent), GLINK_SUBDEV_NAME, "start");
 
-	return PTR_ERR_OR_ZERO(glink->edge);
+	glink->edge = qcom_glink_smem_register(glink->dev, glink->node);
+	if (IS_ERR(glink->edge)) {
+		dev_err(glink->dev, "Failed to register glink smem\n");
+		return PTR_ERR_OR_ZERO(glink->edge);
+	}
+
+	glink->nb.notifier_call = glink_early_ssr_notifier_event;
+
+	glink->notifier_handle = qcom_register_early_ssr_notifier(glink->ssr_name, &glink->nb);
+	if (IS_ERR(glink->notifier_handle)) {
+		dev_err(glink->dev, "Failed to register for SSR notifier\n");
+		glink->notifier_handle = NULL;
+	}
+
+	return qcom_glink_smem_start(glink->edge);
 }
 
 static void glink_subdev_stop(struct rproc_subdev *subdev, bool crashed)
 {
 	struct qcom_rproc_glink *glink = to_glink_subdev(subdev);
+	int ret;
+
+	if (!glink->edge)
+		return;
+
+	trace_rproc_qcom_event(dev_name(glink->dev->parent), GLINK_SUBDEV_NAME,
+			       crashed ? "crash stop" : "stop");
+
+	ret = qcom_unregister_early_ssr_notifier(glink->notifier_handle, &glink->nb);
+	if (ret)
+		dev_err(glink->dev, "Error in unregistering notifier\n");
+	glink->notifier_handle = NULL;
 
 	qcom_glink_smem_unregister(glink->edge);
 	glink->edge = NULL;
@@ -233,6 +503,8 @@ static void glink_subdev_stop(struct rproc_subdev *subdev, bool crashed)
 static void glink_subdev_unprepare(struct rproc_subdev *subdev)
 {
 	struct qcom_rproc_glink *glink = to_glink_subdev(subdev);
+
+	trace_rproc_qcom_event(dev_name(glink->dev->parent), GLINK_SUBDEV_NAME, "unprepare");
 
 	qcom_glink_ssr_notify(glink->ssr_name);
 }
@@ -330,6 +602,8 @@ static int smd_subdev_start(struct rproc_subdev *subdev)
 {
 	struct qcom_rproc_subdev *smd = to_smd_subdev(subdev);
 
+	trace_rproc_qcom_event(dev_name(smd->dev->parent), SMD_SUBDEV_NAME, "start");
+
 	smd->edge = qcom_smd_register_edge(smd->dev, smd->node);
 
 	return PTR_ERR_OR_ZERO(smd->edge);
@@ -338,6 +612,11 @@ static int smd_subdev_start(struct rproc_subdev *subdev)
 static void smd_subdev_stop(struct rproc_subdev *subdev, bool crashed)
 {
 	struct qcom_rproc_subdev *smd = to_smd_subdev(subdev);
+
+	if (!smd->edge)
+		return;
+	trace_rproc_qcom_event(dev_name(smd->dev->parent), SMD_SUBDEV_NAME,
+			       crashed ? "crash stop" : "stop");
 
 	qcom_smd_unregister_edge(smd->edge);
 	smd->edge = NULL;
@@ -379,7 +658,7 @@ void qcom_remove_smd_subdev(struct rproc *rproc, struct qcom_rproc_subdev *smd)
 }
 EXPORT_SYMBOL_GPL(qcom_remove_smd_subdev);
 
-static struct qcom_ssr_subsystem *qcom_ssr_get_subsys(const char *name)
+struct qcom_ssr_subsystem *qcom_ssr_get_subsys(const char *name)
 {
 	struct qcom_ssr_subsystem *info;
 
@@ -389,13 +668,14 @@ static struct qcom_ssr_subsystem *qcom_ssr_get_subsys(const char *name)
 		if (!strcmp(info->name, name))
 			goto out;
 
-	info = kzalloc_obj(*info);
+	info = kzalloc(sizeof(*info), GFP_KERNEL);
 	if (!info) {
 		info = ERR_PTR(-ENOMEM);
 		goto out;
 	}
 	info->name = kstrdup_const(name, GFP_KERNEL);
 	srcu_init_notifier_head(&info->notifier_list);
+	srcu_init_notifier_head(&info->early_notifier_list);
 
 	/* Add to global notification list */
 	list_add_tail(&info->list, &qcom_ssr_subsystem_list);
@@ -404,6 +684,35 @@ out:
 	mutex_unlock(&qcom_ssr_subsys_lock);
 	return info;
 }
+EXPORT_SYMBOL_GPL(qcom_ssr_get_subsys);
+
+void *qcom_register_early_ssr_notifier(const char *name, struct notifier_block *nb)
+{
+	struct qcom_ssr_subsystem *info;
+
+	info = qcom_ssr_get_subsys(name);
+	if (IS_ERR(info))
+		return info;
+
+	srcu_notifier_chain_register(&info->early_notifier_list, nb);
+
+	return &info->early_notifier_list;
+}
+EXPORT_SYMBOL(qcom_register_early_ssr_notifier);
+
+int qcom_unregister_early_ssr_notifier(void *notify, struct notifier_block *nb)
+{
+	return srcu_notifier_chain_unregister(notify, nb);
+}
+EXPORT_SYMBOL(qcom_unregister_early_ssr_notifier);
+
+void qcom_notify_early_ssr_clients(struct rproc_subdev *subdev)
+{
+	struct qcom_rproc_ssr *ssr = to_ssr_subdev(subdev);
+
+	srcu_notifier_call_chain(&ssr->info->early_notifier_list, QCOM_SSR_BEFORE_SHUTDOWN, NULL);
+}
+EXPORT_SYMBOL(qcom_notify_early_ssr_clients);
 
 /**
  * qcom_register_ssr_notifier() - register SSR notification handler
@@ -431,6 +740,22 @@ void *qcom_register_ssr_notifier(const char *name, struct notifier_block *nb)
 }
 EXPORT_SYMBOL_GPL(qcom_register_ssr_notifier);
 
+static void ssr_notif_timeout_handler(struct timer_list *t)
+{
+	struct qcom_rproc_ssr *ssr = timer_container_of(ssr, t, timer);
+
+	if (IS_ENABLED(CONFIG_QCOM_PANIC_ON_NOTIF_TIMEOUT) &&
+	    system_state != SYSTEM_RESTART &&
+	    system_state != SYSTEM_POWER_OFF &&
+	    system_state != SYSTEM_HALT &&
+	    !qcom_device_shutdown_in_progress)
+		panic(ssr_timeout_msg, ssr->info->name, subdevice_state_string[ssr->notification]);
+	else
+		WARN(1, ssr_timeout_msg, ssr->info->name,
+		     subdevice_state_string[ssr->notification]);
+
+}
+
 /**
  * qcom_unregister_ssr_notifier() - unregister SSR notification handler
  * @notify:	subsystem cookie returned from qcom_register_ssr_notifier
@@ -447,6 +772,31 @@ int qcom_unregister_ssr_notifier(void *notify, struct notifier_block *nb)
 }
 EXPORT_SYMBOL_GPL(qcom_unregister_ssr_notifier);
 
+int qcom_notify_ssr_clients(struct qcom_ssr_subsystem *info, int state,
+			struct qcom_ssr_notify_data *data)
+{
+	struct qcom_ssr_subsystem *subsys = info;
+
+	if (!subsys)
+		return -EINVAL;
+
+	if (state < 0)
+		return -EINVAL;
+
+	return srcu_notifier_call_chain(&info->notifier_list, state, data);
+}
+EXPORT_SYMBOL_GPL(qcom_notify_ssr_clients);
+
+static inline void notify_ssr_clients(struct qcom_rproc_ssr *ssr, struct qcom_ssr_notify_data *data)
+{
+	unsigned long timeout;
+
+	timeout = jiffies + msecs_to_jiffies(SSR_NOTIF_TIMEOUT);
+	mod_timer(&ssr->timer, timeout);
+	srcu_notifier_call_chain(&ssr->info->notifier_list, ssr->notification, data);
+	timer_delete_sync(&ssr->timer);
+}
+
 static int ssr_notify_prepare(struct rproc_subdev *subdev)
 {
 	struct qcom_rproc_ssr *ssr = to_ssr_subdev(subdev);
@@ -455,8 +805,10 @@ static int ssr_notify_prepare(struct rproc_subdev *subdev)
 		.crashed = false,
 	};
 
-	srcu_notifier_call_chain(&ssr->info->notifier_list,
-				 QCOM_SSR_BEFORE_POWERUP, &data);
+	trace_rproc_qcom_event(ssr->info->name, SSR_SUBDEV_NAME, "prepare");
+
+	ssr->notification = QCOM_SSR_BEFORE_POWERUP;
+	notify_ssr_clients(ssr, &data);
 	return 0;
 }
 
@@ -468,8 +820,10 @@ static int ssr_notify_start(struct rproc_subdev *subdev)
 		.crashed = false,
 	};
 
-	srcu_notifier_call_chain(&ssr->info->notifier_list,
-				 QCOM_SSR_AFTER_POWERUP, &data);
+	trace_rproc_qcom_event(ssr->info->name, SSR_SUBDEV_NAME, "start");
+
+	ssr->notification = QCOM_SSR_AFTER_POWERUP;
+	notify_ssr_clients(ssr, &data);
 	return 0;
 }
 
@@ -481,8 +835,10 @@ static void ssr_notify_stop(struct rproc_subdev *subdev, bool crashed)
 		.crashed = crashed,
 	};
 
-	srcu_notifier_call_chain(&ssr->info->notifier_list,
-				 QCOM_SSR_BEFORE_SHUTDOWN, &data);
+	trace_rproc_qcom_event(ssr->info->name, SSR_SUBDEV_NAME, crashed ? "crash stop" : "stop");
+
+	ssr->notification = QCOM_SSR_BEFORE_SHUTDOWN;
+	notify_ssr_clients(ssr, &data);
 }
 
 static void ssr_notify_unprepare(struct rproc_subdev *subdev)
@@ -493,8 +849,10 @@ static void ssr_notify_unprepare(struct rproc_subdev *subdev)
 		.crashed = false,
 	};
 
-	srcu_notifier_call_chain(&ssr->info->notifier_list,
-				 QCOM_SSR_AFTER_SHUTDOWN, &data);
+	trace_rproc_qcom_event(ssr->info->name, SSR_SUBDEV_NAME, "unprepare");
+
+	ssr->notification = QCOM_SSR_AFTER_SHUTDOWN;
+	notify_ssr_clients(ssr, &data);
 }
 
 /**
@@ -517,6 +875,8 @@ void qcom_add_ssr_subdev(struct rproc *rproc, struct qcom_rproc_ssr *ssr,
 		dev_err(&rproc->dev, "Failed to add ssr subdevice\n");
 		return;
 	}
+
+	timer_setup(&ssr->timer, ssr_notif_timeout_handler, 0);
 
 	ssr->info = info;
 	ssr->subdev.prepare = ssr_notify_prepare;
@@ -553,7 +913,7 @@ static int pdm_notify_prepare(struct rproc_subdev *subdev)
 	struct auxiliary_device *adev;
 	int ret;
 
-	adev = kzalloc_obj(*adev);
+	adev = kzalloc(sizeof(*adev), GFP_KERNEL);
 	if (!adev)
 		return -ENOMEM;
 
@@ -624,6 +984,91 @@ void qcom_remove_pdm_subdev(struct rproc *rproc, struct qcom_rproc_pdm *pdm)
 	rproc_remove_subdev(rproc, &pdm->subdev);
 }
 EXPORT_SYMBOL_GPL(qcom_remove_pdm_subdev);
+
+static void qcom_check_ssr_status(void *data, struct rproc *rproc)
+{
+	if (!atomic_read(&rproc->power) ||
+	    rproc->state == RPROC_RUNNING ||
+	    qcom_device_shutdown_in_progress ||
+	    system_state == SYSTEM_RESTART ||
+	    system_state == SYSTEM_POWER_OFF ||
+	    system_state == SYSTEM_HALT)
+		return;
+
+	panic("Panicking, remoteproc %s failed to recover!\n", rproc->name);
+}
+
+static void rproc_recovery_notifier(void *data, struct rproc *rproc)
+{
+	const char *recovery = rproc->recovery_disabled ? "disabled" : "enabled";
+
+	pr_info("qcom rproc: %s: recovery %s\n", rproc->name, recovery);
+
+	if (strnstr(rproc->name, "spss", strlen(rproc->name)))
+		return;
+
+	if (rproc_recovery_set_fn)
+		(rproc_recovery_set_fn)(rproc);
+}
+
+int qcom_common_init(void)
+{
+	int ret = 0;
+
+	qcom_device_shutdown_in_progress = false;
+
+	sysfs_kobject = kobject_create_and_add("qcom_rproc", kernel_kobj);
+	if (!sysfs_kobject) {
+		pr_err("qcom rproc: failed to create sysfs kobject\n");
+		return -EINVAL;
+	}
+
+	ret = sysfs_create_file(sysfs_kobject, &shutdown_requested_attr.attr);
+	if (ret) {
+		pr_err("qcom rproc: failed to create sysfs file\n");
+		goto remove_kobject;
+	}
+	ret = sysfs_create_file(sysfs_kobject, &both_coredumps_attr.attr);
+	if (ret) {
+		pr_err("qcom rproc: failed to create both_coredumps sysfs file\n");
+		goto remove_shutdown_sysfs;
+	}
+
+	ret = register_trace_android_vh_rproc_recovery(qcom_check_ssr_status, NULL);
+	if (ret) {
+		pr_err("qcom rproc: failed to register trace hooks\n");
+		goto remove_coredump_sysfs;
+	}
+
+	ret = register_trace_android_vh_rproc_recovery_set(rproc_recovery_notifier, NULL);
+	if (ret) {
+		pr_err("qcom rproc: failed to register recovery_set vendor hook\n");
+		goto unregister_rproc_recovery_vh;
+	}
+
+	return 0;
+
+unregister_rproc_recovery_vh:
+	unregister_trace_android_vh_rproc_recovery(qcom_check_ssr_status, NULL);
+remove_coredump_sysfs:
+	sysfs_remove_file(sysfs_kobject, &both_coredumps_attr.attr);
+remove_shutdown_sysfs:
+	sysfs_remove_file(sysfs_kobject, &shutdown_requested_attr.attr);
+remove_kobject:
+	kobject_put(sysfs_kobject);
+	return ret;
+
+}
+module_init(qcom_common_init);
+
+void qcom_common_exit(void)
+{
+	sysfs_remove_file(sysfs_kobject, &both_coredumps_attr.attr);
+	sysfs_remove_file(sysfs_kobject, &shutdown_requested_attr.attr);
+	kobject_put(sysfs_kobject);
+	unregister_trace_android_vh_rproc_recovery(qcom_check_ssr_status, NULL);
+}
+module_exit(qcom_common_exit);
 
 MODULE_DESCRIPTION("Qualcomm Remoteproc helper driver");
 MODULE_LICENSE("GPL v2");

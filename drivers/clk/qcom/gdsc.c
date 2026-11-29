@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Copyright (c) 2015, 2017-2018, 2022, The Linux Foundation. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #include <linux/bitops.h>
 #include <linux/delay.h>
 #include <linux/err.h>
 #include <linux/export.h>
-#include <linux/interconnect.h>
 #include <linux/jiffies.h>
 #include <linux/kernel.h>
 #include <linux/ktime.h>
@@ -17,6 +17,7 @@
 #include <linux/reset-controller.h>
 #include <linux/slab.h>
 #include "gdsc.h"
+#include "gdsc-debug.h"
 
 #define PWR_ON_MASK		BIT(31)
 #define EN_REST_WAIT_MASK	GENMASK_ULL(23, 20)
@@ -147,18 +148,27 @@ static int gdsc_update_collapse_bit(struct gdsc *sc, bool val)
 static int gdsc_toggle_logic(struct gdsc *sc, enum gdsc_status status,
 		bool wait)
 {
-	int ret;
-
-	if (status == GDSC_ON && sc->rsupply) {
-		ret = regulator_enable(sc->rsupply);
-		if (ret < 0)
-			return ret;
-	}
+	int ret = 0;
+	u32 val;
 
 	if (status == GDSC_ON) {
-		ret = icc_set_bw(sc->icc_path, 1, 1);
-		if (ret)
-			goto err_disable_supply;
+		if (sc->rsupply) {
+			ret = regulator_enable(sc->rsupply);
+			if (ret < 0)
+				return ret;
+		}
+
+		if (sc->path) {
+			ret = icc_set_bw(sc->path, 0, 1);
+			if (ret < 0)
+				goto out_err;
+		}
+	}
+
+	regmap_read(sc->regmap, sc->gdscr, &val);
+	if (val & HW_CONTROL_MASK) {
+		pr_debug("%s in HW control mode\n", sc->pd.name);
+		goto out;
 	}
 
 	ret = gdsc_update_collapse_bit(sc, status == GDSC_OFF);
@@ -171,7 +181,7 @@ static int gdsc_toggle_logic(struct gdsc *sc, enum gdsc_status status,
 		 * unknown state
 		 */
 		udelay(TIMEOUT_US);
-		return 0;
+		goto out;
 	}
 
 	if (sc->gds_hw_ctrl) {
@@ -189,25 +199,28 @@ static int gdsc_toggle_logic(struct gdsc *sc, enum gdsc_status status,
 	}
 
 	ret = gdsc_poll_status(sc, status);
+	if (ret && sc->gds_hw_ctrl) {
+		pr_warn("%s enable timed out, Re-polling\n", sc->pd.name);
+		ret = gdsc_poll_status(sc, status);
+	}
 	WARN(ret, "%s status stuck at 'o%s'", sc->pd.name, status ? "ff" : "n");
+	if (ret)
+		gdsc_genpd_print_regs(sc);
 
+out:
 	if (!ret && status == GDSC_OFF) {
-		ret = icc_set_bw(sc->icc_path, 0, 0);
-		if (ret)
-			return ret;
+		if (sc->path) {
+			ret = icc_set_bw(sc->path, 0, 0);
+			if (ret < 0)
+				return ret;
+		}
+out_err:
+		if (sc->rsupply) {
+			ret = regulator_disable(sc->rsupply);
+			if (ret < 0)
+				return ret;
+		}
 	}
-
-	if (!ret && status == GDSC_OFF && sc->rsupply) {
-		ret = regulator_disable(sc->rsupply);
-		if (ret < 0)
-			return ret;
-	}
-
-	return ret;
-
-err_disable_supply:
-	if (status == GDSC_ON && sc->rsupply)
-		regulator_disable(sc->rsupply);
 
 	return ret;
 }
@@ -318,9 +331,6 @@ static int gdsc_enable(struct generic_pm_domain *domain)
 	 */
 	udelay(1);
 
-	if (sc->flags & RETAIN_FF_ENABLE)
-		gdsc_retain_ff_on(sc);
-
 	/* Turn on HW trigger mode if supported */
 	if (sc->flags & HW_CTRL) {
 		ret = gdsc_hwctrl(sc, true);
@@ -337,6 +347,9 @@ static int gdsc_enable(struct generic_pm_domain *domain)
 		udelay(1);
 	}
 
+	if (sc->flags & RETAIN_FF_ENABLE)
+		gdsc_retain_ff_on(sc);
+
 	return 0;
 }
 
@@ -347,6 +360,14 @@ static int gdsc_disable(struct generic_pm_domain *domain)
 
 	if (sc->pwrsts == PWRSTS_ON)
 		return gdsc_assert_reset(sc);
+
+	/* Skip turning off HW_CTRL and GDSC */
+	if (sc->flags & SKIP_DIS) {
+		if (sc->rsupply)
+			return regulator_disable(sc->rsupply);
+
+		return 0;
+	}
 
 	/* Turn off HW trigger mode if supported */
 	if (sc->flags & HW_CTRL) {
@@ -483,14 +504,6 @@ static int gdsc_init(struct gdsc *sc)
 				goto err_disable_supply;
 		}
 
-		/*
-		 * Make sure the retain bit is set if the GDSC is already on,
-		 * otherwise we end up turning off the GDSC and destroying all
-		 * the register contents that we thought we were saving.
-		 */
-		if (sc->flags & RETAIN_FF_ENABLE)
-			gdsc_retain_ff_on(sc);
-
 		/* Turn on HW trigger mode if supported */
 		if (sc->flags & HW_CTRL) {
 			ret = gdsc_hwctrl(sc, true);
@@ -498,6 +511,13 @@ static int gdsc_init(struct gdsc *sc)
 				goto err_disable_supply;
 		}
 
+		/*
+		 * Make sure the retain bit is set if the GDSC is already on,
+		 * otherwise we end up turning off the GDSC and destroying all
+		 * the register contents that we thought we were saving.
+		 */
+		if (sc->flags & RETAIN_FF_ENABLE)
+			gdsc_retain_ff_on(sc);
 	} else if (sc->flags & ALWAYS_ON) {
 		/* If ALWAYS_ON GDSCs are not ON, turn them ON */
 		ret = gdsc_enable(&sc->pd);
@@ -535,65 +555,6 @@ err_disable_supply:
 	return ret;
 }
 
-static int gdsc_add_subdomain_list(struct dev_pm_domain_list *pd_list,
-				   struct generic_pm_domain *subdomain)
-{
-	int i, ret;
-
-	for (i = 0; i < pd_list->num_pds; i++) {
-		struct device *dev = pd_list->pd_devs[i];
-		struct generic_pm_domain *genpd = pd_to_genpd(dev->pm_domain);
-
-		ret = pm_genpd_add_subdomain(genpd, subdomain);
-		if (ret)
-			goto remove_added_subdomains;
-	}
-
-	return 0;
-
-remove_added_subdomains:
-	for (i--; i >= 0; i--) {
-		struct device *dev = pd_list->pd_devs[i];
-		struct generic_pm_domain *genpd = pd_to_genpd(dev->pm_domain);
-
-		pm_genpd_remove_subdomain(genpd, subdomain);
-	}
-
-	return ret;
-}
-
-static void gdsc_remove_subdomain_list(struct dev_pm_domain_list *pd_list,
-				       struct generic_pm_domain *subdomain)
-{
-	int i;
-
-	for (i = 0; i < pd_list->num_pds; i++) {
-		struct device *dev = pd_list->pd_devs[i];
-		struct generic_pm_domain *genpd = pd_to_genpd(dev->pm_domain);
-
-		pm_genpd_remove_subdomain(genpd, subdomain);
-	}
-}
-
-static void gdsc_pm_subdomain_remove(struct gdsc_desc *desc, size_t num)
-{
-	struct device *dev = desc->dev;
-	struct gdsc **scs = desc->scs;
-	int i;
-
-	/* Remove subdomains */
-	for (i = num - 1; i >= 0; i--) {
-		if (!scs[i])
-			continue;
-		if (scs[i]->parent)
-			pm_genpd_remove_subdomain(scs[i]->parent, &scs[i]->pd);
-		else if (!IS_ERR_OR_NULL(dev->pm_domain))
-			pm_genpd_remove_subdomain(pd_to_genpd(dev->pm_domain), &scs[i]->pd);
-		else if (desc->pd_list)
-			gdsc_remove_subdomain_list(desc->pd_list, &scs[i]->pd);
-	}
-}
-
 int gdsc_register(struct gdsc_desc *desc,
 		  struct reset_controller_dev *rcdev, struct regmap *regmap)
 {
@@ -613,20 +574,6 @@ int gdsc_register(struct gdsc_desc *desc,
 		return -ENOMEM;
 
 	for (i = 0; i < num; i++) {
-		if (!scs[i] || !scs[i]->needs_icc)
-			continue;
-
-		scs[i]->icc_path = devm_of_icc_get_by_index(dev, scs[i]->icc_path_index);
-		if (IS_ERR(scs[i]->icc_path)) {
-			ret = PTR_ERR(scs[i]->icc_path);
-			if (ret != -ENODEV)
-				return ret;
-
-			scs[i]->icc_path = NULL;
-		}
-	}
-
-	for (i = 0; i < num; i++) {
 		if (!scs[i] || !scs[i]->supply)
 			continue;
 
@@ -638,6 +585,15 @@ int gdsc_register(struct gdsc_desc *desc,
 
 			scs[i]->rsupply = NULL;
 		}
+	}
+
+	for (i = 0; i < num; i++) {
+		if (!scs[i] || !scs[i]->path_name)
+			continue;
+
+		scs[i]->path = devm_of_icc_get(dev, scs[i]->path_name);
+		if (IS_ERR(scs[i]->path))
+			return PTR_ERR(scs[i]->path);
 	}
 
 	data->num_domains = num;
@@ -657,33 +613,40 @@ int gdsc_register(struct gdsc_desc *desc,
 		if (!scs[i])
 			continue;
 		if (scs[i]->parent)
-			ret = pm_genpd_add_subdomain(scs[i]->parent, &scs[i]->pd);
+			pm_genpd_add_subdomain(scs[i]->parent, &scs[i]->pd);
 		else if (!IS_ERR_OR_NULL(dev->pm_domain))
-			ret = pm_genpd_add_subdomain(pd_to_genpd(dev->pm_domain), &scs[i]->pd);
-		else if (desc->pd_list)
-			ret = gdsc_add_subdomain_list(desc->pd_list, &scs[i]->pd);
+			pm_genpd_add_subdomain(pd_to_genpd(dev->pm_domain), &scs[i]->pd);
 
+		ret = gdsc_genpd_debug_register(scs[i]);
 		if (ret)
-			goto err_pm_subdomain_remove;
+			dev_warn(dev, "Failed to register debugfs for %s ret=%d\n",
+							scs[i]->pd.name, ret);
 	}
 
 	return of_genpd_add_provider_onecell(dev->of_node, data);
-
-err_pm_subdomain_remove:
-	gdsc_pm_subdomain_remove(desc, i);
-
-	return ret;
 }
 
 void gdsc_unregister(struct gdsc_desc *desc)
 {
+	int i;
 	struct device *dev = desc->dev;
 	struct gdsc **scs = desc->scs;
 	size_t num = desc->num;
-	int i;
 
 	of_genpd_del_provider(dev->of_node);
-	gdsc_pm_subdomain_remove(desc, num);
+
+	/* Remove subdomains */
+	for (i = 0; i < num; i++) {
+		if (!scs[i])
+			continue;
+
+		gdsc_genpd_debug_unregister(scs[i]);
+
+		if (scs[i]->parent)
+			pm_genpd_remove_subdomain(scs[i]->parent, &scs[i]->pd);
+		else if (!IS_ERR_OR_NULL(dev->pm_domain))
+			pm_genpd_remove_subdomain(pd_to_genpd(dev->pm_domain), &scs[i]->pd);
+	}
 
 	for (i = 0; i < num; i++) {
 		if (!scs[i])
@@ -725,25 +688,3 @@ int gdsc_gx_do_nothing_enable(struct generic_pm_domain *domain)
 	return ret;
 }
 EXPORT_SYMBOL_GPL(gdsc_gx_do_nothing_enable);
-
-/*
- * GX GDSC is a special power domain. Normally, its disable sequence
- * is managed by the GMU firmware, and high level OS must not attempt
- * to disable it. The only exception is during GMU recovery, where the
- * GMU driver can set GenPD’s synced_poweroff flag to allow explicitly
- * disable GX GDSC in hardware.
- */
-int gdsc_gx_disable(struct generic_pm_domain *domain)
-{
-	struct gdsc *sc = domain_to_gdsc(domain);
-
-	if (domain->synced_poweroff)
-		return gdsc_disable(domain);
-
-	/* Remove parent-supply placed in enable */
-	if (sc->rsupply)
-		return regulator_disable(sc->rsupply);
-
-	return 0;
-}
-EXPORT_SYMBOL_GPL(gdsc_gx_disable);

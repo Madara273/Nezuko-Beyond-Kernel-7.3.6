@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2019, Linaro Limited, All rights reserved.
+ * Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
  * Author: Mike Leach <mike.leach@linaro.org>
  */
 
 #include <linux/device.h>
+#include <linux/idr.h>
 #include <linux/kernel.h>
-#include <linux/property.h>
 
 #include "coresight-priv.h"
-#include "coresight-trace-id.h"
+#include "coresight-common.h"
 
 ssize_t coresight_simple_show_pair(struct device *_dev,
 			      struct device_attribute *attr, char *buf)
@@ -39,29 +40,8 @@ ssize_t coresight_simple_show32(struct device *_dev,
 }
 EXPORT_SYMBOL_GPL(coresight_simple_show32);
 
-static void coresight_source_get_refcnt(struct coresight_device *csdev)
-{
-	/*
-	 * There could be multiple applications driving the software
-	 * source. So keep the refcount for each such user when the
-	 * source is already enabled.
-	 *
-	 * No need to increment the reference counter for other source
-	 * types, as multiple enables are the same as a single enable.
-	 */
-	if (coresight_is_software_source(csdev))
-		csdev->refcnt++;
-}
-
-static void coresight_source_put_refcnt(struct coresight_device *csdev)
-{
-	if (coresight_is_software_source(csdev))
-		csdev->refcnt--;
-}
-
 static int coresight_enable_source_sysfs(struct coresight_device *csdev,
-					 enum cs_mode mode,
-					 struct coresight_path *path)
+					 enum cs_mode mode, void *data)
 {
 	int ret;
 
@@ -72,19 +52,19 @@ static int coresight_enable_source_sysfs(struct coresight_device *csdev,
 	 */
 	lockdep_assert_held(&coresight_mutex);
 	if (coresight_get_mode(csdev) != CS_MODE_SYSFS) {
-		ret = coresight_enable_source(csdev, NULL, mode, path);
+		ret = source_ops(csdev)->enable(csdev, data, mode);
 		if (ret)
 			return ret;
 	}
 
-	coresight_source_get_refcnt(csdev);
+	csdev->refcnt++;
 
 	return 0;
 }
 
 /**
- *  coresight_disable_source_sysfs - Drop the reference count by 1 for software
- *  sources. Disable the device if there are no users left.
+ *  coresight_disable_source_sysfs - Drop the reference count by 1 and disable
+ *  the device if there are no users left.
  *
  *  @csdev: The coresight device to disable
  *  @data: Opaque data to pass on to the disable function of the source device.
@@ -99,7 +79,7 @@ static bool coresight_disable_source_sysfs(struct coresight_device *csdev,
 	if (coresight_get_mode(csdev) != CS_MODE_SYSFS)
 		return false;
 
-	coresight_source_put_refcnt(csdev);
+	csdev->refcnt--;
 	if (csdev->refcnt == 0) {
 		coresight_disable_source(csdev, data);
 		return true;
@@ -168,9 +148,6 @@ static int coresight_validate_source_sysfs(struct coresight_device *csdev,
 		return -EINVAL;
 	}
 
-	if (coresight_is_percpu_source(csdev) && !cpu_online(csdev->cpu))
-		return -ENODEV;
-
 	return 0;
 }
 
@@ -178,7 +155,10 @@ int coresight_enable_sysfs(struct coresight_device *csdev)
 {
 	int ret = 0;
 	struct coresight_device *sink;
-	struct coresight_path *path;
+	struct list_head *path;
+	enum coresight_dev_subtype_source subtype;
+
+	subtype = csdev->subtype.source_subtype;
 
 	mutex_lock(&coresight_mutex);
 
@@ -193,32 +173,48 @@ int coresight_enable_sysfs(struct coresight_device *csdev)
 	 * doesn't hold coresight_mutex.
 	 */
 	if (coresight_get_mode(csdev) == CS_MODE_SYSFS) {
-		coresight_source_get_refcnt(csdev);
+		/*
+		 * There could be multiple applications driving the software
+		 * source. So keep the refcount for each such user when the
+		 * source is already enabled.
+		 */
+		if (subtype == CORESIGHT_DEV_SUBTYPE_SOURCE_SOFTWARE)
+			csdev->refcnt++;
 		goto out;
 	}
 
-	sink = coresight_find_activated_sysfs_sink(csdev);
+	if (csdev->def_sink) {
+		sink = csdev->def_sink;
+		sink->sysfs_sink_activated = true;
+	} else {
+		sink = coresight_find_activated_sysfs_sink(csdev);
+	}
+
 	if (!sink) {
 		ret = -EINVAL;
 		goto out;
 	}
 
+	ret = coresight_validate_sink(csdev, sink);
+	if (ret)
+		goto out;
+
 	path = coresight_build_path(csdev, sink);
 	if (IS_ERR(path)) {
-		pr_err("building path(s) failed\n");
+		pr_err("building path(s) failed %d\n", IS_ERR(path));
 		ret = PTR_ERR(path);
 		goto out;
 	}
 
-	ret = coresight_path_assign_trace_id(path, CS_MODE_SYSFS);
+	ret = coresight_store_path(csdev, path);
 	if (ret)
 		goto err_path;
 
-	ret = coresight_enable_path(path, CS_MODE_SYSFS);
+	ret = coresight_enable_path(path, CS_MODE_SYSFS, NULL);
 	if (ret)
-		goto err_path;
+		goto err_enable_path;
 
-	ret = coresight_enable_source_sysfs(csdev, CS_MODE_SYSFS, path);
+	ret = coresight_enable_source_sysfs(csdev, CS_MODE_SYSFS, NULL);
 	if (ret)
 		goto err_source;
 
@@ -229,6 +225,9 @@ out:
 err_source:
 	coresight_disable_path(path);
 
+err_enable_path:
+	coresight_remove_path(csdev);
+
 err_path:
 	coresight_release_path(path);
 	goto out;
@@ -237,8 +236,8 @@ EXPORT_SYMBOL_GPL(coresight_enable_sysfs);
 
 void coresight_disable_sysfs(struct coresight_device *csdev)
 {
-	struct coresight_path *path;
 	int ret;
+	struct list_head *path = NULL;
 
 	mutex_lock(&coresight_mutex);
 
@@ -246,13 +245,14 @@ void coresight_disable_sysfs(struct coresight_device *csdev)
 	if (ret)
 		goto out;
 
-	/*
-	 * coresight_disable_source_sysfs() clears the 'csdev->path' pointer
-	 * when disabling the source. Retrieve the path pointer here.
-	 */
-	path = csdev->path;
+	if (csdev->def_sink)
+		csdev->def_sink = NULL;
 
 	if (!coresight_disable_source_sysfs(csdev, NULL))
+		goto out;
+
+	path = coresight_remove_path(csdev);
+	if (!path)
 		goto out;
 
 	coresight_disable_path(path);
@@ -277,12 +277,21 @@ static ssize_t enable_sink_store(struct device *dev,
 {
 	int ret;
 	unsigned long val;
+	struct coresight_device *sink;
 	struct coresight_device *csdev = to_coresight_device(dev);
 
 	ret = kstrtoul(buf, 10, &val);
 	if (ret)
 		return ret;
 
+	if (val) {
+		sink = coresight_get_enabled_sink_from_bus(false);
+		if (sink && sink->type != csdev->type) {
+			dev_err(&csdev->dev,
+				"Another type sink is enabled.\n");
+			return -EINVAL;
+		}
+	}
 	csdev->sysfs_sink_activated = !!val;
 
 	return size;
@@ -312,13 +321,6 @@ static ssize_t enable_source_store(struct device *dev,
 	if (ret)
 		return ret;
 
-	/*
-	 * CoreSight hotplug callbacks in core layer control a activated path
-	 * from its source to sink. Taking hotplug lock here protects a race
-	 * condition with hotplug callbacks.
-	 */
-	guard(cpus_read_lock)();
-
 	if (val) {
 		ret = coresight_enable_sysfs(csdev);
 		if (ret)
@@ -331,81 +333,71 @@ static ssize_t enable_source_store(struct device *dev,
 }
 static DEVICE_ATTR_RW(enable_source);
 
-static ssize_t label_show(struct device *dev,
+static ssize_t sink_name_show(struct device *dev,
 		struct device_attribute *attr, char *buf)
 {
+	struct coresight_device *csdev = to_coresight_device(dev);
 
-	const char *str;
-	int ret;
-
-	ret = fwnode_property_read_string(dev_fwnode(dev), "label", &str);
-	if (ret == 0)
-		return sysfs_emit(buf, "%s\n", str);
+	if (csdev->def_sink)
+		return scnprintf(buf, PAGE_SIZE, "%s\n", dev_name(&csdev->def_sink->dev));
 	else
-		return ret;
+		return scnprintf(buf, PAGE_SIZE, "\n");
 }
-static DEVICE_ATTR_RO(label);
 
-static umode_t label_is_visible(struct kobject *kobj,
-				   struct attribute *attr, int n)
+static ssize_t sink_name_store(struct device *dev,
+			struct device_attribute *attr,
+			const char *buf, size_t size)
 {
-	struct device *dev = kobj_to_dev(kobj);
+	u32 hash;
+	char *sink_name;
+	struct coresight_device *new_sink, *current_sink;
+	struct coresight_device *csdev = to_coresight_device(dev);
 
-	if (attr == &dev_attr_label.attr) {
-		if (fwnode_property_present(dev_fwnode(dev), "label"))
-			return attr->mode;
-		else
-			return 0;
+	if (size >= MAX_SINK_NAME)
+		return -EINVAL;
+
+	if (size == 0) {
+		csdev->def_sink = NULL;
+		return size;
 	}
 
-	return attr->mode;
+	sink_name = kstrdup(buf, GFP_KERNEL);
+	if (!sink_name)
+		return -ENOMEM;
+	sink_name[size-1] = 0;
+
+	hash = hashlen_hash(hashlen_string(NULL, sink_name));
+	new_sink = coresight_get_sink_by_id(hash);
+	current_sink = coresight_get_enabled_sink_from_bus(false);
+
+	if (!new_sink || (current_sink &&
+				new_sink && current_sink->type !=
+				new_sink->type)) {
+		dev_err(&csdev->dev,
+			"Sink name is invalid or another type sink is enabled.\n");
+		kfree(sink_name);
+		return -EINVAL;
+	}
+
+	csdev->def_sink = new_sink;
+	kfree(sink_name);
+
+	return size;
 }
+static DEVICE_ATTR_RW(sink_name);
 
 static struct attribute *coresight_sink_attrs[] = {
 	&dev_attr_enable_sink.attr,
-	&dev_attr_label.attr,
 	NULL,
 };
-
-static struct attribute_group coresight_sink_group = {
-	.attrs = coresight_sink_attrs,
-	.is_visible = label_is_visible,
-};
-__ATTRIBUTE_GROUPS(coresight_sink);
+ATTRIBUTE_GROUPS(coresight_sink);
 
 static struct attribute *coresight_source_attrs[] = {
 	&dev_attr_enable_source.attr,
-	&dev_attr_label.attr,
+	&dev_attr_sink_name.attr,
 	NULL,
 };
-
-static struct attribute_group coresight_source_group = {
-	.attrs = coresight_source_attrs,
-	.is_visible = label_is_visible,
-};
-__ATTRIBUTE_GROUPS(coresight_source);
-
-static struct attribute *coresight_link_attrs[] = {
-	&dev_attr_label.attr,
-	NULL,
-};
-
-static struct attribute_group coresight_link_group = {
-	.attrs = coresight_link_attrs,
-	.is_visible = label_is_visible,
-};
-__ATTRIBUTE_GROUPS(coresight_link);
-
-static struct attribute *coresight_helper_attrs[] = {
-	&dev_attr_label.attr,
-	NULL,
-};
-
-static struct attribute_group coresight_helper_group = {
-	.attrs = coresight_helper_attrs,
-	.is_visible = label_is_visible,
-};
-__ATTRIBUTE_GROUPS(coresight_helper);
+ATTRIBUTE_GROUPS(coresight_source);
 
 const struct device_type coresight_dev_type[] = {
 	[CORESIGHT_DEV_TYPE_SINK] = {
@@ -414,7 +406,6 @@ const struct device_type coresight_dev_type[] = {
 	},
 	[CORESIGHT_DEV_TYPE_LINK] = {
 		.name = "link",
-		.groups = coresight_link_groups,
 	},
 	[CORESIGHT_DEV_TYPE_LINKSINK] = {
 		.name = "linksink",
@@ -426,7 +417,6 @@ const struct device_type coresight_dev_type[] = {
 	},
 	[CORESIGHT_DEV_TYPE_HELPER] = {
 		.name = "helper",
-		.groups = coresight_helper_groups,
 	}
 };
 /* Ensure the enum matches the names and groups */

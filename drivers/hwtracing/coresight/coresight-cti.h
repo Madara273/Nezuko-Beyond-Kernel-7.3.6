@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * Copyright (c) 2018 Linaro Limited, All rights reserved.
+ * Copyright (c) 2024-2025 Qualcomm Innovation Center, Inc. All rights reserved.
  * Author: Mike Leach <mike.leach@linaro.org>
  */
 
@@ -9,14 +10,13 @@
 
 #include <linux/coresight.h>
 #include <linux/device.h>
+#include <linux/fwnode.h>
 #include <linux/list.h>
 #include <linux/spinlock.h>
 #include <linux/sysfs.h>
 #include <linux/types.h>
 
 #include "coresight-priv.h"
-
-struct fwnode_handle;
 
 /*
  * Device registers
@@ -38,6 +38,20 @@ struct fwnode_handle;
 #define CTICHOUTSTATUS		0x13C
 #define CTIGATE			0x140
 #define ASICCTL			0x144
+
+#define CTIINTACK_EXTENDED(n)   (0x020 + (4 * n))
+#define CTIAPPSET_EXTENDED      0x004
+#define CTIAPPCLEAR_EXTENDED    0x008
+#define CTIAPPPULSE_EXTENDED    0x00C
+#define CTIINEN_EXTENDED(n)     (0x400 + (4 * n))
+#define CTIOUTEN_EXTENDED(n)    (0x800 + (4 * n))
+#define CTITRIGINSTATUS_EXTENDED(n)     (0x040 + (4 * n))
+#define CTITRIGOUTSTATUS_EXTENDED(n)    (0x060 + (4 * n))
+#define CTICHINSTATUS_EXTENDED  0x080
+#define CTICHOUTSTATUS_EXTENDED 0x084
+#define CTIGATE_EXTENDED        0x088
+#define ASICCTL_EXTENDED        0x08c
+
 /* Integration test registers */
 #define ITCHINACK		0xEDC /* WO CTI CSSoc 400 only*/
 #define ITTRIGINACK		0xEE0 /* WO CTI CSSoc 400 only*/
@@ -47,6 +61,16 @@ struct fwnode_handle;
 #define ITTRIGOUTACK		0xEF0 /* RO CTI CSSoc 400 only*/
 #define ITCHIN			0xEF4 /* RO */
 #define ITTRIGIN		0xEF8 /* RO */
+
+#define ITCHINACK_EXTENDED		0xE70 /* WO CTI CSSoc 400 only*/
+#define ITTRIGINACK_EXTENDED(n)		(0xE80 + (4 * n)) /* WO CTI CSSoc 400 only*/
+#define ITCHOUT_EXTENDED		0xE74 /* WO RW-600 */
+#define ITTRIGOUT_EXTENDED(n)		(0xEA + (4 * n)) /* WO RW-600 */
+#define ITCHOUTACK_EXTENDED		0xE78 /* RO CTI CSSoc 400 only*/
+#define ITTRIGOUTACK_EXTENDED(n)	(0xEC0 + (4 * n)) /* RO CTI CSSoc 400 only*/
+#define ITCHIN_EXTENDED			0xE7C /* RO */
+#define ITTRIGIN_EXTENDED(n)		(0xEE0 + (4 * n)) /* RO */
+
 /* management registers */
 #define CTIDEVAFF0		0xFA8
 #define CTIDEVAFF1		0xFAC
@@ -57,7 +81,7 @@ struct fwnode_handle;
  * Max of in and out defined in the DEVID register.
  * - pick up actual number used from .dts parameters if present.
  */
-#define CTIINOUTEN_MAX		32
+#define CTIINOUTEN_MAX		128
 
 /**
  * Group of related trigger signals
@@ -68,7 +92,7 @@ struct fwnode_handle;
  */
 struct cti_trig_grp {
 	int nr_sigs;
-	u32 used_mask;
+	DECLARE_BITMAP(used_mask, CTIINOUTEN_MAX);
 	int sig_types[];
 };
 
@@ -119,8 +143,9 @@ struct cti_device {
  * @nr_trig_max: Max number of trigger signals implemented on device.
  *		 (max of trig_in or trig_out) - from ID register.
  * @nr_ctm_channels: number of available CTM channels - from ID register.
- * @asicctl_impl: true if asicctl is implemented.
  * @enable_req_count: CTI is enabled alongside >=1 associated devices.
+ * @hw_enabled: true if hw is currently enabled.
+ * @hw_powered: true if associated cpu powered on, or no cpu.
  * @trig_in_use: bitfield of in triggers registered as in use.
  * @trig_out_use: bitfield of out triggers registered as in use.
  * @trig_out_filter: bitfield of out triggers that are blocked if filter
@@ -139,15 +164,17 @@ struct cti_config {
 	/* hardware description */
 	int nr_ctm_channels;
 	int nr_trig_max;
-	bool asicctl_impl;
 
 	/* cti enable control */
 	int enable_req_count;
+	bool hw_enabled;
+	bool hw_powered;
+	bool hw_enabled_store;
 
 	/* registered triggers and filtering */
-	u32 trig_in_use;
-	u32 trig_out_use;
-	u32 trig_out_filter;
+	DECLARE_BITMAP(trig_in_use, CTIINOUTEN_MAX);
+	DECLARE_BITMAP(trig_out_use, CTIINOUTEN_MAX);
+	DECLARE_BITMAP(trig_out_filter, CTIINOUTEN_MAX);
 	bool trig_filter_enable;
 	u8 xtrig_rchan_sel;
 
@@ -160,6 +187,11 @@ struct cti_config {
 	u32 asicctl;
 };
 
+struct cti_pctrl {
+	struct pinctrl			*pctrl;
+	int				trig;
+};
+
 /**
  * struct cti_drvdata - specifics for the CTI device
  * @base:	Memory mapped base address for this component..
@@ -168,14 +200,21 @@ struct cti_config {
  * @spinlock:	Control data access to one at a time.
  * @config:	Configuration data for this CTI device.
  * @node:	List entry of this device in the list of CTI devices.
+ * @csdev_release: release function for underlying coresight_device.
+ * @atclk:	optional clock for the core parts of the CTI.
  */
 struct cti_drvdata {
 	void __iomem *base;
 	struct coresight_device	*csdev;
 	struct cti_device ctidev;
-	raw_spinlock_t spinlock;
+	spinlock_t spinlock;
 	struct cti_config config;
 	struct list_head node;
+	void (*csdev_release)(struct device *dev);
+	bool	extended_cti;
+	struct cti_pctrl		*gpio_trigin;
+	struct cti_pctrl		*gpio_trigout;
+	struct clk			*atclk;
 };
 
 /*
@@ -212,13 +251,13 @@ int cti_add_connection_entry(struct device *dev, struct cti_drvdata *drvdata,
 			     const char *assoc_dev_name);
 struct cti_trig_con *cti_allocate_trig_con(struct device *dev, int in_sigs,
 					   int out_sigs);
-int cti_enable(struct coresight_device *csdev, enum cs_mode mode,
-	       struct coresight_path *path);
-int cti_disable(struct coresight_device *csdev, struct coresight_path *path);
+int cti_enable(struct coresight_device *csdev, enum cs_mode mode, void *data);
+int cti_disable(struct coresight_device *csdev, void *data);
+void cti_trigin_gpio_disable(struct cti_drvdata *drvdata);
+void cti_trigout_gpio_disable(struct cti_drvdata *drvdata);
 void cti_write_all_hw_regs(struct cti_drvdata *drvdata);
 void cti_write_intack(struct device *dev, u32 ackval);
 void cti_write_single_reg(struct cti_drvdata *drvdata, int offset, u32 value);
-u32 cti_read_single_reg(struct cti_drvdata *drvdata, int offset);
 int cti_channel_trig_op(struct device *dev, enum cti_chan_op op,
 			enum cti_trig_dir direction, u32 channel_idx,
 			u32 trigger_idx);
@@ -231,10 +270,10 @@ struct coresight_platform_data *
 coresight_cti_get_platform_data(struct device *dev);
 const char *cti_plat_get_node_name(struct fwnode_handle *fwnode);
 
-/* Check if a cti device is enabled */
-static inline bool cti_is_active(struct cti_config *cfg)
+/* cti powered and enabled */
+static inline bool cti_active(struct cti_config *cfg)
 {
-	return !!cfg->enable_req_count;
+	return cfg->hw_powered && cfg->hw_enabled;
 }
 
 #endif  /* _CORESIGHT_CORESIGHT_CTI_H */

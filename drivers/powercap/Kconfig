@@ -94,3 +94,5 @@ config DTPM_DEVFREQ
 	  This enables support for device power limitation based on
 	  energy model.
 endif
+
+source "drivers/powercap/qcom/Kconfig"

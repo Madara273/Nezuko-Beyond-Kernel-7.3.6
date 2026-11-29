@@ -373,3 +373,12 @@ config BLK_DEV_ZONED_LOOP
 	  If unsure, say N.
 
 endif # BLK_DEV
+
+config VIRTIO_BLK_QTI_CRYPTO
+	tristate "Vendor specific VIRTIO Crypto Engine Support"
+	depends on VIRTIO_BLK && QTI_CRYPTO_VIRTUALIZATION
+	help
+	 Enable storage inline crypto engine support for guest virtual machine.
+	 Enabling this allows kernel to use crypto operations defined
+	 and implemented by QTI.
+	 Say Y or M.
