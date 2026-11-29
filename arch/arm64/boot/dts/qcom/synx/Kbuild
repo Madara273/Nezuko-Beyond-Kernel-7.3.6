@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-only
+DTC_INCLUDE += $(srctree)/drivers/soc/qcom/synx
+
+ifeq ($(CONFIG_ARCH_CANOE),y)
+include $(src)/config/canoe.mk
+endif
+
+# Native Kbuild records both base trees and overlays in dtbs-list.
+dtb-y += $(dtbo-y)
+always-y := $(dtb-y)
+clean-files := *.dtb *.dtbo
+
+$(obj)/%.dtbo: $(src)/%.dts $(DTC) FORCE
+	$(call if_changed_dep,dtc)
