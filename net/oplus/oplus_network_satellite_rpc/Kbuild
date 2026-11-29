@@ -1,0 +1,1 @@
+obj-m += oplus_network_satellite_rpc.o

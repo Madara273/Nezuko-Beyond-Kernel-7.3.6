@@ -1,0 +1,821 @@
+syntax = "proto2";
+package netlink.proto;
+
+enum NetlinkMsgId {
+ COMM_NETLINK_EVENT_UNSPEC = 0;
+ COMM_NETLINK_EVENT_SET_DPI_UID = 11;
+ COMM_NETLINK_EVENT_GET_DPI_STREAM_SPEED = 12;
+ COMM_NETLINK_EVENT_GET_ALL_UID_DPI_SPEED = 13;
+ COMM_NETLINK_EVENT_SET_DPI_MATCH_ALL_UID = 14;
+ COMM_NETLINK_EVENT_SET_DPI_WECHAT_SCENE = 15;
+ COMM_NETLINK_EVENT_SET_SCENE = 16;
+ COMM_NETLINK_EVENT_SET_STREAM_CHARACTER = 17;
+ COMM_NETLINK_EVENT_SET_DPI_ACTIVITY_SCENE = 18;
+ COMM_NETLINK_EVENT_GET_DPI_RECORD_DATA = 19;
+ COMM_NETLINK_EVENT_SET_DPI_STREAM_IDENTIFY_EABLE = 20;
+ COMM_NETLINK_EVENT_NOTIFY_DPI_RESULT = 21;
+ COMM_NETLINK_EVENT_SET_CAMERA_STATE = 22;
+ COMM_NETLINK_EVENT_NOTIFY_DNS_META_DATA = 31;
+ COMM_NETLINK_EVENT_NOTIFY_DNS_NORMAL_DATA = 41;
+ COMM_NETLINK_EVENT_GET_WZRY_SERVER_IP = 51;
+ COMM_NETLINK_EVENT_NOTIFY_WZRY_SERVER_IP = 52;
+ COMM_NETLINK_EVENT_GET_WZRY_DATA = 53;
+ COMM_NETLINK_EVENT_GET_DELAY = 54;
+ COMM_NETLINK_EVENT_SET_LOG_STREAM_IPADDR = 101;
+ COMM_NETLINK_EVENT_NOTIFY_GAME_MAIN_IP = 201;
+ COMM_NETLINK_EVENT_SET_GAME_UID = 202;
+ COMM_NETLINK_EVENT_HBA_BEGIN = 301;
+ COMM_NETLINK_EVENT_REQUEST_HBA_ESTABLISH = 302;
+ COMM_NETLINK_EVENT_REQUEST_HBA_PAUSE = 303;
+ COMM_NETLINK_EVENT_REQUEST_HBA_RESUME = 304;
+ COMM_NETLINK_EVENT_REQUEST_HBA_STOP = 305;
+ COMM_NETLINK_EVENT_REQUEST_HBA_SEND_NOW = 306;
+ COMM_NETLINK_EVENT_REQUEST_HBA_DELETE = 307;
+ COMM_NETLINK_EVENT_NOTIFY_HBA_ESTABLISH = 308;
+ COMM_NETLINK_EVENT_NOTIFY_HBA_PAUSE = 309;
+ COMM_NETLINK_EVENT_NOTIFY_HBA_RESUME = 310;
+ COMM_NETLINK_EVENT_NOTIFY_HBA_STOP = 311;
+ COMM_NETLINK_EVENT_NOTIFY_HBA_SEND_NOW = 312;
+ COMM_NETLINK_EVENT_NOTIFY_UNSOL_HBA_PAUSE = 313;
+ COMM_NETLINK_EVENT_NOTIFY_UNSOL_HBA_TIMEOUT = 314;
+ COMM_NETLINK_EVENT_HBA_END = 330;
+ COMM_NETLINK_EVENT_HBA_FORCE_BEGIN = 331;
+ COMM_NETLINK_EVENT_REQUEST_ADD_HBI = 332;
+ COMM_NETLINK_EVENT_REQUEST_DEL_HBI = 333;
+ COMM_NETLINK_EVENT_NOTIFY_UNSOL_HBI_IDENTIFIED = 334;
+ COMM_NETLINK_EVENT_NOTIFY_UNSOL_HBI_CLOSED = 335;
+ COMM_NETLINK_EVENT_HBA_FORCE_END = 360;
+ COMM_NETLINK_EVENT_MODEM_FIREWALL_BEGIN = 361;
+ COMM_NETLINK_EVENT_REQUEST_ENABLE_MDFW = 362;
+ COMM_NETLINK_EVENT_REQUEST_DISABLE_MDFW = 363;
+ COMM_NETLINK_EVENT_NOTIFY_ENABLE_MDFW = 364;
+ COMM_NETLINK_EVENT_NOTIFY_DISABLE_MDFW = 365;
+ COMM_NETLINK_EVENT_NOTIFY_UNSOL_DISABLE_MDFW = 366;
+ COMM_NETLINK_EVENT_MD_FIREWALL_END = 370;
+ COMM_NETLINK_EVENT_MSC_BEGIN = 371;
+ COMM_NETLINK_EVENT_REQUEST_ADD_MSI = 372;
+ COMM_NETLINK_EVENT_REQUEST_DEL_MSI = 373;
+ COMM_NETLINK_EVENT_REQUEST_MSC_BLOCK = 374;
+ COMM_NETLINK_EVENT_NOTIFY_UNSOL_MSC_BLOCK = 375;
+ COMM_NETLINK_EVENT_MSC_END = 380;
+ COMM_NETLINK_EVENT_GAME_LATENCY_ENABLE = 391;
+ COMM_NETLINK_EVENT_GAME_LATENCY = 392;
+ COMM_NETLINK_EVENT_NOTIFY_GAME_LATENCY_DATA = 393;
+ COMM_NETLINK_EVENT_SNAPSHOT_SET_REPORT_ENABLE = 401;
+ COMM_NETLINK_EVENT_SNAPSHOT_REPORT = 402;
+ COMM_NETLINK_EVENT_DNS_REPORT_ENABLE = 403;
+ COMM_NETLINK_EVENT_REQUEST_TCPSYN_ENABLE = 411;
+ COMM_NETLINK_EVENT_REQUEST_TCP_CONTROL_BBR_ENABLE = 412;
+ COMM_NETLINK_EVENT_REQUEST_TCP_CONTROL_CUBIC_ENABLE = 413;
+ COMM_NETLINK_EVENT_REQUEST_DEV_HOLD_ENABLE = 414;
+ COMM_NETLINK_EVENT_REQUEST_SYN_FRONT_UID = 415;
+ COMM_NETLINK_EVENT_REQUEST_BBR_INTERNET_UID = 416;
+ COMM_NETLINK_EVENT_REQUEST_BBR_P2P_UID = 417;
+ COMM_NETLINK_EVENT_REQUEST_TCP_CUBIC_AND_STREAM = 418;
+ COMM_NETLINK_EVENT_REQUEST_SYN_REPORT_STAT = 419;
+ COMM_NETLINK_EVENT_REQUEST_BBR_REPORT_STAT = 420;
+ COMM_NETLINK_EVENT_REQUEST_CUBIC_REPORT_STAT = 421;
+ COMM_NETLINK_EVENT_DNS_CACHE_ENABLE = 440;
+ COMM_NETLINK_EVENT_REQUEST_SET_VIP_TASK_ENABLE = 480;
+ COMM_NETLINK_EVENT_REQUEST_SET_VIP_TASK_DPI_INFO = 481;
+ COMM_NETLINK_EVENT_REQUEST_CLEAR_VIP_TASK_INFO = 482;
+ COMM_NETLINK_EVENT_NOTIFY_VIP_TASK_DATA = 483;
+ COMM_NETLINK_EVENT_NOTIFY_VIP_TASK_RECORD_DATA = 484;
+ COMM_NETLINK_EVENT_SPI_BEGIN = 501;
+ COMM_NETLINK_EVENT_REQUEST_ADD_SPI_APP = 502;
+ COMM_NETLINK_EVENT_REQUEST_DEL_SPI_APP = 503;
+ COMM_NETLINK_EVENT_REQUEST_SPI_SWITCH = 504;
+ COMM_NETLINK_EVENT_NOTIFY_SPI_RESULT = 505;
+ COMM_NETLINK_EVENT_SPI_END = 510;
+ COMM_NETLINK_EVENT_ASC_BEGIN = 511;
+ COMM_NETLINK_EVENT_REQUEST_ADD_ASI = 512;
+ COMM_NETLINK_EVENT_REQUEST_DEL_ASI = 513;
+ COMM_NETLINK_EVENT_REQUEST_ASC_BLOCK = 514;
+ COMM_NETLINK_EVENT_NOTIFY_ADD_ASI = 515;
+ COMM_NETLINK_EVENT_NOTIFY_DEL_ASI = 516;
+ COMM_NETLINK_EVENT_NOTIFY_ASC_BLOCK = 517;
+ COMM_NETLINK_EVENT_NOTIFY_AUDIO_BUFFER = 518;
+ COMM_NETLINK_EVENT_ASC_END = 520;
+ COMM_NETLINK_EVENT_FAST_BWE_BEGIN = 601;
+ COMM_NETLINK_EVENT_REQUEST_SET_FAST_BWE_ENABLE = 602;
+ COMM_NETLINK_EVENT_REQUEST_SET_DO_FAST_BWE = 603;
+ COMM_NETLINK_EVENT_REQUEST_NOTIFY_FAST_BWE_RESULT = 604;
+ COMM_NETLINK_EVENT_FAST_BWE_END = 700;
+ COMM_NETLINK_EVENT_DNS_OPTIMIZATION_BEGIN = 701;
+ COMM_NETLINK_EVENT_REQUEST_SET_DNS_RACE_ENABLE = 702;
+ COMM_NETLINK_EVENT_REQUEST_SET_DNS_RTX_ENABLE = 703;
+ COMM_NETLINK_EVENT_REQUEST_SET_DNS_RESERVE_ENABLE = 704;
+ COMM_NETLINK_EVENT_REQUEST_SET_DNS_RESERVE_FG_UIDS = 705;
+ COMM_NETLINK_EVENT_REQUEST_SET_DNS_FAST_RETRANSMIT_ENABLE = 706;
+ COMM_NETLINK_EVENT_NOTIFY_DNS_RACE_RECORD_DATA = 751;
+ COMM_NETLINK_EVENT_NOTIFY_DNS_RTX_RECORD_DATA = 752;
+ COMM_NETLINK_EVENT_NOTIFY_DNS_RESERVE_RECORD_DATA = 753;
+ COMM_NETLINK_EVENT_NOTIFY_DNS_DNS_FAST_RETRANSMIT_RECORD_DATA = 754;
+ COMM_NETLINK_EVENT_DNS_OPTIMIZATION_END = 800;
+ COMM_NETLINK_EVENT_NET_DOZE_BEGIN = 801;
+ COMM_NETLINK_EVENT_SET_NET_DOZE_ENABLE = 802;
+ COMM_NETLINK_EVENT_NOTIFY_NET_DOZE_EVENT = 803;
+ COMM_NETLINK_EVENT_NET_DOZE_END = 850;
+ COMM_NETLINK_EVENT_GET_DPI_STREAM_STATUS = 910;
+ COMM_NETLINK_EVENT_NOTIFY_SK_PREDICT_RESULT = 1001;
+ COMM_NETLINK_EVENT_SET_SK_PREDICT_ACTIVITY_INFO = 1002;
+ COMM_NETLINK_EVENT_REQUEST_SET_TCP_MONITOR_ENABLE = 1101;
+ COMM_NETLINK_EVENT_REQUEST_SET_TCP_MONITOR_UID = 1102;
+ COMM_NETLINK_EVENT_TCP_MONITOR_REPORT = 1103;
+ COMM_NETLINK_EVENT_REQUEST_REMOVE_TCP_MONITOR_UID = 1104;
+ COMM_NETLINK_EVENT_REQUEST_GET_TCP_MONITOR_REPORT = 1105;
+}
+enum dpiLevelType {
+ DPI_LEVEL_UNSPEC = 0;
+ DPI_LEVEL_UID = 1;
+ DPI_LEVEL_APP = 2;
+ DPI_LEVEL_FUNC = 3;
+ DPI_LEVEL_STREAM = 4;
+}
+message ResponseMessage {
+ required .netlink.proto.MessageHeader header = 1;
+ oneof response_data {
+  .netlink.proto.ResponseGetDpiStreamSpeed rspGetDpiStreamSpeed = 11;
+  .netlink.proto.ResponseGetWzryServerIp rspWzryServerIp = 12;
+  .netlink.proto.ResponseGetGameDelay rspGameDelay = 13;
+  .netlink.proto.ResponseDpiRecordData responseDpiRecordData = 14;
+  .netlink.proto.ResponseTcpBbrData responseTcpBbrData = 15;
+  .netlink.proto.ResponseTcpSynInfo responseTcpSynInfo = 16;
+  .netlink.proto.ResponseCubicInfo responseCubicInfo = 17;
+  .netlink.proto.ResponseDpiStatusData responseDpiStatusData = 18;
+ }
+}
+message MessageHeader {
+required uint32 requestId = 1;
+ required uint32 eventId = 3;
+ required uint32 retCode = 2;
+}
+message NotifyMessage {
+ required .netlink.proto.MessageHeader header = 1;
+ oneof notify_data {
+  .netlink.proto.NotifyWzryServerIp notifyWzryServerIp = 11;
+  .netlink.proto.NotifyGameMainServerIp notifyGameMainServerIp = 12;
+  .netlink.proto.NotifyDpiResult notifyDpiResult = 13;
+  .netlink.proto.NotifyHbaCtrl notifyHbaCtrl = 14;
+  .netlink.proto.NotifyHbiIdentified notifyHbiIdentified = 15;
+  .netlink.proto.NotifyHbiClosed notifyHbiClosed = 16;
+  .netlink.proto.NotifyNetworkSnapshot notifyNetworkSnapshot = 17;
+  .netlink.proto.NotifyModemFirewallCtrl notifyModemFirewallCtrl = 18;
+  .netlink.proto.NotifyMscBlock notifyMscBlock = 19;
+  .netlink.proto.NotifyDnsMetaData notifyDnsInfo = 20;
+  .netlink.proto.NotifyDnsNormalData notifyDnsData = 21;
+  .netlink.proto.NotifyVipTaskData notifyVipTaskData = 22;
+  .netlink.proto.NotifyVipTaskRecordData notifyVipTaskRecordData = 23;
+  .netlink.proto.NotifySpiResult notifySpiResult = 24;
+  .netlink.proto.NotifyGameData notifyGameData = 25;
+  .netlink.proto.NotifyFastBweResult notifyFastBweResult = 26;
+  .netlink.proto.NotifyDnsRaceRecordData notifyDnsRaceRecordData = 27;
+  .netlink.proto.NotifyNetDozeEvent notifyNetDozeEvent = 28;
+  .netlink.proto.NotifyDnsRtxRecordData notifyDnsRtxRecordData = 29;
+  .netlink.proto.NotifyDnsReserveRecord notifyDnsReserveRecord = 30;
+  .netlink.proto.NotifyAscCtrl notifyAscCtrl = 31;
+  .netlink.proto.NotifyDnsFastRetransmitRecordData notifyDnsFastRetransmitRecordData = 32;
+  .netlink.proto.NotifySkPredictResult notifySkPredictResult = 33;
+  .netlink.proto.NotifyTcpMonitorReport notifyTcpMonitorReport = 34;
+ }
+}
+message NotifyDpiResult {
+ optional uint32 uid = 1;
+ optional uint32 levelType = 2;
+ optional uint64 dpiId = 3;
+ optional uint32 state = 4;
+}
+message ResponseGetDpiStreamSpeed {
+ repeated .netlink.proto.DpiSpeedItem streamUidSpeed = 1;
+}
+message ResponseDpiRecordData {
+ repeated .netlink.proto.ResponseDpiRecordItem recordData = 1;
+}
+message ResponseDpiStatusData {
+ repeated .netlink.proto.ResponseDpiStatusItem statusData = 1;
+}
+message ResponseGetWzryServerIp {
+ required uint32 battleIp = 1;
+}
+message NotifyGameData {
+ repeated .netlink.proto.GameData gameData = 1;
+}
+message NotifyGameMainServerIp {
+ required uint32 battleIp = 1;
+ required uint32 gameUid = 2;
+ optional uint64 ipv6High = 3;
+ optional uint64 ipv6Low = 4;
+}
+message RequestSetDpiUid {
+ required uint32 tmgpSgameUid = 1;
+ required uint32 logkitUid = 2;
+ required uint32 haytapMarketUid = 3;
+ optional uint32 zoomUid = 4;
+ optional uint32 tencentMeetingUid = 5;
+ optional uint32 wechatUid = 6;
+ optional uint32 douYuUid = 7;
+ optional uint32 huYaUid = 8;
+ optional uint32 youKuUid = 9;
+ optional uint32 iQiYiUid = 10;
+ optional uint32 bilibiliUid = 11;
+ optional uint32 douyinUid = 12;
+ optional uint32 kuaishouUid = 13;
+ optional uint32 qqUid = 14;
+ optional uint32 lolmUid = 15;
+ optional uint32 douyinLiteUid = 16;
+ optional uint32 kuaishouLiteUid = 17;
+ optional uint32 youtubeUid = 18;
+ optional uint32 tiktokUid = 19;
+ optional uint32 whatsappUid = 20;
+ optional uint32 lineUid = 21;
+ optional uint32 mlbbUid = 22;
+ optional uint32 freefireUid = 23;
+ optional uint32 freefireMaxUid = 24;
+ optional uint32 pubgUid = 25;
+ optional uint32 pubgNewStateUid = 26;
+ optional uint32 sgameGlobalUid = 27;
+ optional uint32 jkchessUid = 28;
+ optional uint32 cnPubgUid = 29;
+ optional uint32 xhsUid = 30;
+ optional uint32 teamsUid = 31;
+ optional uint32 partyUid = 32;
+ optional uint32 tmgpCfUid = 33;
+ optional uint32 codmUid = 34;
+ optional uint32 fcMobileUid = 35;
+ optional uint32 eFootballUid = 36;
+ optional uint32 garenaRovUid = 37;
+ optional uint32 weiboUid = 38;
+ optional uint32 facebookUid = 39;
+ optional uint32 messengerUid = 40;
+ optional uint32 instagramUid = 41;
+ optional uint32 telegramUid = 42;
+ optional uint32 mojIndiaUid = 43;
+ optional uint32 genShinUid = 44;
+ optional uint32 imoUid = 45;
+ optional uint32 deepseekUid = 46;
+ optional uint32 baiduNetdiskUid = 47;
+}
+message RequestSetScene {
+ required uint32 uid = 1;
+ required uint32 scene = 2;
+ required uint32 enterType = 3;
+}
+message RequestSetCharater {
+ required uint64 streamId = 1;
+ optional string transportProtocol = 2;
+ optional string dstPort = 3;
+ optional string url = 4;
+ optional string httptype = 5;
+ optional string httpField = 6;
+ optional string downPkgTh = 7;
+ optional string upPkgTh = 8;
+ optional string upPkgMagic = 9;
+ optional string pkgTh = 10;
+ optional string tlsSni = 11;
+ optional string gquicSni = 12;
+ optional string pktMinLen = 13;
+ optional string pktMaxLen = 14;
+}
+message RequestSetSkPredictActivityInfo {
+ required bool isSet = 1;
+ optional uint32 uid = 2;
+ optional uint64 dpiId = 3;
+ optional string activityName = 4;
+}
+message RequestSetGameMainStreamUid {
+ repeated uint32 gameUid = 1;
+}
+message RequestSetWechatScene {
+ required uint64 wechatScene = 1 [deprecated = true];
+ required uint32 isEnter = 2 [deprecated = true];
+}
+message RequestSetActivityScene {
+ optional uint64 douyinStreamId = 1;
+ optional uint64 kuaishouStreamId = 2;
+}
+message RequestGetDpiStreamSpeed {
+ repeated uint32 ifidx = 1;
+ repeated uint32 uid = 2;
+ required uint64 speed_size = 3;
+ repeated uint64 limited_stream_set = 4;
+}
+message RequestSetLogSteamIp {
+ required string hostName = 1;
+ repeated uint32 ipAddr = 2;
+}
+message RequestSetDouyinIp {
+ required string hostName = 1;
+ repeated uint32 ipAddr = 2;
+ repeated string ipv6Addr = 3;
+}
+message RequestGetAllUidSpeed {
+ repeated uint32 ifidx = 1;
+ required uint64 speed_size = 2;
+ repeated uint64 limited_uid_set = 3;
+ repeated uint32 front_uid = 4;
+}
+message RequestSetDpiMatchAllUidEable {
+ required uint32 enable = 1;
+}
+message RequestSetDnsReportEable {
+ required uint32 enable = 1;
+}
+message RequestSetDpiStreamIdentifyEable {
+ required uint32 enable = 1;
+}
+message RequestHbaEstablis {
+ required string proxy_key = 1;
+ required string apn_name = 2;
+ repeated uint32 saddr32 = 3;
+ repeated uint32 daddr32 = 4;
+ required uint32 is_ipv6 = 5;
+ required uint32 sport = 6;
+ required uint32 dport = 7;
+ required uint32 interface_id = 8;
+ required uint32 default_phone_id = 9;
+ required uint32 is_dynamic_cycle = 10;
+ required uint32 cycle = 11;
+ required uint32 max_cycle = 12;
+ required uint32 step_cycle = 13;
+ required uint32 step_cycle_success_num = 14;
+ required uint32 tcp_retries2 = 15;
+ required uint32 hitchhike_interval = 16;
+ required uint32 is_force = 17;
+ required uint32 is_keepalive = 18;
+ required bytes send_payload = 19;
+ required bytes reply_payload = 20;
+}
+message RequestHbaCtrl {
+ required string proxy_key = 1;
+}
+message RequestAddHbi {
+ required uint32 uid = 1;
+ required uint32 match_type = 2;
+ required uint32 send_msg_len = 3;
+ required uint32 reply_msg_len = 4;
+ required uint32 send_code_len = 5;
+ required uint32 reply_code_len = 6;
+ optional bytes send_code = 7;
+ optional bytes reply_code = 8;
+}
+message RequestDelHbi {
+ required uint32 uid = 1;
+}
+message RequestNetworkSnapshotSetReportEnable {
+ required uint32 enable = 1;
+ repeated uint32 ifIdx = 2;
+ optional uint32 reportInterval = 3;
+ optional uint32 reportThreshold = 4;
+ optional uint32 reportStatisticsPeriod = 5;
+}
+message RequestModemFirewallCtrl {
+ required string if_name = 1;
+ required uint32 phone_id = 2;
+ required uint32 call_id = 3;
+}
+message RequestMsiStreamCode {
+ required uint32 type = 1;
+ repeated string code = 2;
+ required uint32 code_logical = 3;
+ required uint32 code_reverse = 4;
+ required uint32 collect_prefix_index = 5;
+ required uint32 collect_suffix_index = 6;
+ required uint32 prefix_offset_index = 7;
+ required uint32 suffix_offset_index = 8;
+ optional string collect_prefix = 9;
+ optional string collect_suffix = 10;
+ optional string prefix_offset = 11;
+ optional string suffix_offset = 12;
+}
+message RequestAddMsi {
+ required uint32 uid = 1;
+ repeated .netlink.proto.RequestMsiStreamCode stream_code = 2;
+}
+message RequestDelMsi {
+ required uint32 uid = 1;
+}
+message RequestMscBlock {
+ required uint32 uid = 1;
+ required uint32 type = 2;
+ optional uint32 cache_playable_time = 3;
+ optional uint32 block_time_scale = 4;
+ optional uint32 init_skip_time = 5;
+ optional uint32 rtt_threshold = 6;
+ optional uint32 speed_threshold = 7;
+ optional uint32 mismatch_time_threshold = 8;
+ optional uint32 weak_signal_count_threshold = 9;
+}
+message RequestSetNetDozeEnable {
+ required uint32 enable = 1;
+ required uint32 uid = 2;
+ required uint32 block_dns = 3;
+ required uint32 allow_client_ack = 4;
+ required uint32 allow_client_fin = 5;
+ required uint32 allow_client_all = 6;
+ required uint32 allow_server_all = 7;
+ required uint32 reset_all = 8;
+ required uint32 reset_unestablished = 9;
+ required uint32 reset_fin = 10;
+ required uint32 reset_psh = 11;
+ required uint32 reset_closed = 12;
+ required uint32 reset_keepalive = 13;
+ required uint32 gc_block_refin = 14;
+ required uint32 gc_track_keepalive = 15;
+}
+message RequestAddAsi {
+ required uint32 uid = 1;
+ required uint32 param = 2;
+ repeated .netlink.proto.RequestMsiStreamCode stream_code = 3;
+}
+message RequestDelAsi {
+ required uint32 uid = 1;
+}
+message RequestAscBlock {
+ required uint32 uid = 1;
+ required uint32 type = 2;
+}
+message RequestSetVipTaskEnable {
+ required uint32 enable = 1;
+}
+message RequestSetVipTaskDpiInfo {
+ required int32 work_time = 1;
+ repeated uint32 dpi_id = 2;
+}
+message RequestClearVipTaskInfo {
+ required uint32 clear_map = 1;
+ required uint32 clear_dpi = 2;
+}
+message RequestSetDnsRaceEnable {
+ required uint32 enable = 1;
+}
+message RequestSetDnsRtxEnable {
+ required uint32 enable = 1;
+}
+message RequestSetDnsReserveEnable {
+ required uint32 enable = 1;
+}
+message RequestSetDnsReserveFgUids {
+ repeated uint32 uid = 1;
+}
+message RequestSetDnsFastRetransmitEnable {
+ required uint32 enable = 1;
+}
+message RequestEditSpiApp {
+ required uint32 uid = 1;
+ required uint32 is_add = 2;
+ required uint32 is_output = 3;
+ optional uint32 min_interval = 4;
+ optional uint32 max_interval = 5;
+ optional uint32 tcp_len = 6;
+ optional uint32 tcp_len_match_rule = 7;
+ optional uint32 data_offset = 8;
+ optional uint32 data_match_rule = 9;
+ optional bytes data = 10;
+}
+message RequestSpiSwitch {
+ required uint32 spi_switch_mask = 1;
+ required uint32 spi_packet_interval = 2;
+}
+message RequestSetCameraState {
+ required uint32 state = 1;
+}
+message RequestTcpSynEnable {
+ required uint32 enable = 1;
+}
+message RequestTcpSynFgUids {
+ repeated uint32 uid = 1;
+}
+message RequestTcpBbrControlEnable {
+ required uint32 enable = 1;
+}
+message RequestTcpCubicControlEnable {
+ required uint32 enable = 1;
+}
+message RequestTcpBbrControlUidList {
+ required uint32 is_p2p = 1;
+ repeated uint32 internet_uid = 2;
+ repeated uint32 p2p_uid = 3;
+}
+message RequestDevHoldEnable {
+ required uint32 enable = 1;
+}
+message RequestSetGameLatencyEable {
+ required uint32 enable = 1;
+}
+message RequestTcpCubicUidAndStreamList {
+ repeated uint32 uid = 1;
+ repeated uint32 streamCount = 2;
+ repeated uint64 streamId = 3;
+}
+message RequestGameLatency {
+ required uint64 dpiId = 1;
+ required uint32 latency = 2;
+}
+message RequestFastBweEnable {
+ required uint32 enable = 1;
+}
+message RequestDoFastBwe {
+ required string ifName = 1;
+ required uint32 isIpv6 = 2;
+ required uint32 protocol = 3;
+ required uint32 probePkgCount = 4;
+ optional string peerAddr = 5;
+ optional string localAddr = 6;
+ optional uint32 peerPort = 7;
+ optional uint32 localPort = 8;
+ optional uint64 mark = 9;
+}
+message RequestGetStreamStatus {
+ repeated uint64 dpiId = 1;
+}
+message RequestSetTcpMonitorEnable {
+ required uint32 enable = 1;
+}
+message RequestSetTcpMonitorUid {
+ required uint32 uid = 1;
+}
+message RequestRemoveTcpMonitorUid {
+ required uint32 uid = 1;
+}
+message RequestMessage {
+ required .netlink.proto.MessageHeader header = 1;
+ oneof request_data {
+  .netlink.proto.RequestSetDpiUid requsetSetDpiUid = 11;
+  .netlink.proto.RequestGetDpiStreamSpeed requestGetDpiStreamSpeed = 12;
+  .netlink.proto.RequestSetLogSteamIp requestSetLogSteamIp = 13;
+  .netlink.proto.RequestGetAllUidSpeed requestGetAllUidSpeed = 14;
+  .netlink.proto.RequestSetDpiMatchAllUidEable requestSetDpiMatchAllUidEable = 15;
+  .netlink.proto.RequestSetGameMainStreamUid requestSetGameMainStreamUid = 16;
+  .netlink.proto.RequestSetWechatScene requestSetWechatScene = 17;
+  .netlink.proto.RequestSetScene requestSetScene = 18;
+  .netlink.proto.RequestSetCharater requestSetCharater = 19;
+  .netlink.proto.RequestSetActivityScene requestSetActivityScene = 20;
+  .netlink.proto.RequestSetDouyinIp requestSetDouyinIp = 21;
+  .netlink.proto.RequestSetDpiStreamIdentifyEable requestSetDpiStreamIdentifyEable = 22;
+  .netlink.proto.RequestHbaEstablis requestHbaEstablis = 23;
+  .netlink.proto.RequestHbaCtrl requestHbaCtrl = 24;
+  .netlink.proto.RequestAddHbi requestAddHbi = 25;
+  .netlink.proto.RequestDelHbi requestDelHbi = 26;
+  .netlink.proto.RequestNetworkSnapshotSetReportEnable requestNetworkSnapshotSetReportEnable = 27;
+  .netlink.proto.RequestSetStreamIdIpAddr requestSetStreamIdIpAddr = 28;
+  .netlink.proto.RequestModemFirewallCtrl requestModemFirewallCtrl = 29;
+  .netlink.proto.RequestAddMsi requestAddMsi = 30;
+  .netlink.proto.RequestDelMsi requestDelMsi = 31;
+  .netlink.proto.RequestMscBlock requestMscBlock = 32;
+  .netlink.proto.DnsMetaData dnsMetaData = 33;
+  .netlink.proto.RequestSetDnsReportEable requestSetDnsReportEable = 34;
+  .netlink.proto.RequestSetVipTaskEnable requestSetVipTaskEnable = 35;
+  .netlink.proto.RequestSetVipTaskDpiInfo requestSetVipTaskDpiInfo = 36;
+  .netlink.proto.RequestClearVipTaskInfo requestClearVipTaskInfo = 37;
+  .netlink.proto.RequestEditSpiApp requestEditSpiApp = 38;
+  .netlink.proto.RequestSpiSwitch requestSpiSwitch = 39;
+  .netlink.proto.RequestSetCameraState requestSetCameraState = 41;
+  .netlink.proto.RequestTcpSynEnable requestTcpSynEnable = 42;
+  .netlink.proto.RequestTcpSynFgUids requestTcpSynFgUids = 43;
+  .netlink.proto.RequestTcpBbrControlEnable requestTcpBbrControlEnable = 44;
+  .netlink.proto.RequestTcpCubicControlEnable requestTcpCubicControlEnable = 45;
+  .netlink.proto.RequestTcpBbrControlUidList requestTcpBbrControlUidList = 46;
+  .netlink.proto.RequestDevHoldEnable requestDevHoldEnable = 47;
+  .netlink.proto.RequestTcpCubicUidAndStreamList requestTcpCubicUidAndStreamList = 48;
+  .netlink.proto.RequestGameLatency requestGameLatency = 49;
+  .netlink.proto.RequestSetGameLatencyEable requestSetGameLatencyEable = 50;
+  .netlink.proto.RequestFastBweEnable requestFastBweEnable = 51;
+  .netlink.proto.RequestDoFastBwe requestDoFastBwe = 52;
+  .netlink.proto.RequestSetDnsRaceEnable requestSetDnsRaceEnable = 53;
+  .netlink.proto.RequestSetNetDozeEnable requestSetNetDozeEnable = 54;
+  .netlink.proto.RequestSetDnsRtxEnable requestSetDnsRtxEnable = 55;
+  .netlink.proto.RequestSetDnsReserveEnable requestSetDnsReserveEnable = 56;
+  .netlink.proto.RequestSetDnsReserveFgUids requestSetDnsReserveFgUids = 57;
+  .netlink.proto.RequestAddAsi requestAddAsi = 58;
+  .netlink.proto.RequestDelAsi requestDelAsi = 59;
+  .netlink.proto.RequestAscBlock requestAscBlock = 60;
+  .netlink.proto.RequestGetStreamStatus requestGetStreamStatus = 61;
+  .netlink.proto.RequestSetDnsFastRetransmitEnable requestSetDnsFastRetransmitEnable = 62;
+  .netlink.proto.RequestSetSkPredictActivityInfo requestSetSkPredictActivityInfo = 63;
+  .netlink.proto.RequestSetTcpMonitorEnable requestSetTcpMonitorEnable = 64;
+  .netlink.proto.RequestSetTcpMonitorUid requestSetTcpMonitorUid = 65;
+  .netlink.proto.RequestRemoveTcpMonitorUid requestRemoveTcpMonitorUid = 66;
+ }
+}
+message RequestSetStreamIdIpAddr {
+ required uint64 streamId = 1;
+ repeated uint32 ipAddr = 2;
+ repeated string ipv6Addr = 3;
+ optional uint32 uid = 4;
+}
+message DpiSpeedItem {
+ required .netlink.proto.dpiLevelType type = 1;
+ required uint32 uid = 2;
+ required uint32 ifidx = 3;
+ required uint64 dpiId = 4;
+ required uint64 rxSpeed = 5;
+ required uint64 txSpeed = 6;
+}
+message GameDelayStats {
+ required uint64 timestamp = 1;
+ required uint64 rx_ip_delay = 2;
+ required uint64 rx_udp_delay = 3;
+ required uint64 rx_user_delay = 4;
+ required uint64 tx_udp_delay = 5;
+ required uint64 tx_ip_delay = 6;
+ required uint64 tx_sched_delay = 7;
+ required uint32 down_packets = 8;
+ required uint32 up_packets = 9;
+ repeated uint64 down_delay_max = 10;
+}
+message ResponseGetGameDelay {
+ repeated .netlink.proto.GameDelayStats stats = 1;
+}
+message ResponseDpiRecordItem {
+ required uint64 dpi_id = 1;
+ required uint64 duration = 2;
+ required uint64 rx_traffic = 3;
+ required uint64 tx_traffic = 4;
+ required uint64 total_traffic = 5;
+}
+message ResponseDpiStatusItem {
+ required uint64 dpi_id = 1;
+ required uint64 update_time = 2;
+}
+message ResponseTcpBbrItem {
+ required uint32 wifiUseBbr = 1;
+ required uint32 wifiLostRate = 2;
+ required uint32 wifiSrtt = 3;
+ required uint32 wifiCount = 4;
+ required uint64 wifiRate = 5;
+ required uint32 dataUseBbr = 6;
+ required uint32 dataLostRate = 7;
+ required uint32 dataSrtt = 8;
+ required uint32 dataCount = 9;
+ required uint64 dataRate = 10;
+ required uint32 uid = 11;
+}
+message ResponseTcpBbrData {
+ repeated .netlink.proto.ResponseTcpBbrItem responseTcpBbrItem = 1;
+}
+message ResponseTcpSynInfo {
+ repeated uint32 synCount = 1;
+}
+message ResponseTcpCubicItem {
+ required uint32 uid = 1;
+ required uint32 streamId = 2;
+ required uint32 orignal_cwnd = 3;
+ required uint32 fss_adjust_cwnd = 4;
+ required uint32 min_rtt = 5;
+}
+message ResponseCubicInfo {
+ repeated .netlink.proto.ResponseTcpCubicItem responseTcpCubicItem = 1;
+}
+message InformMessage {
+ required .netlink.proto.MessageHeader header = 1;
+}
+message NotifyWzryServerIp {
+ required uint32 battleIp = 1;
+}
+message NotifySkPredictResult {
+ optional uint32 uid = 1;
+ optional uint64 dpiId = 2;
+ optional uint32 state = 3;
+}
+message NotifyHbaCtrl {
+ required string proxy_key = 1;
+ required uint32 err = 2;
+ required uint32 curr_cycle = 3;
+ required uint32 send_count = 4;
+ required uint32 recv_count = 5;
+ required uint32 hitchhike_count = 6;
+}
+message NotifyHbiIdentified {
+ required uint32 uid = 1;
+ required uint32 is_ipv6 = 2;
+ required uint32 sport = 3;
+ required uint32 dport = 4;
+ repeated uint32 saddr32 = 5;
+ repeated uint32 daddr32 = 6;
+}
+message NotifyHbiClosed {
+ required uint32 uid = 1;
+}
+message NotifyNetworkSnapshotStream {
+ required int64 id = 1;
+ required int64 upTPut = 2;
+ required int64 upTcpTPut = 3;
+ required int64 upTcpValidTPut = 4;
+ required int32 tcpRtt = 5;
+ required int64 upUdpTPut = 6;
+ required int64 upPps = 7;
+ required int64 downTPut = 8;
+ required int64 downTcpTPut = 9;
+ required int64 downTcpValidTPut = 10;
+ required int64 downUdpTPut = 11;
+ required int64 downPps = 12;
+}
+message NotifyNetworkSnapshotApp {
+ required int32 uid = 1;
+ required int64 upTPut = 2;
+ required int64 upTcpTPut = 3;
+ required int64 upTcpValidTPut = 4;
+ required int32 tcpRtt = 5;
+ required int64 upUdpTPut = 6;
+ required int64 upPps = 7;
+ required int64 downTPut = 8;
+ required int64 downTcpTPut = 9;
+ required int64 downTcpValidTPut = 10;
+ required int64 downUdpTPut = 11;
+ required int64 downPps = 12;
+ repeated .netlink.proto.NotifyNetworkSnapshotStream stream = 13;
+}
+message NotifyNetworkSnapshotNet {
+ required int32 idx = 1;
+ required int64 upTPut = 2;
+ required int64 downTPut = 3;
+ repeated .netlink.proto.NotifyNetworkSnapshotApp app = 4;
+}
+message NotifyNetworkSnapshot {
+ required int64 timeStamp = 1;
+ repeated .netlink.proto.NotifyNetworkSnapshotNet net = 2;
+}
+message NotifyModemFirewallCtrl {
+ required string if_name = 1;
+ required uint32 err = 2;
+}
+message NotifyMscBlock {
+ required uint32 uid = 1;
+ required uint32 state = 2;
+ optional uint32 cause = 3;
+}
+message DnsMetaData {
+ optional uint32 uid = 1;
+ optional string domain = 2;
+ optional uint64 ttl = 3;
+}
+message NotifyDnsMetaData {
+ repeated .netlink.proto.DnsMetaData dnsInfo = 1;
+}
+message DnsNormalData {
+ optional uint32 uid = 1;
+ optional uint32 isRecursion = 2;
+ optional string dnsServer = 3;
+ optional uint64 latency = 4;
+ optional uint32 index = 5;
+ optional uint32 code = 6;
+}
+message NotifyDnsNormalData {
+ repeated .netlink.proto.DnsNormalData dnsData = 1;
+}
+message GameData {
+ optional uint32 index = 1;
+ optional uint64 dpiId = 2;
+}
+message NotifyVipTaskData {
+ required uint32 dpi_id = 1;
+ required uint32 tgid = 2;
+ required uint32 pid = 3;
+}
+message NotifyVipTaskRecordData {
+ required uint32 over_ten_times = 1;
+ repeated uint32 top_three_time = 2;
+}
+message NotifyDnsRaceRecordData {
+ required uint32 optimized_time = 1;
+ required uint32 optimized_counts = 2;
+ required uint32 optimized_over1s_counts = 3;
+}
+message NotifyDnsRtxRecordData {
+ required uint32 optimized_counts = 1;
+}
+message NotifyDnsReserveRecord {
+ required uint32 times = 1;
+ required uint32 deleted_cache_count = 2;
+ required uint64 total_lifetime_ms = 3;
+}
+message NotifyDnsFastRetransmitRecordData {
+ required uint32 optimized_time = 1;
+ required uint32 optimized_counts = 2;
+}
+message NotifyAscCtrl {
+ required uint32 uid = 1;
+ required uint32 err = 2;
+ required uint32 audio = 3;
+ required uint32 buffer = 4;
+}
+message NotifySpiResult {
+ required uint32 uid = 1;
+ required uint32 state = 2;
+ required uint32 event = 3;
+ optional uint32 causes = 4;
+}
+message NotifyFastBweResult {
+ required string ifName = 1;
+ required uint32 bwe = 2;
+ required uint32 rtt = 3;
+}
+message NotifyNetDozeEvent {
+ required uint32 event = 1;
+ required uint32 arg1 = 2;
+ required uint32 arg2 = 3;
+}
+message NotifyTcpMonitorReport {
+ required uint32 uid = 1;
+ required uint32 conn_count = 2;
+}
