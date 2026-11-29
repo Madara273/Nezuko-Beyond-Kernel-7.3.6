@@ -1613,7 +1613,6 @@ static int virtblk_freeze_priv(struct virtio_device *vdev)
 	 * pointers safely.
 	 */
 	vblk->vqs = NULL;
-
 	return 0;
 }
 

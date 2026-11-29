@@ -148,6 +148,14 @@ static bool __cfg80211_unlink_bss(struct cfg80211_registered_device *rdev,
 {
 	lockdep_assert_held(&rdev->bss_lock);
 
+	/* Check if bss is NULL to prevent kernel panic */
+	if (!bss)
+		return false;
+
+	/* Check if node is already removed from rbtree to prevent double erase */
+	if (RB_EMPTY_NODE(&bss->rbn))
+		return false;
+
 	if (!list_empty(&bss->hidden_list)) {
 		/*
 		 * don't remove the beacon entry if it has
@@ -165,6 +173,7 @@ static bool __cfg80211_unlink_bss(struct cfg80211_registered_device *rdev,
 	list_del_init(&bss->list);
 	list_del_init(&bss->pub.nontrans_list);
 	rb_erase(&bss->rbn, &rdev->bss_tree);
+	RB_CLEAR_NODE(&bss->rbn); /* Mark node as removed to prevent double erase */
 	rdev->bss_entries--;
 	WARN_ONCE((rdev->bss_entries == 0) ^ list_empty(&rdev->bss_list),
 		  "rdev bss entries[%d]/list[empty:%d] corruption\n",
@@ -1783,8 +1792,18 @@ static void cfg80211_rehash_bss(struct cfg80211_registered_device *rdev,
 {
 	lockdep_assert_held(&rdev->bss_lock);
 
+	/* Check if bss is NULL to prevent kernel panic */
+	if (!bss)
+		return;
+
+	/* Check if node is in rbtree before erasing */
+	if (RB_EMPTY_NODE(&bss->rbn))
+		return;
+
 	rb_erase(&bss->rbn, &rdev->bss_tree);
 	if (!rb_insert_bss(rdev, bss)) {
+		/* Mark node as removed since insertion failed */
+		RB_CLEAR_NODE(&bss->rbn);
 		list_del(&bss->list);
 		if (!list_empty(&bss->hidden_list))
 			list_del_init(&bss->hidden_list);

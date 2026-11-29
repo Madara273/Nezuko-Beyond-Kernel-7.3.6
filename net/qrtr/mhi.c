@@ -224,7 +224,6 @@ static struct mhi_driver qcom_mhi_qrtr_driver = {
 	.id_table = qcom_mhi_qrtr_id_table,
 	.driver = {
 		.name = "qcom_mhi_qrtr",
-		.pm = &qcom_mhi_qrtr_pm_ops,
 	},
 };
 
