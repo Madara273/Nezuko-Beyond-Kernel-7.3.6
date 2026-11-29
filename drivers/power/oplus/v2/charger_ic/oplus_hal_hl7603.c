@@ -440,6 +440,12 @@ static int hl7603_hardware_init(struct chip_hl7603 *chip)
 	int rc = 0;
 	u8 buf[HL7603_REG_CNT + 4] = { 0 };
 
+	/* Probe registers ic_dev after this first call, as in the stock driver. */
+	if (!chip->ic_dev) {
+		chg_err("ic_dev is NULL\n");
+		return 0;
+	}
+
 	rc = hl7603_read(chip, DEV_ID_REV_REG, (unsigned int *)&buf[6]);
 	if (rc >= 0) {
 		chip->chip_id = buf[6];
