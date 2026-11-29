@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+dtb-y += macan-24855-alor-overlay.dtbo \
+	macan-24855-alor-overlay-dvt2.dtbo \
+	macan-24877-alor-overlay-IN.dtbo \
+	macan-24877-alor-overlay-EU-US.dtbo
