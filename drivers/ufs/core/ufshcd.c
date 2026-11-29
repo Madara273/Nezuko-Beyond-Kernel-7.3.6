@@ -1990,11 +1990,25 @@ start:
 		 */
 		fallthrough;
 	case REQ_CLKS_ON:
+	{
+		int old_nice;
+
 		spin_unlock_irqrestore(&hba->clk_gating.lock, flags);
+
+		/*
+		 * Bump priority to MIN_NICE to prevent starvation when waiting for
+		 * ungate_work, especially in heavy load scenarios where this worker
+		 * might be preempted by high-weight cgroups for a long time.
+		 */
+		old_nice = task_nice(current);
+		set_user_nice(current, MIN_NICE);
 		flush_work(&hba->clk_gating.ungate_work);
+		set_user_nice(current, old_nice);
+
 		/* Make sure state is CLKS_ON before returning */
 		spin_lock_irqsave(&hba->clk_gating.lock, flags);
 		goto start;
+	}
 	default:
 		dev_err(hba->dev, "%s: clk gating is in invalid state %d\n",
 				__func__, hba->clk_gating.state);
@@ -10635,6 +10649,9 @@ static void ufshcd_wl_shutdown(struct device *dev)
 		scsi_device_set_state(sdev, SDEV_OFFLINE);
 		mutex_unlock(&sdev->state_mutex);
 	}
+#if IS_ENABLED(CONFIG_MTK_UFS_DEBUG_BUILD)
+	ufshcd_wait_for_doorbell_clr(hba,  3 * USEC_PER_SEC);
+#endif
 	__ufshcd_wl_suspend(hba, UFS_SHUTDOWN_PM);
 
 	/*
