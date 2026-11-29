@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/asoc/codecs/qmp1000"
+	depends on ARCH_CANOE
+
+config SND_SOC_QMP
+	tristate "qmp_dlkm.ko"
+	help
+	  Build the Canoe qmp_dlkm.ko source module.
+
+endmenu

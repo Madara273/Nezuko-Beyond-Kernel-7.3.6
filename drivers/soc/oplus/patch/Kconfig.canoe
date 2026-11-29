@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/patch"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_PATCH
+	tristate "oplus_patch.ko"
+	help
+	  Build the Canoe oplus_patch.ko source module.
+
+endmenu

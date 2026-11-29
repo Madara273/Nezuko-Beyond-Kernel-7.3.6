@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/camera/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_CAMERA_EXTENSION
+	tristate "camera_extension.ko"
+	help
+	  Build the Canoe camera_extension.ko source module.
+
+endmenu

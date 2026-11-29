@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_oplus_network_nfc_i2c_cflags := -I$(srctree)/drivers/nfc/oplus -I$(srctree)/drivers/nfc/oplus/nq330 -I$(srctree)/drivers/nfc/oplus/oplus_nfc -I$(srctree)/drivers/nfc/oplus/sn_nci/ese -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc \
+	-I$(srctree)/drivers/nfc/oplus/thn31/debuger -I$(srctree)/drivers/nfc/oplus/thn31/ese -I$(srctree)/drivers/nfc/oplus/thn31/nfc -I$(srctree)/drivers/nfc/oplus/thn31 -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include \
+	-I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include \
+	-I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include \
+	-I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc \
+	-I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_NETWORK_NFC_I2C) += oplus_network_nfc_i2c.o
+oplus_network_nfc_i2c-y := sn_nci/nfc/common.o sn_nci/nfc/common_ese.o sn_nci/nfc/i2c_drv.o
+CFLAGS_sn_nci/nfc/common.o += $(canoe_oplus_network_nfc_i2c_cflags) -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc
+CFLAGS_sn_nci/nfc/common_ese.o += $(canoe_oplus_network_nfc_i2c_cflags) -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc
+CFLAGS_sn_nci/nfc/i2c_drv.o += $(canoe_oplus_network_nfc_i2c_cflags) -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc
+
+canoe_oplus_network_nfc_pn557_i2c_cflags := -I$(srctree)/drivers/nfc/oplus -I$(srctree)/drivers/nfc/oplus/nq330 -I$(srctree)/drivers/nfc/oplus/oplus_nfc -I$(srctree)/drivers/nfc/oplus/sn_nci/ese -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc \
+	-I$(srctree)/drivers/nfc/oplus/thn31/debuger -I$(srctree)/drivers/nfc/oplus/thn31/ese -I$(srctree)/drivers/nfc/oplus/thn31/nfc -I$(srctree)/drivers/nfc/oplus/thn31 -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include \
+	-I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include \
+	-I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include \
+	-I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc \
+	-I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -DCONFIG_NFC_PN553_DEVICES
+
+obj-$(CONFIG_CANOE_OPLUS_NETWORK_NFC_PN557_I2C) += oplus_network_nfc_pn557_i2c.o
+oplus_network_nfc_pn557_i2c-y := nq330/nq330.o
+CFLAGS_nq330/nq330.o += $(canoe_oplus_network_nfc_pn557_i2c_cflags) -I$(srctree)/drivers/nfc/oplus/nq330
+
+canoe_oplus_network_nfc_sn_ese_cflags := -I$(srctree)/drivers/nfc/oplus -I$(srctree)/drivers/nfc/oplus/nq330 -I$(srctree)/drivers/nfc/oplus/oplus_nfc -I$(srctree)/drivers/nfc/oplus/sn_nci/ese -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc \
+	-I$(srctree)/drivers/nfc/oplus/thn31/debuger -I$(srctree)/drivers/nfc/oplus/thn31/ese -I$(srctree)/drivers/nfc/oplus/thn31/nfc -I$(srctree)/drivers/nfc/oplus/thn31 -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include \
+	-I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include \
+	-I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include \
+	-I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc \
+	-I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_NETWORK_NFC_SN_ESE) += oplus_network_nfc_sn_ese.o
+oplus_network_nfc_sn_ese-y := sn_nci/ese/p73.o
+CFLAGS_sn_nci/ese/p73.o += $(canoe_oplus_network_nfc_sn_ese_cflags) -I$(srctree)/drivers/nfc/oplus/sn_nci/ese
+
+canoe_oplus_network_nfc_thn31_cflags := -I$(srctree)/drivers/nfc/oplus -I$(srctree)/drivers/nfc/oplus/nq330 -I$(srctree)/drivers/nfc/oplus/oplus_nfc -I$(srctree)/drivers/nfc/oplus/sn_nci/ese -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc \
+	-I$(srctree)/drivers/nfc/oplus/thn31/debuger -I$(srctree)/drivers/nfc/oplus/thn31/ese -I$(srctree)/drivers/nfc/oplus/thn31/nfc -I$(srctree)/drivers/nfc/oplus/thn31 -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include \
+	-I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include \
+	-I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include \
+	-I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc \
+	-I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -DCONFIG_TMS_NFC_DEVICE -DCONFIG_TMS_ESE_DEVICE \
+	-DTMS_DEBUGER_LOGGER -DTMS_DEBUGER_CHECKER
+
+obj-$(CONFIG_CANOE_OPLUS_NETWORK_NFC_THN31) += oplus_network_nfc_thn31.o
+oplus_network_nfc_thn31-y := thn31/debuger/checker.o thn31/debuger/debuger.o thn31/debuger/logger.o thn31/ese/ese_common.o thn31/ese/ese_driver.o \
+	thn31/nfc/nfc_common.o thn31/nfc/nfc_driver.o thn31/tms_common.o
+canoe_oplus_network_nfc_thn31_cflags += -DQCOM_PLATFORM
+CFLAGS_thn31/debuger/checker.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31/debuger
+CFLAGS_thn31/debuger/debuger.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31/debuger
+CFLAGS_thn31/debuger/logger.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31/debuger
+CFLAGS_thn31/ese/ese_common.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31/ese
+CFLAGS_thn31/ese/ese_driver.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31/ese
+CFLAGS_thn31/nfc/nfc_common.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31/nfc
+CFLAGS_thn31/nfc/nfc_driver.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31/nfc
+CFLAGS_thn31/tms_common.o += $(canoe_oplus_network_nfc_thn31_cflags) -I$(srctree)/drivers/nfc/oplus/thn31
+
+canoe_oplus_nfc_cflags := -I$(srctree)/drivers/nfc/oplus -I$(srctree)/drivers/nfc/oplus/nq330 -I$(srctree)/drivers/nfc/oplus/oplus_nfc -I$(srctree)/drivers/nfc/oplus/sn_nci/ese -I$(srctree)/drivers/nfc/oplus/sn_nci/nfc \
+	-I$(srctree)/drivers/nfc/oplus/thn31/debuger -I$(srctree)/drivers/nfc/oplus/thn31/ese -I$(srctree)/drivers/nfc/oplus/thn31/nfc -I$(srctree)/drivers/nfc/oplus/thn31 -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include \
+	-I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include \
+	-I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include \
+	-I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc \
+	-I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -DCONFIG_OPLUS_NFC
+
+obj-$(CONFIG_CANOE_OPLUS_NFC) += oplus_nfc.o
+oplus_nfc-y := oplus_nfc/oplus_nfc.o
+CFLAGS_oplus_nfc/oplus_nfc.o += $(canoe_oplus_nfc_cflags) -I$(srctree)/drivers/nfc/oplus/oplus_nfc

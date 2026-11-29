@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/securemsm_tests/si_core_tests"
+	depends on ARCH_CANOE
+
+config CANOE_SI_CORE_TEST
+	tristate "si_core_test.ko"
+	help
+	  Build the Canoe si_core_test.ko source module.
+
+endmenu

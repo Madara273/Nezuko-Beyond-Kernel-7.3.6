@@ -33,7 +33,7 @@
 #include <tcpm.h>
 #include <tcpci.h>
 #endif
-#include "../charger_ic/oplus_short_ic.h"
+#include "oplus_short_ic.h"
 #include "../gauge_ic/oplus_bq27541.h"
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 5))

@@ -500,7 +500,7 @@ TRACE_EVENT(smcinvoke_release,
  */
 #ifndef SMCINVOKE_TRACE_INCLUDE_PATH
 #define SMCINVOKE_TRACE_INCLUDE_PATH \
-	../../../../vendor/qcom/opensource/securemsm-kernel/smcinvoke/compat
+	../../../../drivers/soc/qcom/securemsm/smcinvoke/compat
 #endif
 
 #undef TRACE_INCLUDE_PATH

@@ -641,7 +641,7 @@ static long cvp_ioctl(struct msm_cvp_inst *inst,
 		command_name = get_pkt_name_from_type(pkt_id);
 		aontimer = get_aon_time();
 		dprintk(CVP_PERF,
-			"%s: msg packet %s received from umd at aontimer %llu session_id 0x%x, stream_idx 0x%x transaction_id 0x%x\n",
+			"%s: msg packet %s received from umd at aontimer %llu session_id 0x%x, stream_idx 0x%x transaction_id 0x%llx\n",
 			__func__, command_name, aontimer, session_id,
 			stream_idx, transaction_id);
 	}

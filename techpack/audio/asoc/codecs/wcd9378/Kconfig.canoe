@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/asoc/codecs/wcd9378"
+	depends on ARCH_CANOE
+
+config SND_SOC_WCD9378
+	tristate "wcd9378_dlkm.ko"
+	help
+	  Build the Canoe wcd9378_dlkm.ko source module.
+
+config SND_SOC_WCD9378_SLAVE
+	tristate "wcd9378_slave_dlkm.ko"
+	help
+	  Build the Canoe wcd9378_slave_dlkm.ko source module.
+
+endmenu

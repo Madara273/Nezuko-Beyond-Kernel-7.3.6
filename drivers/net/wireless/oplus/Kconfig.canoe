@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/net/wireless/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_CONNECTIVITY_ROUTERBOOST
+	tristate "oplus_connectivity_routerboost.ko"
+	help
+	  Build the Canoe oplus_connectivity_routerboost.ko source module.
+
+config CANOE_OPLUS_CONNECTIVITY_SLA
+	tristate "oplus_connectivity_sla.ko"
+	help
+	  Build the Canoe oplus_connectivity_sla.ko source module.
+
+config CANOE_OPLUS_WIFI_WSA
+	tristate "oplus_wifi_wsa.ko"
+	help
+	  Build the Canoe oplus_wifi_wsa.ko source module.
+
+config CANOE_OPLUS_WIFICAPCENTER
+	tristate "oplus_wificapcenter.ko"
+	help
+	  Build the Canoe oplus_wificapcenter.ko source module.
+
+config CANOE_WONDER
+	tristate "wonder.ko"
+	help
+	  Build the Canoe wonder.ko source module.
+
+endmenu

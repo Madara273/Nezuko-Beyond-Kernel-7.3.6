@@ -1,6 +1,6 @@
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 load("//build/bazel_common_rules/dist:dist.bzl", "copy_to_dist_dir")
-load("//vendor/qcom/opensource/mm-drivers:target_variants.bzl", "get_all_variants")
+load("//techpack/mm:target_variants.bzl", "get_all_variants")
 
 def _define_module(target, variant):
     tv = "{}_{}".format(target, variant)
@@ -48,7 +48,7 @@ def _define_module(target, variant):
         defconfig = target_config,
         kconfig = "Kconfig",
         deps = deps + [
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
+            "//techpack/mm:mm_drivers_headers",
         ],
         kernel_build = kernel_build,
     )

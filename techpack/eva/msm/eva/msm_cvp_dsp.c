@@ -489,7 +489,7 @@ static int cvp_dsp_rpmsg_callback(struct rpmsg_device *rpdev,
 
 		if (me->pending_dsp2cpu_cmd_header.type != CVP_INVALID_RPMSG_TYPE) {
 			dprintk(CVP_ERR,
-				"%s: DSP2CPU cmd:%d pending %d %d expect %d\n",
+				"%s: DSP2CPU cmd:%d pending %d %d expect %lu\n",
 					__func__, rsp->type,
 				me->pending_dsp2cpu_cmd_header.type, len,
 				sizeof(struct cvp_dsp2cpu_cmd));
@@ -718,13 +718,13 @@ static void cvp_remove_dsp_sessions(void)
 		mutex_unlock(&frpc_node->dsp_sessions.lock);
 		eva_fastrpc_remove_buffers(frpc_node);
 
-		dprintk(CVP_DSP, "%s DEINIT_MSM_CVP_LIST 0x%x\n",
-				__func__, frpc_node->dsp_sessions);
+		dprintk(CVP_DSP, "%s DEINIT_MSM_CVP_LIST %pK\n",
+				__func__, &frpc_node->dsp_sessions);
 		DEINIT_MSM_CVP_LIST(&frpc_node->dsp_sessions);
-		dprintk(CVP_DSP, "%s DEINIT_MSM_CVP_LIST 0x%x\n",
-				__func__, frpc_node->cvpdspbufs);
+		dprintk(CVP_DSP, "%s DEINIT_MSM_CVP_LIST %pK\n",
+				__func__, &frpc_node->cvpdspbufs);
 		DEINIT_MSM_CVP_LIST(&frpc_node->cvpdspbufs);
-		dprintk(CVP_DSP, "%s list_del fastrpc node 0x%x\n",
+		dprintk(CVP_DSP, "%s list_del fastrpc node 0x%pK\n",
 				__func__, frpc_node);
 		__fastrpc_driver_unregister(
 				&frpc_node->cvp_fastrpc_driver);
@@ -1027,7 +1027,7 @@ static int eva_fastrpc_dev_map_dma(struct fastrpc_device *frpc_device,
 		frpc_map_buf.attrs = 0;
 
 		dprintk(CVP_DSP,
-			"%s frpc_map_buf size %d, dma_buf %pK, map %pK, 0x%x\n",
+			"%s frpc_map_buf size %zu, dma_buf %pK, map %pK, 0x%lx\n",
 			__func__, frpc_map_buf.size, frpc_map_buf.buf,
 			&frpc_map_buf, (unsigned long)&frpc_map_buf);
 		rc = __fastrpc_driver_invoke(frpc_device, FASTRPC_DEV_MAP_DMA,
@@ -1215,7 +1215,7 @@ static int eva_fastrpc_driver_register(uint32_t handle)
 		list_add_tail(&frpc_node->list, &me->fastrpc_driver_list.list);
 		INIT_MSM_CVP_LIST(&frpc_node->dsp_sessions);
 		INIT_MSM_CVP_LIST(&frpc_node->cvpdspbufs);
-		dprintk(CVP_DSP, "Add frpc node 0x%x to list\n", frpc_node);
+		dprintk(CVP_DSP, "Add frpc node 0x%pK to list\n", frpc_node);
 		atomic_inc(&frpc_node->refcount);
 		mutex_unlock(&me->fastrpc_driver_list.lock);
 
@@ -1272,7 +1272,7 @@ static void print_internal_dsp_buffer(u32 tag, const char *str,
 
 	if (cbuf->smem->dma_buf) {
 		dprintk(tag,
-		"%s: frpc handle: %x : fd %d off %d 0x%llx %s size %d iova %#x\n",
+		"%s: frpc handle: %x : fd %d off %d 0x%pK %s size %d iova %#x\n",
 		str, frpc_node->handle, cbuf->fd,
 		cbuf->offset, cbuf->smem->dma_buf, cbuf->smem->dma_buf->name,
 		cbuf->size, cbuf->smem->device_addr);
@@ -1349,7 +1349,7 @@ static void eva_fastrpc_driver_unregister(uint32_t handle, bool force_exit)
 				rc = msm_cvp_unmap_smem_frpc(frpc_node, smem, "frpc unregister");
 				if (rc) {
 					dprintk(CVP_ERR,
-						"%s Fail to unmap smem 0x%x, error %d\n",
+						"%s Fail to unmap smem 0x%pK, error %d\n",
 						__func__, smem, rc);
 				} else
 					msm_cvp_smem_put_dma_buf(smem->dma_buf);
@@ -1358,7 +1358,7 @@ static void eva_fastrpc_driver_unregister(uint32_t handle, bool force_exit)
 
 				if (rc)
 					dprintk(CVP_ERR,
-						"%s Fail to free buffer 0x%x, error %d\n",
+						"%s Fail to free buffer 0x%pK, error %d\n",
 						__func__, cbuf, rc);
 			}
 			list_del(&cbuf->list);
@@ -1626,7 +1626,7 @@ void __dsp_cvp_sess_create(struct cvp_dsp_cmd_msg *cmd)
 		dprintk(CVP_WARN, "%s incorrect pid %x\n", __func__, pid);
 		goto fail_pid;
 	}
-	dprintk(CVP_DSP, "%s get pid_s 0x%x from hdl 0x%x\n", __func__,
+	dprintk(CVP_DSP, "%s get pid_s 0x%pK from hdl 0x%x\n", __func__,
 			pid_s, version ? dsp2cpu_cmd_v2->pid : dsp2cpu_cmd->pid);
 
 	task = get_pid_task(pid_s, PIDTYPE_TGID);
@@ -1737,7 +1737,7 @@ fail_get_session_info:
 		msm_cvp_close(inst);
 	} else {
 		mutex_unlock(&frpc_node->dsp_sessions.lock);
-		dprintk(CVP_WARN, "Failed DSP session %llx already deleted\n", inst);
+		dprintk(CVP_WARN, "Failed DSP session %pK already deleted\n", inst);
 	}
 fail_msm_cvp_open:
 	put_task_struct(task);
@@ -1810,7 +1810,7 @@ void __dsp_cvp_sess_delete(struct cvp_dsp_cmd_msg *cmd)
 		rc = delete_dsp_session(inst, frpc_node);
 	} else {
 		mutex_unlock(&frpc_node->dsp_sessions.lock);
-		dprintk(CVP_WARN, "DSP double deleted session %llx\n", inst);
+		dprintk(CVP_WARN, "DSP double deleted session %pK\n", inst);
 	}
 
 	if (rc) {
@@ -2144,7 +2144,7 @@ void __dsp_cvp_mem_alloc(struct cvp_dsp_cmd_msg *cmd)
 	cmd->sbuf.v_dsp_addr = v_dsp_addr;
 	dprintk(CVP_DSP, "%s: size %d, iova 0x%x, v_dsp_addr 0x%llx pid %#x, fd %#x, refcount %d\n",
 		__func__, cmd->sbuf.size, cmd->sbuf.iova,
-		cmd->sbuf.v_dsp_addr, dsp2cpu_cmd->pid, buf->smem->fd, buf->smem->refcount);
+		cmd->sbuf.v_dsp_addr, dsp2cpu_cmd->pid, buf->smem->fd, atomic_read(&buf->smem->refcount));
 
 	cvp_put_fastrpc_node(frpc_node);
 	return;
@@ -2264,7 +2264,7 @@ void __dsp_cvp_sess_start(struct cvp_dsp_cmd_msg *cmd)
 			dsp2cpu_cmd->session_cpu_low);
 
 	if (!inst || !is_cvp_inst_valid(inst)) {
-		dprintk(CVP_ERR, "%s incorrect session ID %llx\n", __func__, inst);
+		dprintk(CVP_ERR, "%s incorrect session ID %pK\n", __func__, inst);
 		cmd->ret = -1;
 		return;
 	}
@@ -2273,14 +2273,14 @@ void __dsp_cvp_sess_start(struct cvp_dsp_cmd_msg *cmd)
 	spin_lock(&sq->lock);
 	if (sq->state == QUEUE_START) {
 		spin_unlock(&sq->lock);
-		dprintk(CVP_WARN, "DSP double started session %llx\n", inst);
+		dprintk(CVP_WARN, "DSP double started session %pK\n", inst);
 		return;
 	}
 	spin_unlock(&sq->lock);
 
 	rc = msm_cvp_session_start(inst, (struct eva_kmd_arg *)NULL);
 	if (rc) {
-		dprintk(CVP_ERR, "%s Failed to start session %llx\n", __func__, inst);
+		dprintk(CVP_ERR, "%s Failed to start session %pK\n", __func__, inst);
 		cmd->ret = -1;
 		return;
 	}
@@ -2309,7 +2309,7 @@ void __dsp_cvp_sess_stop(struct cvp_dsp_cmd_msg *cmd)
 			dsp2cpu_cmd->session_cpu_low);
 
 	if (!inst || !is_cvp_inst_valid(inst)) {
-		dprintk(CVP_ERR, "%s incorrect session ID %llx\n", __func__, inst);
+		dprintk(CVP_ERR, "%s incorrect session ID %pK\n", __func__, inst);
 		cmd->ret = -1;
 		return;
 	}
@@ -2318,7 +2318,7 @@ void __dsp_cvp_sess_stop(struct cvp_dsp_cmd_msg *cmd)
 	spin_lock(&sq->lock);
 	if (sq->state == QUEUE_STOP) {
 		spin_unlock(&sq->lock);
-		dprintk(CVP_WARN, "DSP double stopped session %llx\n", inst);
+		dprintk(CVP_WARN, "DSP double stopped session %pK\n", inst);
 		return;
 	}
 	spin_unlock(&sq->lock);
@@ -2353,7 +2353,7 @@ void __dsp_cvp_set_session_name(struct cvp_dsp_cmd_msg *cmd)
 			dsp2cpu_cmd->session_cpu_low);
 
 	if (!inst || !is_cvp_inst_valid(inst)) {
-		dprintk(CVP_ERR, "%s incorrect session ID %llx\n", __func__, inst);
+		dprintk(CVP_ERR, "%s incorrect session ID %pK\n", __func__, inst);
 		cmd->ret = -1;
 		return;
 	}
@@ -2408,7 +2408,7 @@ void __dsp_cvp_pd_init(struct cvp_dsp_cmd_msg *cmd)
 		dprintk(CVP_WARN, "%s incorrect pid %x\n", __func__, pid);
 		goto fail_pid;
 	}
-	dprintk(CVP_DSP, "%s get pid_s 0x%x from hdl 0x%x\n", __func__,
+	dprintk(CVP_DSP, "%s get pid_s 0x%pK from hdl 0x%x\n", __func__,
 			pid_s, dsp2cpu_cmd->pid);
 
 	task = get_pid_task(pid_s, PIDTYPE_TGID);
@@ -2550,13 +2550,13 @@ int msm_cvp_map_buf_dsp(struct msm_cvp_inst *inst,
 	}
 
 	if (dma_buf->size < buf->size) {
-		dprintk(CVP_ERR, "%s DSP client buffer too large %d > %d\n",
+		dprintk(CVP_ERR, "%s DSP client buffer too large %d > %zu\n",
 			__func__, buf->size, dma_buf->size);
 		rc =  -EINVAL;
 		goto exit;
 	}
 
-	dprintk(CVP_MEM, "dma_buf from internal %llu\n", dma_buf);
+	dprintk(CVP_MEM, "dma_buf from internal %pK\n", dma_buf);
 
 	cbuf = cvp_kmem_cache_zalloc(&cvp_driver->buf_cache, GFP_KERNEL);
 	if (!cbuf) {
@@ -2575,7 +2575,7 @@ int msm_cvp_map_buf_dsp(struct msm_cvp_inst *inst,
 	smem->pkt_type = 0;
 	smem->buf_idx = 0;
 	smem->fd = buf->fd;
-	dprintk(CVP_MEM, "%s: dma_buf = %llx\n", __func__, dma_buf);
+	dprintk(CVP_MEM, "%s: dma_buf = %pK\n", __func__, dma_buf);
 	rc = msm_cvp_map_smem(inst, smem, "map dsp");
 	if (rc) {
 		print_client_buffer(CVP_ERR, "map failed", inst, buf);
@@ -2604,7 +2604,7 @@ exit:
 		if (smem->device_addr) {
 			rc = msm_cvp_unmap_smem(inst, smem, "unmap dsp");
 			if (rc)
-				dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+				dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 					__func__, smem, rc);
 		}
 		cvp_kmem_cache_free(&cvp_driver->smem_cache, smem);
@@ -2667,7 +2667,7 @@ int msm_cvp_unmap_buf_dsp(struct msm_cvp_inst *inst,
 
 		rc = msm_cvp_unmap_smem(inst, cbuf->smem, "unmap dsp");
 		if (rc)
-			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 				__func__, cbuf->smem, rc);
 		else
 			msm_cvp_smem_put_dma_buf(cbuf->smem->dma_buf);

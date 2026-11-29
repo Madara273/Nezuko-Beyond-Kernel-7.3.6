@@ -60,12 +60,12 @@ register_bt_modules(
     srcs = ["btpower.c"],
     config_deps = {
 		    "CONFIG_BT_HW_SECURE_DISABLE": [ ":smcinvoke_kernel_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:%b_smcinvoke_dlkm",
+            "//drivers/soc/qcom/securemsm:%b_smcinvoke_dlkm",
         ]
     },
     deps = [
-        "//vendor/qcom/opensource/wlan/platform:all-wlan-platform-headers",
-        "//vendor/qcom/opensource/wlan/platform:%b_cnss_utils",
+        "//drivers/net/wireless/qualcomm/wlan-platform:all-wlan-platform-headers",
+        "//drivers/net/wireless/qualcomm/wlan-platform:%b_cnss_utils",
     ],
 )
 
@@ -136,8 +136,8 @@ register_bt_modules(
     ],
     deps = [
         ":%b_btpower", ":%b_btfmcodec", ":btfmcodec_headers",
-        "//vendor/qcom/opensource/audio-kernel:audio_headers",
-        "//vendor/qcom/opensource/audio-kernel:%b_swr_dlkm",
+        "//techpack/audio:audio_headers",
+        "//techpack/audio:%b_swr_dlkm",
     ],
 )
 register_bt_modules(

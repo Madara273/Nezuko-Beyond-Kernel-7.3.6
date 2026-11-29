@@ -1,0 +1,375 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_mtk_wdt_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_MTK_WDT
+
+obj-$(CONFIG_CANOE_MTK_WDT) += mtk_wdt.o
+mtk_wdt-y := qcom/mtk_wdt/mtk_wdt.o
+CFLAGS_qcom/mtk_wdt/mtk_wdt.o += $(canoe_mtk_wdt_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/mtk_wdt
+
+canoe_oplus_bsp_dfr_combkey_monitor_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_THEIA -DCONFIG_OPLUS_FEATURE_KEYEVENT_HANDLER
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_COMBKEY_MONITOR) += oplus_bsp_dfr_combkey_monitor.o
+oplus_bsp_dfr_combkey_monitor-y := common/combkey_monitor/combkey_monitor.o
+CFLAGS_common/combkey_monitor/combkey_monitor.o += $(canoe_oplus_bsp_dfr_combkey_monitor_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor
+
+canoe_oplus_bsp_dfr_dump_device_info_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_DUMP_DEVICE_INFO) += oplus_bsp_dfr_dump_device_info.o
+oplus_bsp_dfr_dump_device_info-y := qcom/dump_device_info/dump_device_info.o
+CFLAGS_qcom/dump_device_info/dump_device_info.o += $(canoe_oplus_bsp_dfr_dump_device_info_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info
+
+canoe_oplus_bsp_dfr_dump_reason_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_QCOM_SMEM
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_DUMP_REASON) += oplus_bsp_dfr_dump_reason.o
+oplus_bsp_dfr_dump_reason-y := qcom/dump_reason/dump_reason.o
+CFLAGS_qcom/dump_reason/dump_reason.o += $(canoe_oplus_bsp_dfr_dump_reason_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason
+
+canoe_oplus_bsp_dfr_fdleak_check_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_FDLEAK_CHECK) += oplus_bsp_dfr_fdleak_check.o
+oplus_bsp_dfr_fdleak_check-y := common/oplus_fdleak/oplus_fdleak_check.o
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_bsp_dfr_fdleak_check_cflags += -DCONFIG_OPLUS_SYSTEM_KERNEL_MTK
+endif
+canoe_oplus_bsp_dfr_fdleak_check_cflags += -DCONFIG_OPLUS_SYSTEM_KERNEL_QCOM
+CFLAGS_common/oplus_fdleak/oplus_fdleak_check.o += $(canoe_oplus_bsp_dfr_fdleak_check_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak
+
+canoe_oplus_bsp_dfr_force_shutdown_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_FORCE_SHUTDOWN) += oplus_bsp_dfr_force_shutdown.o
+ifeq ($(filter y m,$(CONFIG_OPLUS_DDK_MTK)),)
+oplus_bsp_dfr_force_shutdown-y += qcom/force_shutdown/force_shutdown.o
+endif
+CFLAGS_qcom/force_shutdown/force_shutdown.o += $(canoe_oplus_bsp_dfr_force_shutdown_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/force_shutdown
+
+canoe_oplus_bsp_dfr_hung_task_enhance_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_HUNG_TASK_ENHANCE -DCONFIG_OPLUS_FEATURE_THEIA -DCONFIG_OPLUS_FEATURE_DEATH_HEALER -DCONFIG_OPLUS_BSP_DFR_USERSPACE_BACKTRACE \
+	-DCONFIG_OPLUS_FEATURE_HUNGTASK_GAIA
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_HUNG_TASK_ENHANCE) += oplus_bsp_dfr_hung_task_enhance.o
+oplus_bsp_dfr_hung_task_enhance-y := common/hung_task_enhance/hung_task_enhance.o
+CFLAGS_common/hung_task_enhance/hung_task_enhance.o += $(canoe_oplus_bsp_dfr_hung_task_enhance_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance
+
+canoe_oplus_bsp_dfr_init_watchdog_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_THEIA
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_INIT_WATCHDOG) += oplus_bsp_dfr_init_watchdog.o
+oplus_bsp_dfr_init_watchdog-y := common/init_watchdog/init_watchdog.o
+CFLAGS_common/init_watchdog/init_watchdog.o += $(canoe_oplus_bsp_dfr_init_watchdog_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/init_watchdog
+
+canoe_oplus_bsp_dfr_keyevent_handler_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_KEYEVENT_HANDLER) += oplus_bsp_dfr_keyevent_handler.o
+oplus_bsp_dfr_keyevent_handler-y := common/keyevent_handler/keyevent_handler.o
+CFLAGS_common/keyevent_handler/keyevent_handler.o += $(canoe_oplus_bsp_dfr_keyevent_handler_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/keyevent_handler
+
+canoe_oplus_bsp_dfr_kp_freeze_detect_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_KP_FREEZE_DETECT
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_KP_FREEZE_DETECT) += oplus_bsp_dfr_kp_freeze_detect.o
+oplus_bsp_dfr_kp_freeze_detect-y := common/kp_freeze_detect/kp_freeze_detect.o
+CFLAGS_common/kp_freeze_detect/kp_freeze_detect.o += $(canoe_oplus_bsp_dfr_kp_freeze_detect_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect
+
+canoe_oplus_bsp_dfr_last_boot_reason_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_SHUTDOWN_DETECT
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_LAST_BOOT_REASON) += oplus_bsp_dfr_last_boot_reason.o
+oplus_bsp_dfr_last_boot_reason-y := common/last_boot_reason/last_boot_reason.o
+CFLAGS_common/last_boot_reason/last_boot_reason.o += $(canoe_oplus_bsp_dfr_last_boot_reason_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason
+
+canoe_oplus_bsp_dfr_oplus_saupwk_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_SAUPWK
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_OPLUS_SAUPWK) += oplus_bsp_dfr_oplus_saupwk.o
+oplus_bsp_dfr_oplus_saupwk-y := common/oplus_saupwk/oplus_saupwk.o
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_bsp_dfr_oplus_saupwk_cflags += -DCONFIG_OPLUS_SYSTEM_KERNEL_MTK
+endif
+canoe_oplus_bsp_dfr_oplus_saupwk_cflags += -DCONFIG_OPLUS_SYSTEM_KERNEL_QCOM
+CFLAGS_common/oplus_saupwk/oplus_saupwk.o += $(canoe_oplus_bsp_dfr_oplus_saupwk_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/oplus_saupwk
+
+canoe_oplus_bsp_dfr_ordump_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_FULLDUMP_BACK -DCONFIG_QCOM_SMEM
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_ORDUMP) += oplus_bsp_dfr_ordump.o
+oplus_bsp_dfr_ordump-y := qcom/oplus_ordump/ordump.o
+CFLAGS_qcom/oplus_ordump/ordump.o += $(canoe_oplus_bsp_dfr_ordump_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/oplus_ordump
+
+canoe_oplus_bsp_dfr_pmic_monitor_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_PMIC_MONITOR) += oplus_bsp_dfr_pmic_monitor.o
+ifeq ($(filter y m,$(CONFIG_OPLUS_DDK_MTK)),)
+oplus_bsp_dfr_pmic_monitor-y += qcom/qcom_pmic_monitor/oplus_pmic_info_smem.o qcom/qcom_pmic_monitor/main.o qcom/qcom_pmic_monitor/oplus_pmic_machine_state.o qcom/qcom_pmic_monitor/oplus_ocp_dev.o qcom/qcom_pmic_monitor/oplus_ocp_state_nvmem.o
+endif
+CFLAGS_qcom/qcom_pmic_monitor/oplus_pmic_info_smem.o += $(canoe_oplus_bsp_dfr_pmic_monitor_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor
+CFLAGS_qcom/qcom_pmic_monitor/main.o += $(canoe_oplus_bsp_dfr_pmic_monitor_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor
+CFLAGS_qcom/qcom_pmic_monitor/oplus_pmic_machine_state.o += $(canoe_oplus_bsp_dfr_pmic_monitor_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor
+CFLAGS_qcom/qcom_pmic_monitor/oplus_ocp_dev.o += $(canoe_oplus_bsp_dfr_pmic_monitor_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor
+CFLAGS_qcom/qcom_pmic_monitor/oplus_ocp_state_nvmem.o += $(canoe_oplus_bsp_dfr_pmic_monitor_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor
+
+canoe_oplus_bsp_dfr_pmic_watchdog_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_PMIC_WATCHDOG) += oplus_bsp_dfr_pmic_watchdog.o
+oplus_bsp_dfr_pmic_watchdog-y := qcom/qcom_pmicwd/qcom_pmicwd.o qcom/qcom_pmicwd/qcom_pmicwd_inject.o qcom/qcom_pmicwd/qcom_pwkpwr.o
+CFLAGS_qcom/qcom_pmicwd/qcom_pmicwd.o += $(canoe_oplus_bsp_dfr_pmic_watchdog_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd
+CFLAGS_qcom/qcom_pmicwd/qcom_pmicwd_inject.o += $(canoe_oplus_bsp_dfr_pmic_watchdog_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd
+CFLAGS_qcom/qcom_pmicwd/qcom_pwkpwr.o += $(canoe_oplus_bsp_dfr_pmic_watchdog_cflags) -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd
+
+canoe_oplus_bsp_dfr_shutdown_detect_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_SHUTDOWN_DETECT -DCONFIG_OPLUS_BSP_DFR_USERSPACE_BACKTRACE
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_SHUTDOWN_DETECT) += oplus_bsp_dfr_shutdown_detect.o
+oplus_bsp_dfr_shutdown_detect-y := common/shutdown_detect/shutdown_detect.o
+CFLAGS_common/shutdown_detect/shutdown_detect.o += $(canoe_oplus_bsp_dfr_shutdown_detect_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/shutdown_detect
+
+canoe_oplus_bsp_dfr_theia_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_THEIA_MODULE
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_THEIA) += oplus_bsp_dfr_theia.o
+oplus_bsp_dfr_theia-y := common/theia/black_screen_check.o common/theia/bright_screen_check.o common/theia/powerkey_monitor.o common/theia/theia_kevent_kernel.o common/theia/theia_send_event.o
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_bsp_dfr_theia_cflags += -DCONFIG_OPLUS_MTK_DRM_GKI_NOTIFY
+endif
+canoe_oplus_bsp_dfr_theia_cflags += -DCONFIG_QCOM_PANEL_EVENT_NOTIFIER
+CFLAGS_common/theia/black_screen_check.o += $(canoe_oplus_bsp_dfr_theia_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/theia
+CFLAGS_common/theia/bright_screen_check.o += $(canoe_oplus_bsp_dfr_theia_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/theia
+CFLAGS_common/theia/powerkey_monitor.o += $(canoe_oplus_bsp_dfr_theia_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/theia
+CFLAGS_common/theia/theia_kevent_kernel.o += $(canoe_oplus_bsp_dfr_theia_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/theia
+CFLAGS_common/theia/theia_send_event.o += $(canoe_oplus_bsp_dfr_theia_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/theia
+
+canoe_oplus_bsp_dfr_ubt_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DFR_UBT) += oplus_bsp_dfr_ubt.o
+oplus_bsp_dfr_ubt-y := common/oplus_bsp_dfr_ubt/oplus_bsp_dfr_ubt.o
+CFLAGS_common/oplus_bsp_dfr_ubt/oplus_bsp_dfr_ubt.o += $(canoe_oplus_bsp_dfr_ubt_cflags) -I$(srctree)/drivers/soc/oplus/dfr/common/oplus_bsp_dfr_ubt
+
+canoe_oplus_inject_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_INJECT) += oplus_inject.o
+oplus_inject-y := fault_inject/common/oplus_inject_hook.o fault_inject/common/oplus_inject_proc.o
+CFLAGS_fault_inject/common/oplus_inject_hook.o += $(canoe_oplus_inject_cflags) -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common
+CFLAGS_fault_inject/common/oplus_inject_proc.o += $(canoe_oplus_inject_cflags) -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common
+
+canoe_oplus_inject_aw8692x_cflags := -I$(srctree)/drivers/soc/oplus/dfr -I$(srctree)/drivers/soc/oplus/dfr/common/combkey_monitor -I$(srctree)/drivers/soc/oplus/dfr/common/hung_task_enhance -I$(srctree)/drivers/soc/oplus/dfr/common/kp_freeze_detect -I$(srctree)/drivers/soc/oplus/dfr/common/last_boot_reason \
+	-I$(srctree)/drivers/soc/oplus/dfr/common/oplus_fdleak -I$(srctree)/drivers/soc/oplus/dfr/common/theia -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/common -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_device_info \
+	-I$(srctree)/drivers/soc/oplus/dfr/qcom/dump_reason -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmic_monitor -I$(srctree)/drivers/soc/oplus/dfr/qcom/qcom_pmicwd -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_HAPTIC_FEEDBACK_MODULE
+
+obj-$(CONFIG_CANOE_OPLUS_INJECT_AW8692X) += oplus_inject_aw8692x.o
+ifneq ($(filter y m,$(CONFIG_OPLUS_DDK_MTK)),)
+oplus_inject_aw8692x-y += fault_inject/vibrator/oplus_inject_aw8692x.o
+endif
+ifeq ($(filter y m,$(CONFIG_OPLUS_DDK_MTK)),)
+oplus_inject_aw8692x-y += fault_inject/vibrator/oplus_inject_haptics.o
+endif
+CFLAGS_fault_inject/vibrator/oplus_inject_aw8692x.o += $(canoe_oplus_inject_aw8692x_cflags) -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/vibrator
+CFLAGS_fault_inject/vibrator/oplus_inject_haptics.o += $(canoe_oplus_inject_aw8692x_cflags) -I$(srctree)/drivers/soc/oplus/dfr/fault_inject/vibrator

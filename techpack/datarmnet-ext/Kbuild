@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += sch/
+
+obj-y += aps/
+
+obj-y += perf/
+
+obj-y += shs/
+
+obj-y += offload/
+
+obj-y += wlan/
+
+obj-y += perf_tether/
+
+obj-$(CONFIG_RMNET_MEM) += mem/

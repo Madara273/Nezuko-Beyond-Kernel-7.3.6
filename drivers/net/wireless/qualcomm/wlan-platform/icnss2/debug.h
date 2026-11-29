@@ -127,4 +127,7 @@ void icnss_debugfs_destroy(struct icnss_priv *priv);
 void oplus_cnss_error_log_add(char *fmt, ...);
 #endif  /* OPLUS_FEATURE_WIFI_DCS_SWITCH */
 
+struct device_driver;
+ssize_t icnss_show_cnss_debug(struct device_driver *driver, char *buf);
+
 #endif /* _ICNSS_DEBUG_H */

@@ -37,7 +37,7 @@ def define_modules(target, variant):
         ":ipa_headers",
         ":ipa_clients",
         ":{}_gsim".format(kernel_build_variant),
-        "//vendor/qcom/opensource/datarmnet-ext/mem:{}_rmnet_mem".format(kernel_build_variant),
+        "//techpack/datarmnet-ext/mem:{}_rmnet_mem".format(kernel_build_variant),
     ]
 
     ipam_deps += select({

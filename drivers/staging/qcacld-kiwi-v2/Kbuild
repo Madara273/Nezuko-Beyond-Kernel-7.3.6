@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+MODNAME := qca_cld3_kiwi_v2
+WLAN_ROOT := $(srctree)/drivers/staging/qcacld-kiwi-v2
+WLAN_COMMON_INC := $(WLAN_ROOT)/cmn
+WLAN_FW_API := $(srctree)/drivers/staging/fw-api
+WLAN_PLATFORM_INC := $(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc
+DATA_IPA_INC := $(srctree)/techpack/dataipa/drivers/platform/msm/include
+DATA_IPA_UAPI_INC := $(DATA_IPA_INC)/uapi
+ccflags-y += -I$(srctree)/techpack/dataipa/drivers/platform/msm/include
+CONFIG_QCA_CLD_WLAN := $(CONFIG_QCA_CLD3_KIWI_V2)
+CONFIG_QCA_CLD_WLAN_PROFILE := native_canoe_kiwi_v2
+WLAN_PROFILE_CONFIG := $(WLAN_ROOT)/configs/native_canoe_kiwi_v2.mk
+
+ccflags-y += -include $(WLAN_ROOT)/configs/native_canoe_kiwi_v2.h
+ccflags-y += -include $(WLAN_ROOT)/configs/config_to_feature.h
+ccflags-y += -I$(srctree)/drivers/soc/oplus/system/include
+ccflags-y += -I$(srctree)/drivers/mailbox/qcom-smem-mailbox/include
+ccflags-y += -I$(srctree)/techpack/dataipa/drivers/platform/msm/include/linux
+
+ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_MAC) += -DOPLUS_FEATURE_WIFI_MAC
+ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_DCS_SWITCH) += -DOPLUS_FEATURE_WIFI_DCS_SWITCH
+ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_FTM) += -DOPLUS_FEATURE_WIFI_FTM
+ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_BDF) += -DOPLUS_FEATURE_WIFI_BDF
+ccflags-$(CONFIG_OPLUS_BUG_STABILITY) += -DOPLUS_BUG_STABILITY
+ccflags-$(CONFIG_OPLUS_FEATURE_SOFTAP_DCS_SWITCH) += -DOPLUS_FEATURE_SOFTAP_DCS_SWITCH
+ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_VENDOR_FT) += -DOPLUS_FEATURE_WIFI_VENDOR_FT
+ccflags-$(CONFIG_OPLUS_FEATURE_CONN_POWER_MONITOR) += -DOPLUS_FEATURE_CONN_POWER_MONITOR
+
+include $(srctree)/drivers/staging/qcacld-3.0/Kbuild
+ccflags-y += -I$(srctree)/techpack/dataipa/drivers/platform/msm/include/uapi

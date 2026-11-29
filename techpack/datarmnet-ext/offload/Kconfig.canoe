@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/datarmnet-ext/offload"
+	depends on ARCH_CANOE
+
+config CANOE_RMNET_OFFLOAD
+	tristate "rmnet_offload.ko"
+	help
+	  Build the Canoe rmnet_offload.ko source module.
+
+endmenu

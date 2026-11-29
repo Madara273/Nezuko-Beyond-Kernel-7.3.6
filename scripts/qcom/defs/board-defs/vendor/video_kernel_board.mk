@@ -1,1 +1,1 @@
-../../../opensource/video-driver/video_kernel_board.mk
+../../../../../techpack/video/video_kernel_board.mk

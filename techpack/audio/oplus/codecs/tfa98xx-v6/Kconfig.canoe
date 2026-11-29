@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/codecs/tfa98xx-v6"
+	depends on ARCH_CANOE
+
+config SND_SOC_TFA98XX
+	tristate "oplus_audio_tfa98xx_v6.ko"
+	help
+	  Build the Canoe oplus_audio_tfa98xx_v6.ko source module.
+
+endmenu

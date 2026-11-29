@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/dfr"
+	depends on ARCH_CANOE
+
+config CANOE_MTK_WDT
+	tristate "mtk_wdt.ko"
+	help
+	  Build the Canoe mtk_wdt.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_COMBKEY_MONITOR
+	tristate "oplus_bsp_dfr_combkey_monitor.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_combkey_monitor.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_DUMP_DEVICE_INFO
+	tristate "oplus_bsp_dfr_dump_device_info.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_dump_device_info.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_DUMP_REASON
+	tristate "oplus_bsp_dfr_dump_reason.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_dump_reason.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_FDLEAK_CHECK
+	tristate "oplus_bsp_dfr_fdleak_check.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_fdleak_check.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_FORCE_SHUTDOWN
+	tristate "oplus_bsp_dfr_force_shutdown.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_force_shutdown.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_HUNG_TASK_ENHANCE
+	tristate "oplus_bsp_dfr_hung_task_enhance.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_hung_task_enhance.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_INIT_WATCHDOG
+	tristate "oplus_bsp_dfr_init_watchdog.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_init_watchdog.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_KEYEVENT_HANDLER
+	tristate "oplus_bsp_dfr_keyevent_handler.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_keyevent_handler.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_KP_FREEZE_DETECT
+	tristate "oplus_bsp_dfr_kp_freeze_detect.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_kp_freeze_detect.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_LAST_BOOT_REASON
+	tristate "oplus_bsp_dfr_last_boot_reason.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_last_boot_reason.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_OPLUS_SAUPWK
+	tristate "oplus_bsp_dfr_oplus_saupwk.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_oplus_saupwk.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_ORDUMP
+	tristate "oplus_bsp_dfr_ordump.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_ordump.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_PMIC_MONITOR
+	tristate "oplus_bsp_dfr_pmic_monitor.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_pmic_monitor.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_PMIC_WATCHDOG
+	tristate "oplus_bsp_dfr_pmic_watchdog.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_pmic_watchdog.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_SHUTDOWN_DETECT
+	tristate "oplus_bsp_dfr_shutdown_detect.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_shutdown_detect.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_THEIA
+	tristate "oplus_bsp_dfr_theia.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_theia.ko source module.
+
+config CANOE_OPLUS_BSP_DFR_UBT
+	tristate "oplus_bsp_dfr_ubt.ko"
+	help
+	  Build the Canoe oplus_bsp_dfr_ubt.ko source module.
+
+config CANOE_OPLUS_INJECT
+	tristate "oplus_inject.ko"
+	help
+	  Build the Canoe oplus_inject.ko source module.
+
+config CANOE_OPLUS_INJECT_AW8692X
+	tristate "oplus_inject_aw8692x.ko"
+	help
+	  Build the Canoe oplus_inject_aw8692x.ko source module.
+
+endmenu

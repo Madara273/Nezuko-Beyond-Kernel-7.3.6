@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/power/power_hook"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_POWER_HOOK
+	tristate "oplus_power_hook.ko"
+	help
+	  Build the Canoe oplus_power_hook.ko source module.
+
+endmenu

@@ -1,70 +1,70 @@
-LINUXINCLUDE    += -I$(EVA_ROOT)/include \
-                   -I$(EVA_ROOT)/include/uapi \
-				   -I$(EVA_ROOT)/include/uapi/eva
+# SPDX-License-Identifier: GPL-2.0-only
 
-#srctree is /kernel_platform/common/
+canoe_msm_eva_cflags := -I$(srctree)/techpack/eva/msm -I$(srctree)/techpack/eva -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -I$(srctree)/techpack/eva/config -I$(srctree)/techpack/eva/include/uapi/eva -I$(srctree)/techpack/eva/msm/eva -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx \
+	-I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -I$(srctree)/techpack/camera/include/uapi/camera -I$(srctree)/techpack/camera/include/uapi/camera/media -I$(srctree)/techpack/camera/drivers \
+	-I$(srctree)/techpack/camera/drivers/cam_cdm -I$(srctree)/techpack/camera/drivers/cam_core -I$(srctree)/techpack/camera/drivers/cam_cpas -I$(srctree)/techpack/camera/drivers/cam_cpas/cpas_top -I$(srctree)/techpack/camera/drivers/cam_cpas/include \
+	-I$(srctree)/techpack/camera/drivers/cam_cre -I$(srctree)/techpack/camera/drivers/cam_cre/cam_cre_hw_mgr -I$(srctree)/techpack/camera/drivers/cam_cre/cam_cre_hw_mgr/cre_hw -I$(srctree)/techpack/camera/drivers/cam_cre/cam_cre_hw_mgr/cre_hw/bus_rd -I$(srctree)/techpack/camera/drivers/cam_cre/cam_cre_hw_mgr/cre_hw/bus_wr \
+	-I$(srctree)/techpack/camera/drivers/cam_cre/cam_cre_hw_mgr/cre_hw/include -I$(srctree)/techpack/camera/drivers/cam_cre/cam_cre_hw_mgr/cre_hw/top -I$(srctree)/techpack/camera/drivers/cam_cust -I$(srctree)/techpack/camera/drivers/cam_cust/cam_custom_hw_mgr -I$(srctree)/techpack/camera/drivers/cam_cust/cam_custom_hw_mgr/cam_custom_csid \
+	-I$(srctree)/techpack/camera/drivers/cam_cust/cam_custom_hw_mgr/cam_custom_hw1 -I$(srctree)/techpack/camera/drivers/cam_cust/cam_custom_hw_mgr/include -I$(srctree)/techpack/camera/drivers/cam_fd -I$(srctree)/techpack/camera/drivers/cam_fd/fd_hw_mgr -I$(srctree)/techpack/camera/drivers/cam_fd/fd_hw_mgr/fd_hw \
+	-I$(srctree)/techpack/camera/drivers/cam_icp -I$(srctree)/techpack/camera/drivers/cam_icp/fw_inc -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/bps_hw -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/icp_hw_mgr -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/icp_hw_mgr/include \
+	-I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/icp_proc -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/icp_proc/icp_common -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/icp_proc/icp_v1_hw -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/icp_proc/icp_v2_hw -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/include \
+	-I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/ipe_hw -I$(srctree)/techpack/camera/drivers/cam_icp/icp_hw/ofe_hw -I$(srctree)/techpack/camera/drivers/cam_isp -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/hw_utils/include \
+	-I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/hw_utils/irq_controller -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/include -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/ife_csid_hw -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/include -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/ppi_hw \
+	-I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/sfe_hw -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/sfe_hw/sfe_bus -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/sfe_hw/sfe_bus/include -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/sfe_hw/sfe_top -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_csid_hw \
+	-I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_hw -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/vfe_hw -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/vfe_hw/vfe17x -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/vfe_hw/vfe_bus -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/vfe_hw/vfe_bus/include \
+	-I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/vfe_hw/vfe_top -I$(srctree)/techpack/camera/drivers/cam_isp/isp_hw_mgr/isp_hw/vfe_hw/vfe_top/include -I$(srctree)/techpack/camera/drivers/cam_jpeg -I$(srctree)/techpack/camera/drivers/cam_jpeg/jpeg_hw -I$(srctree)/techpack/camera/drivers/cam_jpeg/jpeg_hw/include \
+	-I$(srctree)/techpack/camera/drivers/cam_jpeg/jpeg_hw/jpeg_dma_hw -I$(srctree)/techpack/camera/drivers/cam_jpeg/jpeg_hw/jpeg_enc_hw -I$(srctree)/techpack/camera/drivers/cam_lrme -I$(srctree)/techpack/camera/drivers/cam_lrme/lrme_hw_mgr -I$(srctree)/techpack/camera/drivers/cam_lrme/lrme_hw_mgr/lrme_hw \
+	-I$(srctree)/techpack/camera/drivers/cam_ope -I$(srctree)/techpack/camera/drivers/cam_ope/ope_hw_mgr -I$(srctree)/techpack/camera/drivers/cam_ope/ope_hw_mgr/ope_hw -I$(srctree)/techpack/camera/drivers/cam_ope/ope_hw_mgr/ope_hw/bus_rd -I$(srctree)/techpack/camera/drivers/cam_ope/ope_hw_mgr/ope_hw/bus_wr \
+	-I$(srctree)/techpack/camera/drivers/cam_ope/ope_hw_mgr/ope_hw/top -I$(srctree)/techpack/camera/drivers/cam_presil/inc -I$(srctree)/techpack/camera/drivers/cam_req_mgr -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_actuator -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_cci \
+	-I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_csiphy -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_csiphy/include -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_eeprom -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_flash -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_ois \
+	-I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_res_mgr -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_sensor -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_sensor_io -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_sensor_utils -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_tpg \
+	-I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_tpg/tpg_hw -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_tpg/tpg_hw/tpg_hw_v_1_0 -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_tpg/tpg_hw/tpg_hw_v_1_2 -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_tpg/tpg_hw/tpg_hw_v_1_3 -I$(srctree)/techpack/camera/drivers/cam_sensor_module/cam_tpg/tpg_hw/tpg_hw_v_1_4 \
+	-I$(srctree)/techpack/camera/drivers/cam_smmu -I$(srctree)/techpack/camera/drivers/cam_sync -I$(srctree)/techpack/camera/drivers/cam_utils -I$(srctree)/techpack/camera/drivers/cam_vmrm -I$(srctree)/techpack/camera/drivers/cam_vmrm/qrtr \
+	-I$(srctree)/techpack/camera/drivers/oplus/cam_sensor_module/cam_module_utils -I$(srctree)/techpack/camera/drivers/oplus/cam_sensor_module/cam_link -I$(srctree)/techpack/camera -I$(srctree)/techpack/mmrm/config -I$(srctree)/techpack/mmrm/driver/src \
+	-I$(srctree)/drivers/soc/qcom/dsp/include/linux -DTARGET_SYNX_ENABLE -DTARGET_DSP_ENABLE -DTARGET_MMRM_ENABLE -DCONFIG_EVA_CANOE \
+	-DCONFIG_MSM_MMRM
 
-ccflags-y += -I$(EVA_ROOT)/msm/eva/ \
-    -I$(srctree)/drivers/media/platform/msm/synx/
-
-# add flag to compile mmrm actual implementatio instead of stub version.
-# to follow up with mmrm team if techpack users need to define this for long term?
-KBUILD_CPPFLAGS += -DCONFIG_MSM_MMRM
-
-# ported from Android.mk
-$(info within KBUILD file KBUILD_EXTRA_SYMBOLS = $(KBUILD_EXTRA_SYMBOLS))
-
-ifeq ($(CONFIG_ARCH_WAIPIO), y)
-$(info within KBUILD file CONFIG_ARCH_WAIPIO = $(CONFIG_ARCH_WAIPIO))
-# include $(EVA_ROOT)/config/waipio.mk
-KBUILD_CPPFLAGS += -DCONFIG_EVA_WAIPIO=1
-ccflags-y += -DCONFIG_EVA_WAIPIO=1
-endif
-
-ifeq ($(CONFIG_ARCH_KALAMA), y)
-$(info within KBUILD file CONFIG_ARCH_KALAMA = $(CONFIG_ARCH_KALAMA))
-# include $(EVA_ROOT)/config/waipio.mk
-KBUILD_CPPFLAGS += -DCONFIG_EVA_KALAMA=1
-ccflags-y += -DCONFIG_EVA_KALAMA=1
-endif
-
-ifeq ($(CONFIG_ARCH_PINEAPPLE), y)
-$(info within KBUILD file CONFIG_ARCH_PINEAPPLE = $(CONFIG_ARCH_PINEAPPLE))
-KBUILD_CPPFLAGS += -DCONFIG_EVA_PINEAPPLE=1 -DCVP_CONFIG_SYNX_V2=1
-ccflags-y += -DCONFIG_EVA_PINEAPPLE=1 -DCVP_CONFIG_SYNX_V2=1
-ccflags-y += -I$(EVA_ROOT)/../synx-kernel/msm/synx/ \
-    -I$(EVA_ROOT)/../dsp-kernel/include/ \
-    -I$(EVA_ROOT)/../synx-kernel/include/uapi/synx/media/
-endif
-
-
-ifeq ($(CONFIG_EVA_LE), 1)
-ccflags-y += -DCONFIG_EVA_TVM=1
-endif
-
-msm-eva-objs := eva/cvp.o \
-        eva/msm_cvp_ioctl.o \
-        eva/msm_cvp_platform.o \
-        eva/msm_cvp_common.o \
-        eva/msm_cvp_core.o \
-        eva/msm_cvp.o \
-        eva/cvp_smem.o \
-        eva/msm_cvp_debug.o \
-        eva/msm_cvp_res_parse.o \
-        eva/cvp_dump.o \
-        eva/cvp_hfi.o \
-        eva/hfi_response_handler.o \
-        eva/hfi_packetization.o \
-        eva/cvp_core_hfi.o \
-        eva/msm_cvp_clocks.o\
-        eva/msm_cvp_dsp.o \
-        eva/msm_cvp_buf.o \
-        eva/msm_cvp_synx.o \
-	eva/cvp_fw_load.o \
-	eva/cvp_power.o \
-	eva/cvp_presil.o \
-	eva/vm/cvp_vm_main.o \
-	eva/vm/cvp_vm_msgq.o \
-	eva/vm/cvp_vm_resource.o
-obj-m += msm-eva.o
-
+obj-$(CONFIG_CANOE_MSM_EVA) += msm-eva.o
+msm-eva-y := eva/cvp.o eva/cvp_core_hfi.o eva/cvp_dump.o eva/cvp_fw_load.o eva/cvp_hfi.o \
+	eva/cvp_power.o eva/cvp_presil.o eva/cvp_smem.o eva/hfi_packetization.o eva/hfi_response_handler.o \
+	eva/msm_cvp.o eva/msm_cvp_buf.o eva/msm_cvp_clocks.o eva/msm_cvp_common.o eva/msm_cvp_core.o \
+	eva/msm_cvp_debug.o eva/msm_cvp_dsp.o eva/msm_cvp_ioctl.o eva/msm_cvp_platform.o eva/msm_cvp_res_parse.o \
+	eva/msm_cvp_synx.o eva/msm_cvp_sw_dbg.o eva/vm/cvp_vm_main.o eva/vm/cvp_vm_msgq.o eva/vm/cvp_vm_resource.o \
+	eva/target/cvp_kaanapali_hal.o eva/target/cvp_pakala_hal.o eva/target/cvp_hawi_hal.o
+CFLAGS_eva/cvp.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/cvp_core_hfi.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/cvp_dump.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/cvp_fw_load.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/cvp_hfi.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/cvp_power.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/cvp_presil.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/cvp_smem.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/hfi_packetization.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/hfi_response_handler.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_buf.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_clocks.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_common.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_core.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_debug.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_dsp.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_ioctl.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_platform.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_res_parse.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_synx.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/msm_cvp_sw_dbg.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva
+CFLAGS_eva/vm/cvp_vm_main.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva/vm
+CFLAGS_eva/vm/cvp_vm_msgq.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva/vm
+CFLAGS_eva/vm/cvp_vm_resource.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva/vm
+CFLAGS_eva/target/cvp_kaanapali_hal.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva/target
+CFLAGS_eva/target/cvp_pakala_hal.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva/target
+CFLAGS_eva/target/cvp_hawi_hal.o += $(canoe_msm_eva_cflags) -I$(srctree)/techpack/eva/msm/eva/target

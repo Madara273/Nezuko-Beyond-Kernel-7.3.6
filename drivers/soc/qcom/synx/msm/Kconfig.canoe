@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/synx/msm"
+	depends on ARCH_CANOE
+
+config CANOE_IPCLITE
+	tristate "ipclite.ko"
+	help
+	  Build the Canoe ipclite.ko source module.
+
+config CANOE_IPCLITE_TEST
+	tristate "ipclite_test.ko"
+	help
+	  Build the Canoe ipclite_test.ko source module.
+
+config CANOE_SYNX_DRIVER
+	tristate "synx-driver.ko"
+	help
+	  Build the Canoe synx-driver.ko source module.
+
+config CANOE_SYNX_STUB
+	tristate "synx-stub.ko"
+	help
+	  Build the Canoe synx-stub.ko source module.
+
+endmenu

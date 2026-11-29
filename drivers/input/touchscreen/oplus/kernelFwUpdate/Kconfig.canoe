@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/input/touchscreen/oplus/kernelFwUpdate"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_FW_UPDATE
+	tristate "oplus_bsp_fw_update.ko"
+	help
+	  Build the Canoe oplus_bsp_fw_update.ko source module.
+
+endmenu

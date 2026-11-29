@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/dsp"
+	depends on ARCH_CANOE
+
+config CANOE_FRPC_ADSPRPC
+	tristate "frpc-adsprpc.ko"
+	help
+	  Build the Canoe frpc-adsprpc.ko source module.
+
+config CANOE_FRPC_TRUSTED_ADSPRPC
+	tristate "frpc-trusted-adsprpc.ko"
+	help
+	  Build the Canoe frpc-trusted-adsprpc.ko source module.
+
+endmenu

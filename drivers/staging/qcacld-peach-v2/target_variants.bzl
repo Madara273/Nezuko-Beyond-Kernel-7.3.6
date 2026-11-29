@@ -1,0 +1,1 @@
+../qcacld-3.0/target_variants.bzl

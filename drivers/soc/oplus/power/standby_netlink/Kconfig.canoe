@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/power/standby_netlink"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_STANDBY_NETLINK
+	tristate "oplus_standby_netlink.ko"
+	help
+	  Build the Canoe oplus_standby_netlink.ko source module.
+
+endmenu

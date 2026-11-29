@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/datarmnet-ext/wlan"
+	depends on ARCH_CANOE
+
+config CANOE_RMNET_WLAN
+	tristate "rmnet_wlan.ko"
+	help
+	  Build the Canoe rmnet_wlan.ko source module.
+
+endmenu

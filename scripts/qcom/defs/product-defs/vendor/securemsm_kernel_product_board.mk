@@ -1,1 +1,1 @@
-../../../opensource/securemsm-kernel/securemsm_kernel_product_board.mk
+../../../../../drivers/soc/qcom/securemsm/securemsm_kernel_product_board.mk

@@ -1596,7 +1596,7 @@ static void icnss_host_ramdump_dev_release(struct device *dev)
 	kfree(dev);
 }
 
-const char *icnss_get_wlan_str(enum cnss_host_dump_type type)
+static const char *icnss_get_wlan_str(enum cnss_host_dump_type type)
 {
 	switch (type) {
 	case CNSS_HOST_WLAN_LOGS:
@@ -1832,7 +1832,7 @@ const char *icnss_get_wlan_str(enum cnss_host_dump_type type)
     }
 }
 
-int icnss_do_host_ramdump(struct icnss_priv *priv,
+static int icnss_do_host_ramdump(struct icnss_priv *priv,
 			  struct cnss_ssr_driver_dump_entry *ssr_entry,
 			  size_t num_entries_loaded)
 {
@@ -1932,7 +1932,7 @@ put_device:
 	return ret;
 }
 
-void icnss_collect_host_dump_info(struct icnss_priv *priv)
+static void icnss_collect_host_dump_info(struct icnss_priv *priv)
 {
 	struct cnss_ssr_driver_dump_entry *ssr_entry;
 	size_t num_entries_loaded = 0;
@@ -6362,7 +6362,6 @@ static inline void icnss_runtime_pm_init(struct icnss_priv *priv)
 //Add for wifi switch monitor
 static void icnss_create_fw_state_kobj(void);
 static void icnss_create_debug_kobj(void);
-extern ssize_t icnss_show_cnss_debug(struct device_driver *driver, char *buf);
 bool idle_shutdown = false;
 
 static ssize_t icnss_show_fw_ready(struct device_driver *driver, char *buf)

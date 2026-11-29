@@ -1,33 +1,28 @@
-ifeq ($(TARGET_BUILD_VARIANT),userdebug)
-ccflags-y += -DWHITE_LIST_SUPPORT
-endif
+# SPDX-License-Identifier: GPL-2.0-only
 
-ifeq ($(CONFIG_OPLUS_FEATURE_SECURE_ROOTGUARD),y)
-ccflags-y += -DCONFIG_OPLUS_FEATURE_SECURE_ROOTGUARD
-endif
+canoe_oplus_secure_guard_new_cflags := -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-DWHITE_LIST_SUPPORT -DCONFIG_OPLUS_FEATURE_SECURE_ROOTGUARD -DCONFIG_OPLUS_FEATURE_SECURE_CAPGUARD -DCONFIG_OPLUS_FEATURE_SECURE_EXECGUARD -DCONFIG_OPLUS_FEATURE_SECURE_SRGUARD \
+	-DCONFIG_OPLUS_FEATURE_SECURE_SOCKETGUARD
 
-ifeq ($(CONFIG_OPLUS_FEATURE_SECURE_CAPGUARD),y)
-ccflags-y += -DCONFIG_OPLUS_FEATURE_SECURE_CAPGUARD
+obj-$(CONFIG_CANOE_OPLUS_SECURE_GUARD_NEW) += oplus_secure_guard_new.o
+oplus_secure_guard_new-y := oplus_exec_hook.o oplus_guard_general.o oplus_harden_hook.o oplus_kevent_upload.o oplus_root_hook.o \
+	oplus_secure_harden.o oplus_secureguard.o
+canoe_oplus_secure_guard_new_cflags += -DQCOM_PLATFORM
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_secure_guard_new_cflags += -DMTK_PLATFORM
 endif
-
-ifeq ($(CONFIG_OPLUS_FEATURE_SECURE_EXECGUARD),y)
-ccflags-y += -DCONFIG_OPLUS_FEATURE_SECURE_EXECGUARD
-endif
-
-ifeq ($(CONFIG_OPLUS_FEATURE_SECURE_SRGUARD),y)
-ccflags-y += -DCONFIG_OPLUS_FEATURE_SECURE_SRGUARD
-endif
-
-ifeq ($(CONFIG_OPLUS_FEATURE_SECURE_SOCKETGUARD),y)
-ccflags-y += -DCONFIG_OPLUS_FEATURE_SECURE_SOCKETGUARD
-endif
-
-ifeq ($(OPLUS_OUT_OF_TREE_KO),y)
-ccflags-y += -DCONFIG_OPLUS_KERNEL_SECURE_GUARD_MODULE=1
-endif
-
-obj-$(CONFIG_OPLUS_KERNEL_SECURE_GUARD)    +=  oplus_secure_harden.o
-obj-$(CONFIG_OPLUS_KERNEL_SECURE_GUARD)	   +=  oplus_security_keventupload.o
-oplus_security_keventupload-objs := oplus_kevent_upload.o oplus_secure_debug.o
-obj-$(CONFIG_OPLUS_KERNEL_SECURE_GUARD)	 +=  oplus_security_guard_new.o
-oplus_security_guard-objs := oplus_security_init.o oplus_hook.o oplus_root_hook.o oplus_guard_general.o oplus_exec_hook.o oplus_harden_hook.o
+CFLAGS_oplus_exec_hook.o += $(canoe_oplus_secure_guard_new_cflags) -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new
+CFLAGS_oplus_guard_general.o += $(canoe_oplus_secure_guard_new_cflags) -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new
+CFLAGS_oplus_harden_hook.o += $(canoe_oplus_secure_guard_new_cflags) -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new
+CFLAGS_oplus_kevent_upload.o += $(canoe_oplus_secure_guard_new_cflags) -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new
+CFLAGS_oplus_root_hook.o += $(canoe_oplus_secure_guard_new_cflags) -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new
+CFLAGS_oplus_secure_harden.o += $(canoe_oplus_secure_guard_new_cflags) -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new
+CFLAGS_oplus_secureguard.o += $(canoe_oplus_secure_guard_new_cflags) -I$(srctree)/security/oplus/secureguard/gki2.0/rootguard_new

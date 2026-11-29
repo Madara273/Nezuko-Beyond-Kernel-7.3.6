@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/dataipa"
+	depends on ARCH_CANOE
+
+config CANOE_IPANETM
+	tristate "ipanetm.ko"
+	help
+	  Build the Canoe ipanetm.ko source module.
+
+endmenu

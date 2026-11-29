@@ -1,1 +1,1 @@
-../../../opensource/dsp-kernel/dsp_kernel_product.mk
+../../../../../drivers/soc/qcom/dsp/dsp_kernel_product.mk

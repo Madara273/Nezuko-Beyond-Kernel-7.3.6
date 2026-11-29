@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/input/misc/oplus_vibrator/haptic_feedback"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_HAPTIC_FEEDBACK
+	tristate "oplus_bsp_haptic_feedback.ko"
+	help
+	  Build the Canoe oplus_bsp_haptic_feedback.ko source module.
+
+endmenu

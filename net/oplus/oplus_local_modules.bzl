@@ -86,7 +86,7 @@ def define_oplus_local_modules():
             "oplus_network_esim/oplus_network_esim.c",
         ]),
         ko_deps = [
-            "//vendor/oplus/kernel/network:oplus_network_oem_qmi",
+            "//net/oplus:oplus_network_oem_qmi",
         ],
         conditional_defines = {
             "qcom":  ["QCOM_PLATFORM"],
@@ -101,7 +101,7 @@ def define_oplus_local_modules():
             "oplus_network_sim_detect/sim_detect.c",
         ]),
         ko_deps = [
-            "//vendor/oplus/kernel/network:oplus_network_oem_qmi",
+            "//net/oplus:oplus_network_oem_qmi",
         ],
         conditional_defines = {
             "qcom":  ["QCOM_PLATFORM"],

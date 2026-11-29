@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/asoc/codecs/wcd938x"
+	depends on ARCH_CANOE
+
+config CANOE_WCD938X_DLKM
+	tristate "wcd938x_dlkm.ko"
+	help
+	  Build the Canoe wcd938x_dlkm.ko source module.
+
+config SND_SOC_WCD938X_SLAVE
+	tristate "wcd938x_slave_dlkm.ko"
+	help
+	  Build the Canoe wcd938x_slave_dlkm.ko source module.
+
+endmenu

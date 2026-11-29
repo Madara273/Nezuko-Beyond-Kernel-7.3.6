@@ -66,5 +66,5 @@ endif
 
 #ifdef OPLUS_ARCH_EXTENDS
 #add for oplus audio extends driver
--include $(TOP)/vendor/qcom/opensource/audio-kernel/oplus/oplus_audio_kernel_product_board.mk
+-include $(TOP)/techpack/audio/oplus/oplus_audio_kernel_product_board.mk
 #endif /* OPLUS_ARCH_EXTENDS */

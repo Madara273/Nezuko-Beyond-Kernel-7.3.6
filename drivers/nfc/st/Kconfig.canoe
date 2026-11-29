@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/nfc/st"
+	depends on ARCH_CANOE
+
+config CANOE_STM_NFC_I2C
+	tristate "stm_nfc_i2c.ko"
+	help
+	  Build the Canoe stm_nfc_i2c.ko source module.
+
+endmenu

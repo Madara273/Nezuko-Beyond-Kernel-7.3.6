@@ -1,37 +1,34 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
-#KDIR := $(TOP)/kernel_platform/soc-repo
-# temporarily check gen5 until CONFIG_ARCH_NORDAU flag is supported
-ifeq ($(BOARD_PLATFORM), gen5)
-	include $(MSM_HW_FENCE_ROOT)/config/augen5mmdrivers.conf
-	LINUXINCLUDE += -include $(MSM_HW_FENCE_ROOT)/config/augen5mmdriversconf.h \
-			-I$(MSM_HW_FENCE_ROOT)hw_fence/include/
-else
-	include $(MSM_HW_FENCE_ROOT)/config/kalamammdrivers.conf
-	LINUXINCLUDE += -include $(MSM_HW_FENCE_ROOT)/config/kalamammdriversconf.h \
-			-I$(MSM_HW_FENCE_ROOT)hw_fence/include/
+canoe_msm_hw_fence_cflags := -I$(srctree)/techpack/mm/hw_fence -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(srctree)/techpack/mm/hw_fence/include -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -I$(srctree)/techpack/mm/config \
+	-I$(srctree)/techpack/mm/sync_fence/include -I$(srctree)/techpack/mm/msm_ext_display/include -I$(srctree)/techpack/mm/hfi_core/inc
+
+obj-$(CONFIG_CANOE_MSM_HW_FENCE) += msm_hw_fence.o
+msm_hw_fence-y := src/hw_fence_drv_debug.o src/hw_fence_drv_ipc.o src/hw_fence_drv_priv.o src/hw_fence_drv_utils.o src/msm_hw_fence.o
+ifneq ($(filter y m,$(CONFIG_DEBUG_FS)),)
+msm_hw_fence-y += src/hw_fence_ioctl.o
 endif
-
-ifdef CONFIG_QTI_HW_FENCE_USE_SYNX
-	LINUXINCLUDE += -I$(MSM_HW_FENCE_ROOT)/../synx-kernel/msm/synx/ \
-		-I$(MSM_HW_FENCE_ROOT)/../synx-kernel/include/uapi/synx/media/
+ifneq ($(filter y m,$(CONFIG_QTI_HW_FENCE_USE_SYNX)),)
+msm_hw_fence-y += src/msm_hw_fence_synx_translation.o src/hw_fence_drv_interop.o
 endif
-
-ifdef CONFIG_QTI_HW_FENCE
-obj-m += msm_hw_fence.o
-
-msm_hw_fence-y := src/msm_hw_fence.o \
-		src/hw_fence_drv_priv.o \
-		src/hw_fence_drv_utils.o \
-		src/hw_fence_drv_debug.o \
-		src/hw_fence_drv_ipc.o
-
-msm_hw_fence-$(CONFIG_DEBUG_FS) += src/hw_fence_ioctl.o
-msm_hw_fence-$(CONFIG_MSM_HAB) += src/hw_fence_drv_virtio.o
-msm_hw_fence-$(CONFIG_QTI_HW_FENCE_USE_SYNX) += src/msm_hw_fence_synx_translation.o \
-						src/hw_fence_drv_interop.o
-
-CDEFINES += -DBUILD_TIMESTAMP=\"$(shell date -u +'%Y-%m-%dT%H:%M:%SZ')\"
+ifneq ($(filter y m,$(CONFIG_MSM_HAB)),)
+msm_hw_fence-y += src/hw_fence_drv_virtio.o
 endif
-EXTRA_CFLAGS += -Wformat-extra-args -Wstrict-prototypes -Wformat-insufficient-args \
-		-Wformat-invalid-specifier -Wformat-zero-length -Wnonnull
+CFLAGS_src/hw_fence_drv_debug.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/hw_fence_drv_ipc.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/hw_fence_drv_priv.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/hw_fence_drv_utils.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/msm_hw_fence.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/hw_fence_ioctl.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/msm_hw_fence_synx_translation.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/hw_fence_drv_interop.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src
+CFLAGS_src/hw_fence_drv_virtio.o += $(canoe_msm_hw_fence_cflags) -I$(srctree)/techpack/mm/hw_fence/src

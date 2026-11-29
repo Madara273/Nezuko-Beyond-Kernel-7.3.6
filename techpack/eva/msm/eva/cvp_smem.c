@@ -96,9 +96,9 @@ static int msm_dma_get_device_address(struct dma_buf *dbuf, u32 align,
 
 		table = __cvp_dma_buf_map_attachment(attach, DMA_BIDIRECTIONAL);
 		if (IS_ERR_OR_NULL(table)) {
-			dprintk(CVP_ERR, "Failed to map table %d\n", PTR_ERR(table));
+			dprintk(CVP_ERR, "Failed to map table %ld\n", PTR_ERR(table));
 			dprintk(CVP_ERR,
-				"Mapping detail dma_buf 0x%llx, %s, size %#x\n",
+				"Mapping detail dma_buf 0x%pK, %s, size %#zx\n",
 				dbuf, dbuf->name, dbuf->size);
 			rc = PTR_ERR(table) ?: -ENOMEM;
 			goto mem_map_table_failed;
@@ -146,10 +146,10 @@ static int msm_dma_put_device_address(u32 flags,
 		!mapping_info->buf || !mapping_info->attach ||
 		!mapping_info->cb_info) {
 		dprintk(CVP_WARN,
-			"Invalid params mapping_info: dev %x,table %x buf %x",
+			"Invalid params mapping_info: dev %pK,table %pK buf %pK",
 			mapping_info->dev, mapping_info->table, mapping_info->buf);
 
-		dprintk(CVP_WARN, "attach %x cb_info %x\n",
+		dprintk(CVP_WARN, "attach %pK cb_info %pK\n",
 			mapping_info->attach, mapping_info->cb_info);
 		return -EINVAL;
 	}
@@ -430,7 +430,7 @@ static int alloc_dma_mem(size_t size, u32 align, int map_kernel,
 	dbuf = dma_heap_buffer_alloc(heap, size, user_access, 0);
 	if (IS_ERR_OR_NULL(dbuf)) {
 		dprintk(CVP_ERR,
-			"Failed to allocate shared memory = %x bytes, %x %x\n",
+			"Failed to allocate shared memory = %zx bytes, %x %lx\n",
 			size, mem->flags, PTR_ERR(dbuf));
 		rc = -ENOMEM;
 		goto fail_shared_mem_alloc;
@@ -494,7 +494,7 @@ static int alloc_dma_mem(size_t size, u32 align, int map_kernel,
 	}
 
 	dprintk(CVP_MEM,
-		"%s: dma_buf=%pK,iova=%x,size=%d,kvaddr=%pK,flags=%#lx\n",
+		"%s: dma_buf=%pK,iova=%x,size=%d,kvaddr=%pK,flags=%#x\n",
 		__func__, mem->dma_buf, mem->device_addr, mem->size,
 		mem->kvaddr, mem->flags);
 	return rc;

@@ -25,7 +25,7 @@
 #include "../oplus_vooc.h"
 #include "../oplus_short.h"
 #include "../oplus_wireless.h"
-#include "../charger_ic/oplus_short_ic.h"
+#include "oplus_short_ic.h"
 #include "../oplus_adapter.h"
 #include "../oplus_configfs.h"
 #include "../gauge_ic/oplus_bq27541.h"

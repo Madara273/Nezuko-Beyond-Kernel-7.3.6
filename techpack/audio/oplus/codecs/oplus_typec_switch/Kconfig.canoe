@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/codecs/oplus_typec_switch"
+	depends on ARCH_CANOE
+
+config CANOE_SND_SOC_TYPEC_SWITCH
+	tristate "snd-soc-typec-switch.ko"
+	help
+	  Build the Canoe snd-soc-typec-switch.ko source module.
+
+endmenu

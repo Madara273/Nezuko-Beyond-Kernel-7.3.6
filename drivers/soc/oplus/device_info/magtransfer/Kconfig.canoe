@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/device_info/magtransfer"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_MAGCVR_NOTIFY
+	tristate "oplus_magcvr_notify.ko"
+	help
+	  Build the Canoe oplus_magcvr_notify.ko source module.
+
+endmenu

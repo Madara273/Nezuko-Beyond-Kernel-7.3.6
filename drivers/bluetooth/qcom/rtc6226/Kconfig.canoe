@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/bluetooth/qcom/rtc6226"
+	depends on ARCH_CANOE
+
+config I2C_RTC6226_QCA
+	tristate "radio-i2c-rtc6226-qca.ko"
+	help
+	  Build the Canoe radio-i2c-rtc6226-qca.ko source module.
+
+endmenu

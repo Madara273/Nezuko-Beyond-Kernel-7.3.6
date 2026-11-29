@@ -1,1 +1,1 @@
-../../../opensource/audio-kernel/audio_kernel_vendor_board.mk
+../../../../../techpack/audio/audio_kernel_vendor_board.mk

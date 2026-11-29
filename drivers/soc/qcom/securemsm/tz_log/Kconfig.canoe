@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/tz_log"
+	depends on ARCH_CANOE
+
+config CANOE_TZ_LOG_DLKM
+	tristate "tz_log_dlkm.ko"
+	help
+	  Build the Canoe tz_log_dlkm.ko source module.
+
+endmenu

@@ -36,3 +36,5 @@ obj-$(CONFIG_SCHED_RT_INVARIANT_TEST) += test_ksched_football.o
 
 obj-y += walt/
 CFLAGS_core.o := $(PROFILING) -fno-omit-frame-pointer
+
+obj-y += oplus/

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "security/oplus/common/bsp/drivers/oplus_secure_common"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_SECURE_COMMON
+	tristate "oplus_secure_common.ko"
+	help
+	  Build the Canoe oplus_secure_common.ko source module.
+
+endmenu

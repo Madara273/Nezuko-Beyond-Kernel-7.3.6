@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/power/rpmh"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_RPMH_STATICS
+	tristate "oplus_rpmh_statics.ko"
+	help
+	  Build the Canoe oplus_rpmh_statics.ko source module.
+
+endmenu

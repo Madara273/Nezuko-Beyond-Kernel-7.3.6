@@ -3300,7 +3300,7 @@ static int synx_handle_merge(struct synx_private_ioctl_arg *k_ioctl,
 static int synx_handle_merge_n(struct synx_private_ioctl_arg *k_ioctl,
 	struct synx_session *session)
 {
-	u32 *h_synxs;
+	u32 *h_synxs = NULL;
 	int result = 0;
 	struct synx_merge_n_info merge_n_info;
 	struct synx_merge_n_params params = {0};
@@ -3312,6 +3312,9 @@ static int synx_handle_merge_n(struct synx_private_ioctl_arg *k_ioctl,
 			u64_to_user_ptr(k_ioctl->ioctl_ptr),
 			k_ioctl->size))
 		return -EFAULT;
+
+	if (merge_n_info.type != SYNX_MERGE_INDV_PARAMS)
+		return -SYNX_INVALID;
 
 	if (merge_n_info.type == SYNX_MERGE_INDV_PARAMS) {
 

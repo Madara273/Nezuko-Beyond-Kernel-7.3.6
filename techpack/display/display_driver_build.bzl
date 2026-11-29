@@ -104,7 +104,7 @@ def define_target_variant_modules(target, variant, registry, modules, config_opt
         })
 
         deps += [
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
+            "//techpack/mm:mm_drivers_headers",
         ]
         deps += select({
             "//build/kernel/kleaf:socrepo_true": [

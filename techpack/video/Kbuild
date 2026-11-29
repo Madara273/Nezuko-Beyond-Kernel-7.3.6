@@ -1,5 +1,206 @@
-ifeq ($(CONFIG_MSM_VIDC_ANDROID), m)
-obj-m := msm_video/
-else
-obj-m := video/
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_msm_video_cflags := -I$(srctree)/techpack/video -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(srctree)/techpack/video/include/uapi/vidc -I$(srctree)/techpack/video/driver/platform/x1e80100/inc -I$(srctree)/techpack/video/driver/platform/niobe/inc -I$(srctree)/techpack/video/driver/variant/iris3/inc -I$(srctree)/techpack/video/driver/platform/pineapple/inc \
+	-I$(srctree)/techpack/video/driver/platform/sun/inc -I$(srctree)/techpack/video/driver/platform/canoe/inc -I$(srctree)/techpack/video/driver/platform/seraph/inc -I$(srctree)/techpack/video/driver/platform/alor/inc -I$(srctree)/techpack/video/driver/variant/iris33/inc \
+	-I$(srctree)/techpack/video/driver/variant/iris35/inc -I$(srctree)/techpack/video/driver/variant/iris4/inc -I$(srctree)/techpack/video/driver/vidc/inc -I$(srctree)/techpack/video/driver/variant/common/inc -I$(srctree)/techpack/video/driver/platform/common/inc \
+	-I$(srctree)/techpack/mm/config -I$(srctree)/techpack/mm/hw_fence/include -I$(srctree)/techpack/mm/sync_fence/include -I$(srctree)/techpack/mm/msm_ext_display/include -I$(srctree)/techpack/mm/hfi_core/inc \
+	-I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -I$(srctree)/techpack/mmrm/config -I$(srctree)/techpack/mmrm/driver/src \
+	-DCONFIG_MSM_MMRM -DCONFIG_MSM_VIDC_ANDROID -DCONFIG_MSM_VIDC_MINIDUMP -DCONFIG_MSM_VIDC_CANOE
+
+obj-$(CONFIG_CANOE_MSM_VIDEO) += msm_video.o
+msm_video-y := driver/vidc/src/msm_vidc_v4l2.o driver/vidc/src/msm_vidc_vb2.o driver/vidc/src/msm_vidc.o driver/vidc/src/msm_vdec.o driver/vidc/src/msm_venc.o \
+	driver/vidc/src/msm_vidc_driver.o driver/vidc/src/msm_vidc_state.o driver/vidc/src/msm_vidc_control.o driver/vidc/src/msm_vidc_buffer.o driver/vidc/src/msm_vidc_power.o \
+	driver/vidc/src/msm_vidc_probe.o driver/vidc/src/resources.o driver/vidc/src/resources_ext.o driver/vidc/src/firmware.o driver/vidc/src/msm_vidc_debug.o \
+	driver/vidc/src/msm_vidc_memory.o driver/vidc/src/msm_vidc_memory_ext.o driver/vidc/src/msm_vidc_fence.o driver/vidc/src/msm_vidc_synx.o driver/vidc/src/venus_hfi.o \
+	driver/vidc/src/venus_hfi_queue.o driver/vidc/src/hfi_packet.o driver/vidc/src/venus_hfi_response.o driver/platform/common/src/msm_vidc_platform.o driver/platform/common/src/msm_vidc_platform_ext.o \
+	driver/variant/common/src/msm_vidc_variant.o
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_X1E80100)),)
+msm_video-y += driver/variant/iris3/src/msm_vidc_buffer_iris3.o driver/variant/iris3/src/msm_vidc_bus_iris3.o driver/variant/iris3/src/msm_vidc_clock_iris3.o driver/variant/iris3/src/msm_vidc_power_iris3.o driver/variant/iris3/src/msm_vidc_iris3.o \
+	driver/platform/x1e80100/src/msm_vidc_x1e80100.o
 endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_NIOBE)),)
+msm_video-y += driver/variant/iris3/src/msm_vidc_buffer_iris3.o driver/variant/iris3/src/msm_vidc_bus_iris3.o driver/variant/iris3/src/msm_vidc_clock_iris3.o driver/variant/iris3/src/msm_vidc_power_iris3.o driver/variant/iris3/src/msm_vidc_iris3.o \
+	driver/platform/niobe/src/msm_vidc_niobe.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_PINEAPPLE)),)
+msm_video-y += driver/variant/iris33/src/msm_vidc_buffer_iris33.o driver/variant/iris33/src/msm_vidc_bus_iris33.o driver/variant/iris33/src/msm_vidc_clock_iris33.o driver/variant/iris33/src/msm_vidc_power_iris33.o driver/variant/iris33/src/msm_vidc_iris33.o \
+	driver/platform/pineapple/src/msm_vidc_pineapple.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_SUN)),)
+msm_video-y += driver/variant/iris35/src/msm_vidc_buffer_iris35.o driver/variant/iris35/src/msm_vidc_bus_iris35.o driver/variant/iris35/src/msm_vidc_clock_iris35.o driver/variant/iris35/src/msm_vidc_power_iris35.o driver/variant/iris35/src/msm_vidc_iris35.o \
+	driver/platform/sun/src/msm_vidc_sun.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_CANOE)),)
+msm_video-y += driver/variant/iris4/src/msm_vidc_buffer_iris4.o driver/variant/iris4/src/msm_vidc_bus_iris4.o driver/variant/iris4/src/msm_vidc_clock_iris4.o driver/variant/iris4/src/msm_vidc_power_iris4.o driver/variant/iris4/src/msm_vidc_iris4.o \
+	driver/platform/canoe/src/msm_vidc_canoe.o driver/platform/alor/src/msm_vidc_alor.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_SERAPH)),)
+msm_video-y += driver/variant/iris4/src/msm_vidc_buffer_iris4.o driver/variant/iris4/src/msm_vidc_bus_iris4.o driver/variant/iris4/src/msm_vidc_clock_iris4.o driver/variant/iris4/src/msm_vidc_power_iris4.o driver/variant/iris4/src/msm_vidc_iris4.o \
+	driver/platform/seraph/src/msm_vidc_seraph.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_MINIDUMP)),)
+msm_video-y += driver/vidc/src/msm_vidc_md.o
+endif
+CFLAGS_driver/vidc/src/msm_vidc_v4l2.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_vb2.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vdec.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_venc.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_driver.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_state.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_control.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_buffer.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_power.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_probe.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/resources.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/resources_ext.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/firmware.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_debug.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_memory.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_memory_ext.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_fence.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/msm_vidc_synx.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/venus_hfi.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/venus_hfi_queue.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/hfi_packet.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/venus_hfi_response.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/platform/common/src/msm_vidc_platform.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/common/src
+CFLAGS_driver/platform/common/src/msm_vidc_platform_ext.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/common/src
+CFLAGS_driver/variant/common/src/msm_vidc_variant.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/common/src
+CFLAGS_driver/variant/iris3/src/msm_vidc_buffer_iris3.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/msm_vidc_bus_iris3.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/msm_vidc_clock_iris3.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/msm_vidc_power_iris3.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/msm_vidc_iris3.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/platform/x1e80100/src/msm_vidc_x1e80100.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/x1e80100/src
+CFLAGS_driver/platform/niobe/src/msm_vidc_niobe.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/niobe/src
+CFLAGS_driver/variant/iris33/src/msm_vidc_buffer_iris33.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/msm_vidc_bus_iris33.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/msm_vidc_clock_iris33.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/msm_vidc_power_iris33.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/msm_vidc_iris33.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/platform/pineapple/src/msm_vidc_pineapple.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/pineapple/src
+CFLAGS_driver/variant/iris35/src/msm_vidc_buffer_iris35.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/msm_vidc_bus_iris35.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/msm_vidc_clock_iris35.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/msm_vidc_power_iris35.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/msm_vidc_iris35.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/platform/sun/src/msm_vidc_sun.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/sun/src
+CFLAGS_driver/variant/iris4/src/msm_vidc_buffer_iris4.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/msm_vidc_bus_iris4.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/msm_vidc_clock_iris4.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/msm_vidc_power_iris4.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/msm_vidc_iris4.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/platform/canoe/src/msm_vidc_canoe.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/canoe/src
+CFLAGS_driver/platform/alor/src/msm_vidc_alor.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/alor/src
+CFLAGS_driver/platform/seraph/src/msm_vidc_seraph.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/platform/seraph/src
+CFLAGS_driver/vidc/src/msm_vidc_md.o += $(canoe_msm_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+
+canoe_video_cflags := -I$(srctree)/techpack/video -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(srctree)/techpack/video/include/uapi/vidc -I$(srctree)/techpack/video/driver/platform/x1e80100/inc -I$(srctree)/techpack/video/driver/platform/niobe/inc -I$(srctree)/techpack/video/driver/variant/iris3/inc -I$(srctree)/techpack/video/driver/platform/pineapple/inc \
+	-I$(srctree)/techpack/video/driver/platform/sun/inc -I$(srctree)/techpack/video/driver/platform/canoe/inc -I$(srctree)/techpack/video/driver/platform/seraph/inc -I$(srctree)/techpack/video/driver/platform/alor/inc -I$(srctree)/techpack/video/driver/variant/iris33/inc \
+	-I$(srctree)/techpack/video/driver/variant/iris35/inc -I$(srctree)/techpack/video/driver/variant/iris4/inc -I$(srctree)/techpack/video/driver/vidc/inc -I$(srctree)/techpack/video/driver/variant/common/inc -I$(srctree)/techpack/video/driver/platform/common/inc \
+	-I$(srctree)/techpack/mm/config -I$(srctree)/techpack/mm/hw_fence/include -I$(srctree)/techpack/mm/sync_fence/include -I$(srctree)/techpack/mm/msm_ext_display/include -I$(srctree)/techpack/mm/hfi_core/inc \
+	-I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -I$(srctree)/techpack/mmrm/config -I$(srctree)/techpack/mmrm/driver/src \
+	-DCONFIG_MSM_MMRM -DCONFIG_MSM_VIDC_ANDROID -DCONFIG_MSM_VIDC_MINIDUMP -DCONFIG_MSM_VIDC_CANOE
+
+obj-$(CONFIG_CANOE_VIDEO) += video.o
+video-y := driver/vidc/src/video_msm_vidc_v4l2_38d12.o driver/vidc/src/video_msm_vidc_vb2_33c3f.o driver/vidc/src/video_msm_vidc_d0dcf.o driver/vidc/src/video_msm_vdec_983e6.o driver/vidc/src/video_msm_venc_e527a.o \
+	driver/vidc/src/video_msm_vidc_driver_0ad07.o driver/vidc/src/video_msm_vidc_state_df2e3.o driver/vidc/src/video_msm_vidc_control_4aebe.o driver/vidc/src/video_msm_vidc_buffer_c3c8b.o driver/vidc/src/video_msm_vidc_power_d4b0c.o \
+	driver/vidc/src/video_msm_vidc_probe_431d3.o driver/vidc/src/video_resources_58f11.o driver/vidc/src/video_firmware_f71f1.o driver/vidc/src/video_msm_vidc_debug_f45b1.o driver/vidc/src/video_msm_vidc_memory_a6369.o \
+	driver/vidc/src/video_msm_vidc_fence_65791.o driver/vidc/src/video_venus_hfi_b6500.o driver/vidc/src/video_venus_hfi_queue_48945.o driver/vidc/src/video_hfi_packet_08536.o driver/vidc/src/video_venus_hfi_response_7c04a.o \
+	driver/platform/common/src/video_msm_vidc_platform_5c70c.o driver/variant/common/src/video_msm_vidc_variant_2488a.o
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_X1E80100)),)
+video-y += driver/platform/x1e80100/src/x1e80100.o driver/variant/iris3/src/video_msm_vidc_buffer_iris3_38b8f.o driver/variant/iris3/src/video_msm_vidc_power_iris3_3610f.o driver/variant/iris3/src/video_msm_vidc_bus_iris3_f6142.o driver/variant/iris3/src/video_msm_vidc_clock_iris3_eafd9.o \
+	driver/variant/iris3/src/video_msm_vidc_iris3_3939c.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_NIOBE)),)
+video-y += driver/platform/niobe/src/niobe.o driver/variant/iris3/src/video_msm_vidc_buffer_iris3_38b8f.o driver/variant/iris3/src/video_msm_vidc_power_iris3_3610f.o driver/variant/iris3/src/video_msm_vidc_bus_iris3_f6142.o driver/variant/iris3/src/video_msm_vidc_clock_iris3_eafd9.o \
+	driver/variant/iris3/src/video_msm_vidc_iris3_3939c.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_PINEAPPLE)),)
+video-y += driver/platform/pineapple/src/pineapple.o driver/variant/iris33/src/video_msm_vidc_buffer_iris33_07842.o driver/variant/iris33/src/video_msm_vidc_power_iris33_640e1.o driver/variant/iris33/src/video_msm_vidc_bus_iris33_206ad.o driver/variant/iris33/src/video_msm_vidc_clock_iris33_a7c77.o \
+	driver/variant/iris33/src/video_msm_vidc_iris33_46676.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_SUN)),)
+video-y += driver/platform/sun/src/sun.o driver/variant/iris35/src/video_msm_vidc_buffer_iris35_d2bd1.o driver/variant/iris35/src/video_msm_vidc_power_iris35_3f285.o driver/variant/iris35/src/video_msm_vidc_bus_iris35_b49c6.o driver/variant/iris35/src/video_msm_vidc_clock_iris35_26557.o \
+	driver/variant/iris35/src/video_msm_vidc_iris35_670d2.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_CANOE)),)
+video-y += driver/platform/canoe/src/canoe.o driver/platform/alor/src/alor.o driver/variant/iris4/src/video_msm_vidc_buffer_iris4_2fc48.o driver/variant/iris4/src/video_msm_vidc_power_iris4_698c3.o driver/variant/iris4/src/video_msm_vidc_bus_iris4_5cbfb.o \
+	driver/variant/iris4/src/video_msm_vidc_clock_iris4_e0854.o driver/variant/iris4/src/video_msm_vidc_iris4_e6c38.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_SERAPH)),)
+video-y += driver/platform/seraph/src/seraph.o driver/variant/iris4/src/video_msm_vidc_buffer_iris4_2fc48.o driver/variant/iris4/src/video_msm_vidc_power_iris4_698c3.o driver/variant/iris4/src/video_msm_vidc_bus_iris4_5cbfb.o driver/variant/iris4/src/video_msm_vidc_clock_iris4_e0854.o \
+	driver/variant/iris4/src/video_msm_vidc_iris4_e6c38.o
+endif
+ifneq ($(filter y m,$(CONFIG_MSM_VIDC_MINIDUMP)),)
+video-y += driver/vidc/src/video_msm_vidc_md_e767f.o
+endif
+CFLAGS_driver/vidc/src/video_msm_vidc_v4l2_38d12.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_vb2_33c3f.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_d0dcf.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vdec_983e6.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_venc_e527a.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_driver_0ad07.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_state_df2e3.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_control_4aebe.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_buffer_c3c8b.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_power_d4b0c.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_probe_431d3.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_resources_58f11.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_firmware_f71f1.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_debug_f45b1.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_memory_a6369.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_msm_vidc_fence_65791.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_venus_hfi_b6500.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_venus_hfi_queue_48945.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_hfi_packet_08536.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/vidc/src/video_venus_hfi_response_7c04a.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src
+CFLAGS_driver/platform/common/src/video_msm_vidc_platform_5c70c.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/common/src
+CFLAGS_driver/variant/common/src/video_msm_vidc_variant_2488a.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/common/src
+CFLAGS_driver/platform/x1e80100/src/x1e80100.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/x1e80100/src
+CFLAGS_driver/variant/iris3/src/video_msm_vidc_buffer_iris3_38b8f.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/video_msm_vidc_power_iris3_3610f.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/video_msm_vidc_bus_iris3_f6142.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/video_msm_vidc_clock_iris3_eafd9.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/variant/iris3/src/video_msm_vidc_iris3_3939c.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris3/src
+CFLAGS_driver/platform/niobe/src/niobe.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/niobe/src
+CFLAGS_driver/platform/pineapple/src/pineapple.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/pineapple/src
+CFLAGS_driver/variant/iris33/src/video_msm_vidc_buffer_iris33_07842.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/video_msm_vidc_power_iris33_640e1.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/video_msm_vidc_bus_iris33_206ad.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/video_msm_vidc_clock_iris33_a7c77.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/variant/iris33/src/video_msm_vidc_iris33_46676.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris33/src
+CFLAGS_driver/platform/sun/src/sun.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/sun/src
+CFLAGS_driver/variant/iris35/src/video_msm_vidc_buffer_iris35_d2bd1.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/video_msm_vidc_power_iris35_3f285.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/video_msm_vidc_bus_iris35_b49c6.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/video_msm_vidc_clock_iris35_26557.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/variant/iris35/src/video_msm_vidc_iris35_670d2.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris35/src
+CFLAGS_driver/platform/canoe/src/canoe.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/canoe/src
+CFLAGS_driver/platform/alor/src/alor.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/alor/src
+CFLAGS_driver/variant/iris4/src/video_msm_vidc_buffer_iris4_2fc48.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/video_msm_vidc_power_iris4_698c3.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/video_msm_vidc_bus_iris4_5cbfb.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/video_msm_vidc_clock_iris4_e0854.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/variant/iris4/src/video_msm_vidc_iris4_e6c38.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/variant/iris4/src
+CFLAGS_driver/platform/seraph/src/seraph.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/platform/seraph/src
+CFLAGS_driver/vidc/src/video_msm_vidc_md_e767f.o += $(canoe_video_cflags) -I$(srctree)/techpack/video/driver/vidc/src

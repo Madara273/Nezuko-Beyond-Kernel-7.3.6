@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/codecs/aw87xxx_2.x.0"
+	depends on ARCH_CANOE
+
+config CANOE_SND_SOC_AW87XXX
+	tristate "snd-soc-aw87xxx.ko"
+	help
+	  Build the Canoe snd-soc-aw87xxx.ko source module.
+
+endmenu

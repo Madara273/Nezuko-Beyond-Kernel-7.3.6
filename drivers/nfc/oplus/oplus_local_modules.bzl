@@ -21,7 +21,7 @@ def define_oplus_local_modules():
         ]),
         includes = ["."],
         ko_deps = [
-            "//vendor/oplus/kernel/nfc:oplus_network_nfc_i2c",
+            "//drivers/nfc/oplus:oplus_network_nfc_i2c",
         ],
     )
     define_oplus_ddk_module(
@@ -43,7 +43,7 @@ def define_oplus_local_modules():
             ]
         else :
             ko_deps = [
-                     "//vendor/oplus/kernel/boot:oplus_bsp_bootmode",
+                     "//drivers/soc/oplus/system:oplus_bsp_bootmode",
                      "//soc-repo:{}/drivers/pinctrl/qcom/pinctrl-msm".format(tv),
             ]
     else :
@@ -68,7 +68,7 @@ def define_oplus_local_modules():
             ]
         else :
             ko_deps_oplus_nfc = [
-                     "//vendor/oplus/kernel/boot:oplus_bsp_boot_projectinfo",
+                     "//drivers/soc/oplus/system:oplus_bsp_boot_projectinfo",
             ]
     else :
        ko_deps_oplus_nfc = []

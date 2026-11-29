@@ -89,11 +89,11 @@ module_entry(
         ],
     },
     deps = [
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/synx-kernel:%b_modules",
-            "//vendor/qcom/opensource/mm-drivers/hw_fence:%b_msm_hw_fence",
-            "//vendor/qcom/opensource/mmrm-driver:%b_mmrm_driver",
+            "//techpack/mm:mm_drivers_headers",
+            "//drivers/soc/qcom/synx:synx_headers",
+            "//drivers/soc/qcom/synx:%b_modules",
+            "//techpack/mm/hw_fence:%b_msm_hw_fence",
+            "//techpack/mmrm:%b_mmrm_driver",
         ],
 )
 
@@ -178,10 +178,10 @@ module_entry(
         ],
     },
     deps = [
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/synx-kernel:%b_modules",
-            "//vendor/qcom/opensource/mm-drivers/hw_fence:%b_msm_hw_fence",
-            "//vendor/qcom/opensource/mmrm-driver:%b_mmrm_driver",
+            "//techpack/mm:mm_drivers_headers",
+            "//drivers/soc/qcom/synx:synx_headers",
+            "//drivers/soc/qcom/synx:%b_modules",
+            "//techpack/mm/hw_fence:%b_msm_hw_fence",
+            "//techpack/mmrm:%b_mmrm_driver",
         ],
 )

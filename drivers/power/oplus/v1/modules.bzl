@@ -95,15 +95,15 @@ conditional_ko_deps = {
     },
     "CONFIG_DISABLE_OPLUS_FUNCTION": {
         False: [
-            "//vendor/oplus/kernel/device_info/device_info/bazel:device_info",
-            "//vendor/oplus/kernel/boot:oplus_bsp_bootmode",
-            "//vendor/oplus/kernel/boot:oplus_bsp_boot_projectinfo",
-            "//vendor/oplus/kernel/touchpanel/kernelFwUpdate/bazel:oplus_bsp_fw_update",
+            "//drivers/soc/oplus/device_info/device_info/bazel:device_info",
+            "//drivers/soc/oplus/system:oplus_bsp_bootmode",
+            "//drivers/soc/oplus/system:oplus_bsp_boot_projectinfo",
+            "//drivers/input/touchscreen/oplus/kernelFwUpdate/bazel:oplus_bsp_fw_update",
         ],
     },
     "CONFIG_OPLUS_FEATURE_FEEDBACK": {
         True: [
-             "//vendor/oplus/kernel/dft/bazel:oplus_bsp_dft_kernel_fb",
+             "//drivers/soc/oplus/dft/bazel:oplus_bsp_dft_kernel_fb",
         ],
     },
 }
@@ -126,7 +126,7 @@ conditional_hdr_deps = {
     },
     "CONFIG_DISABLE_OPLUS_FUNCTION": {
         False: [
-            "//vendor/oplus/kernel/touchpanel/kernelFwUpdate/bazel:oplus_bsp_fw_update_headers",
+            "//drivers/input/touchscreen/oplus/kernelFwUpdate/bazel:oplus_bsp_fw_update_headers",
         ],
     },
 }

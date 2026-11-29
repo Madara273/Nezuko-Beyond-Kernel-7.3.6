@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/device_info/magnetic_cover"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_MAGCVR_AK09973
+	tristate "oplus_magcvr_ak09973.ko"
+	help
+	  Build the Canoe oplus_magcvr_ak09973.ko source module.
+
+config CANOE_OPLUS_MAGCVR_MKH100A
+	tristate "oplus_magcvr_mkh100a.ko"
+	help
+	  Build the Canoe oplus_magcvr_mkh100a.ko source module.
+
+config CANOE_OPLUS_MAGCVR_MXM1120
+	tristate "oplus_magcvr_mxm1120.ko"
+	help
+	  Build the Canoe oplus_magcvr_mxm1120.ko source module.
+
+config CANOE_OPLUS_MAGNETIC_COVER
+	tristate "oplus_magnetic_cover.ko"
+	help
+	  Build the Canoe oplus_magnetic_cover.ko source module.
+
+endmenu

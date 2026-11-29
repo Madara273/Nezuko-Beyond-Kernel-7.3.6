@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/sensor/pseudo-sensor"
+	depends on ARCH_CANOE
+
+config CANOE_PSEUDO_SENSOR
+	tristate "pseudo_sensor.ko"
+	help
+	  Build the Canoe pseudo_sensor.ko source module.
+
+endmenu

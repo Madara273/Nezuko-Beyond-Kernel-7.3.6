@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_oplus_bsp_zstdn_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_ZSTDN) += oplus_bsp_zstdn.o
+oplus_bsp_zstdn-y := common/debug.o common/entropy_common.o common/error_private.o common/fse_decompress.o common/zstd_common.o \
+	compress/fse_compress.o compress/hist.o compress/huf_compress.o compress/zstd_compress.o compress/zstd_compress_literals.o \
+	compress/zstd_compress_sequences.o compress/zstd_compress_superblock.o compress/zstd_double_fast.o compress/zstd_fast.o compress/zstd_lazy.o \
+	compress/zstd_ldm.o compress/zstd_opt.o crypto_zstd.o decompress/huf_decompress.o decompress/zstd_ddict.o \
+	decompress/zstd_decompress.o decompress/zstd_decompress_block.o xxhash.o zstd_compress_module.o zstd_decompress_module.o
+CFLAGS_common/debug.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/common
+CFLAGS_common/entropy_common.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/common
+CFLAGS_common/error_private.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/common
+CFLAGS_common/fse_decompress.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/common
+CFLAGS_common/zstd_common.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/common
+CFLAGS_compress/fse_compress.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/hist.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/huf_compress.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_compress.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_compress_literals.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_compress_sequences.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_compress_superblock.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_double_fast.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_fast.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_lazy.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_ldm.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_compress/zstd_opt.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/compress
+CFLAGS_crypto_zstd.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd
+CFLAGS_decompress/huf_decompress.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/decompress
+CFLAGS_decompress/zstd_ddict.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/decompress
+CFLAGS_decompress/zstd_decompress.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/decompress
+CFLAGS_decompress/zstd_decompress_block.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd/decompress
+CFLAGS_xxhash.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd
+CFLAGS_zstd_compress_module.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd
+CFLAGS_zstd_decompress_module.o += $(canoe_oplus_bsp_zstdn_cflags) -I$(srctree)/drivers/block/zram/oplus/zstd

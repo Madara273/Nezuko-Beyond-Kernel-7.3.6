@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/securemsm_tests/tornado_mod"
+	depends on ARCH_CANOE
+
+config CANOE_TORNADO_MOD
+	tristate "tornado_mod.ko"
+	help
+	  Build the Canoe tornado_mod.ko source module.
+
+endmenu

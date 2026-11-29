@@ -54,6 +54,6 @@ def define_oplus_game_opt_local_modules():
         config = ddk_config,
         copts = copts,
         ko_deps = ko_deps,
-        header_deps = ["//vendor/oplus/kernel/cpu:config_headers"],
+        header_deps = ["//kernel/sched/oplus:config_headers"],
         local_defines = [],
     )

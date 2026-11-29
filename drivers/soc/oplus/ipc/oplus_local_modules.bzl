@@ -14,7 +14,7 @@ def define_oplus_local_modules():
         ]),
         includes = ["."],
         local_defines = ["CONFIG_OPLUS_BINDER_STRATEGY"],
-        ko_deps = ["//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist"],
+        ko_deps = ["//kernel/sched/oplus:oplus_bsp_sched_assist"],
     )
 
     ddk_headers(

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/bluetooth/qcom/pwr"
+	depends on ARCH_CANOE
+
+config MSM_BT_POWER
+	tristate "btpower.ko"
+	help
+	  Build the Canoe btpower.ko source module.
+
+endmenu

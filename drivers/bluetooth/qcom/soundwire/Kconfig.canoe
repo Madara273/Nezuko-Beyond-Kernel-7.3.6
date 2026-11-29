@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/bluetooth/qcom/soundwire"
+	depends on ARCH_CANOE
+
+config BTFM_SWR
+	tristate "bt_fm_swr.ko"
+	help
+	  Build the Canoe bt_fm_swr.ko source module.
+
+endmenu

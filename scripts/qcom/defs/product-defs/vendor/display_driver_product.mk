@@ -1,1 +1,1 @@
-../../../opensource/display-drivers/display_driver_product.mk
+../../../../../techpack/display/display_driver_product.mk

@@ -1,1 +1,1 @@
-../../../opensource/datarmnet/datarmnet_dlkm_vendor_product.mk
+../../../../../techpack/datarmnet/datarmnet_dlkm_vendor_product.mk

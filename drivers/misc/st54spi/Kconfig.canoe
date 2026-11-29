@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/misc/st54spi"
+	depends on ARCH_CANOE
+
+config CANOE_STM_ST54SE_GPIO
+	tristate "stm_st54se_gpio.ko"
+	help
+	  Build the Canoe stm_st54se_gpio.ko source module.
+
+endmenu

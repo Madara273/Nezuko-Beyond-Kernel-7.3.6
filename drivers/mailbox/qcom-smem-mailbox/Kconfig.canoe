@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/mailbox/qcom-smem-mailbox"
+	depends on ARCH_CANOE
+
+config CANOE_SMEM_MAILBOX
+	tristate "smem-mailbox.ko"
+	help
+	  Build the Canoe smem-mailbox.ko source module.
+
+endmenu

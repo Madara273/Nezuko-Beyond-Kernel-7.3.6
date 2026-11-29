@@ -1,1 +1,1 @@
-../../../opensource/spu-kernel/spu_driver_product.mk
+../../../../../drivers/soc/qcom/spu/spu_driver_product.mk

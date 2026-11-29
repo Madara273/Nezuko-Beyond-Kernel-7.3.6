@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/asoc/codecs/wsa884x"
+	depends on ARCH_CANOE
+
+config CANOE_WSA884X_DLKM
+	tristate "wsa884x_dlkm.ko"
+	help
+	  Build the Canoe wsa884x_dlkm.ko source module.
+
+endmenu

@@ -1,1 +1,1 @@
-../../../opensource/dataipa/dataipa_dlkm_vendor_product.mk
+../../../../../techpack/dataipa/dataipa_dlkm_vendor_product.mk

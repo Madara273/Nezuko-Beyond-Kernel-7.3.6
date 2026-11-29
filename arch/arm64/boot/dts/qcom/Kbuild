@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+ifeq ($(CONFIG_ARCH_CANOE),y)
+export DTC_INCLUDE := $(srctree)/include $(srctree)/techpack/audio/include $(srctree)/arch/arm64/boot/dts/qcom/platform
+export DTC_FLAGS := $(DTC_FLAGS) -@
+subdir-y += platform audio display camera video graphics eva mm mmrm dsp synx bt data nfc eSE wlan display-proprietary mm-proprietary
+else
+include $(src)/Makefile
+endif

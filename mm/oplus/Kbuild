@@ -1,0 +1,256 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_oplus_bsp_dynamic_readahead_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-DCONFIG_OPLUS_FEATURE_DYNAMIC_READAHEAD
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_DYNAMIC_READAHEAD) += oplus_bsp_dynamic_readahead.o
+oplus_bsp_dynamic_readahead-y := dynamic_readahead/dynamic_readahead.o
+CFLAGS_dynamic_readahead/dynamic_readahead.o += $(canoe_oplus_bsp_dynamic_readahead_cflags) -I$(srctree)/mm/oplus/dynamic_readahead
+
+canoe_oplus_bsp_kshrink_slabd_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_KSHRINK_SLABD) += oplus_bsp_kshrink_slabd.o
+oplus_bsp_kshrink_slabd-y := async_reclaim_opt/kshrink_slabd/kshrink_slabd.o
+CFLAGS_async_reclaim_opt/kshrink_slabd/kshrink_slabd.o += $(canoe_oplus_bsp_kshrink_slabd_cflags) -I$(srctree)/mm/oplus/async_reclaim_opt/kshrink_slabd
+
+canoe_oplus_bsp_kswapd_opt_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-DCONFIG_OPLUS_FEATURE_KSWAPD_OPT -DCONFIG_COSTLY_ALLOC_MASK_RECLAIM
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_KSWAPD_OPT) += oplus_bsp_kswapd_opt.o
+oplus_bsp_kswapd_opt-y := kswapd_opt/kswapd_opt.o
+canoe_oplus_bsp_kswapd_opt_cflags += -DCONFIG_QCOM_ALLOC_MASK_RECLAIM
+CFLAGS_kswapd_opt/kswapd_opt.o += $(canoe_oplus_bsp_kswapd_opt_cflags) -I$(srctree)/mm/oplus/kswapd_opt
+
+canoe_oplus_bsp_memleak_detect_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_MEMLEAK_DETECT) += oplus_bsp_memleak_detect.o
+oplus_bsp_memleak_detect-y := memleak_detect/memleak_debug_stackdepot.o memleak_detect/slub_track.o memleak_detect/vmalloc_track.o
+CFLAGS_memleak_detect/memleak_debug_stackdepot.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
+CFLAGS_memleak_detect/slub_track.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
+CFLAGS_memleak_detect/vmalloc_track.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
+
+canoe_oplus_bsp_mglru_opt_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-DCONFIG_OPLUS_FEATURE_MGLRU_OPT
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_MGLRU_OPT) += oplus_bsp_mglru_opt.o
+oplus_bsp_mglru_opt-y := mglru_opt/mglru_opt.o
+CFLAGS_mglru_opt/mglru_opt.o += $(canoe_oplus_bsp_mglru_opt_cflags) -I$(srctree)/mm/oplus/mglru_opt
+
+canoe_oplus_bsp_mm_osvelte_cflags := -I$(srctree)/mm/oplus -I$(srctree)/mm/oplus/mm_osvelte -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DCONFIG_OPLUS_FEATURE_MM_BOOSTPOOL
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_MM_OSVELTE) += oplus_bsp_mm_osvelte.o
+oplus_bsp_mm_osvelte-y := mm_osvelte/common.o mm_osvelte/hooks.o mm_osvelte/logger.o mm_osvelte/lowmem-dbg.o mm_osvelte/mm-config.o \
+	mm_osvelte/proc-memstat.o mm_osvelte/sys-ashmem.o mm_osvelte/sys-dmabuf.o mm_osvelte/sys-memstat.o mm_osvelte/vsprintf-dup.o
+canoe_oplus_bsp_mm_osvelte_cflags += -DCONFIG_OPLUS_VENDOR_QCOM
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_bsp_mm_osvelte_cflags += -DCONFIG_OPLUS_VENDOR_MTK
+endif
+CFLAGS_mm_osvelte/common.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/hooks.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/logger.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/lowmem-dbg.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/mm-config.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/proc-memstat.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/sys-ashmem.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/sys-dmabuf.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/sys-memstat.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+CFLAGS_mm_osvelte/vsprintf-dup.o += $(canoe_oplus_bsp_mm_osvelte_cflags) -I$(srctree)/mm/oplus/mm_osvelte
+
+canoe_oplus_bsp_pcppages_opt_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_PCPPAGES_OPT) += oplus_bsp_pcppages_opt.o
+oplus_bsp_pcppages_opt-y := async_reclaim_opt/pcppages_opt/pcppages_opt.o
+CFLAGS_async_reclaim_opt/pcppages_opt/pcppages_opt.o += $(canoe_oplus_bsp_pcppages_opt_cflags) -I$(srctree)/mm/oplus/async_reclaim_opt/pcppages_opt
+
+canoe_oplus_bsp_proactive_compact_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_PROACTIVE_COMPACT) += oplus_bsp_proactive_compact.o
+oplus_bsp_proactive_compact-y := proactive_compact/proactive_compact.o
+CFLAGS_proactive_compact/proactive_compact.o += $(canoe_oplus_bsp_proactive_compact_cflags) -I$(srctree)/mm/oplus/proactive_compact
+
+canoe_oplus_bsp_sigkill_diagnosis_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_SIGKILL_DIAGNOSIS) += oplus_bsp_sigkill_diagnosis.o
+oplus_bsp_sigkill_diagnosis-y := sigkill_diagnosis/sigkill_diagnosis.o
+CFLAGS_sigkill_diagnosis/sigkill_diagnosis.o += $(canoe_oplus_bsp_sigkill_diagnosis_cflags) -I$(srctree)/mm/oplus/sigkill_diagnosis
+
+canoe_oplus_bsp_uxmem_opt_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-DCONFIG_OPLUS_FEATURE_UXMEM_OPT
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_UXMEM_OPT) += oplus_bsp_uxmem_opt.o
+oplus_bsp_uxmem_opt-y := uxmem_opt/uxmem_opt.o
+CFLAGS_uxmem_opt/uxmem_opt.o += $(canoe_oplus_bsp_uxmem_opt_cflags) -I$(srctree)/mm/oplus/uxmem_opt
+
+canoe_oplus_bsp_zram_opt_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-DCONFIG_DYNAMIC_TUNING_SWAPPINESS -DCONFIG_OPLUS_BALANCE_ANON_FILE_RECLAIM -DCONFIG_HYBRIDSWAP_SWAPD -DCONFIG_OPLUS_EXTRA_FREE_KBYTES
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_ZRAM_OPT) += oplus_bsp_zram_opt.o
+oplus_bsp_zram_opt-y := zram_opt/zram_opt.o
+CFLAGS_zram_opt/zram_opt.o += $(canoe_oplus_bsp_zram_opt_cflags) -I$(srctree)/mm/oplus/zram_opt
+
+canoe_oplus_bsp_zstdn_o_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
+	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
+	-I$(srctree)/mm/oplus/process_reclaim -I$(srctree)/mm/oplus/thp_zsmalloc -I$(srctree)/mm/oplus/uxmem_opt -I$(srctree)/mm/oplus/zstd_o/common -I$(srctree)/mm/oplus/zstd_o/compress \
+	-I$(srctree)/mm/oplus/zstd_o/decompress -I$(srctree)/mm/oplus/zstd_o -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_ZSTDN_O) += oplus_bsp_zstdn_o.o
+oplus_bsp_zstdn_o-y := zstd_o/common/debug.o zstd_o/common/entropy_common.o zstd_o/common/error_private.o zstd_o/common/fse_decompress.o zstd_o/common/zstd_common.o \
+	zstd_o/compress/fse_compress.o zstd_o/compress/hist.o zstd_o/compress/huf_compress.o zstd_o/compress/zstd_compress.o zstd_o/compress/zstd_compress_literals.o \
+	zstd_o/compress/zstd_compress_sequences.o zstd_o/compress/zstd_compress_superblock.o zstd_o/compress/zstd_double_fast.o zstd_o/compress/zstd_fast.o zstd_o/compress/zstd_lazy.o \
+	zstd_o/compress/zstd_ldm.o zstd_o/compress/zstd_opt.o zstd_o/crypto_zstd.o zstd_o/decompress/huf_decompress.o zstd_o/decompress/zstd_ddict.o \
+	zstd_o/decompress/zstd_decompress.o zstd_o/decompress/zstd_decompress_block.o zstd_o/xxhash.o zstd_o/zstd_compress_module.o zstd_o/zstd_decompress_module.o
+CFLAGS_zstd_o/common/debug.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/common
+CFLAGS_zstd_o/common/entropy_common.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/common
+CFLAGS_zstd_o/common/error_private.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/common
+CFLAGS_zstd_o/common/fse_decompress.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/common
+CFLAGS_zstd_o/common/zstd_common.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/common
+CFLAGS_zstd_o/compress/fse_compress.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/hist.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/huf_compress.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_compress.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_compress_literals.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_compress_sequences.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_compress_superblock.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_double_fast.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_fast.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_lazy.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_ldm.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/compress/zstd_opt.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/compress
+CFLAGS_zstd_o/crypto_zstd.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o
+CFLAGS_zstd_o/decompress/huf_decompress.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/decompress
+CFLAGS_zstd_o/decompress/zstd_ddict.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/decompress
+CFLAGS_zstd_o/decompress/zstd_decompress.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/decompress
+CFLAGS_zstd_o/decompress/zstd_decompress_block.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o/decompress
+CFLAGS_zstd_o/xxhash.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o
+CFLAGS_zstd_o/zstd_compress_module.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o
+CFLAGS_zstd_o/zstd_decompress_module.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o

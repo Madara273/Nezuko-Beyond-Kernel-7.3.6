@@ -165,3 +165,5 @@ config ZSMALLOC_NO_ZONE_NORMAL
 	  To prevent ZRAM from depleting the ZONE_NOMRAL memory when it fallsback,
 	  this feature stops zram from allocating any memory from the normal zone.
 	  if unsure, say No here.
+
+source "drivers/block/zram/Kconfig.canoe"

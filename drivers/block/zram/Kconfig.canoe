@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config CANOE_ZRAM
+	tristate "Canoe platform compressed RAM block device"
+	depends on ARCH_CANOE && ZRAM
+
+config HYBRIDSWAP
+	bool "Canoe hybrid swap"
+	depends on CANOE_ZRAM
+
+config HYBRIDSWAP_SWAPD
+	bool "Canoe hybrid swap daemon"
+	depends on HYBRIDSWAP
+
+config HYBRIDSWAP_CORE
+	bool "Canoe hybrid swap storage"
+	depends on HYBRIDSWAP
+
+config OPLUS_QPACE_RUS
+	bool "Canoe QPACE runtime settings"
+	depends on CANOE_ZRAM

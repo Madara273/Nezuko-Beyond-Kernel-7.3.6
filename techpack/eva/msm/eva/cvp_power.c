@@ -155,14 +155,14 @@ static int adjust_bw_freqs(unsigned int max_bw, unsigned int min_bw)
 	cvp_max_rate = tbl[tbl_size - 1].clock_rate;
 
 	aggregate_power_update(core, &nrt_pwr, &rt_pwr, cvp_max_rate);
-	dprintk(CVP_PWR, "PwrUpdate nrt %u %u rt %u %u\n",
+	dprintk(CVP_PWR, "PwrUpdate nrt %lu %lu rt %lu %lu\n",
 		nrt_pwr.core_sum, nrt_pwr.op_core_sum,
 		rt_pwr.core_sum, rt_pwr.op_core_sum);
 
 	core_sum = rt_pwr.core_sum + nrt_pwr.core_sum;
 
 	if (core_sum > cvp_max_rate) {
-		dprintk(CVP_WARN, "%s clk vote out of range %lld\n",
+		dprintk(CVP_WARN, "%s clk vote out of range %lu\n",
 			__func__, core_sum);
 		return -ENOTSUPP;
 	}
@@ -188,7 +188,7 @@ static int adjust_bw_freqs(unsigned int max_bw, unsigned int min_bw)
 	bw_sum = (bw_sum > max_bw) ? max_bw : bw_sum;
 	bw_sum = (bw_sum < min_bw) ? min_bw : bw_sum;
 
-	dprintk(CVP_PWR, "%s %lld %lld\n", __func__,
+	dprintk(CVP_PWR, "%s %lu %lu\n", __func__,
 		core_sum, bw_sum);
 
 	tmp = core->curr_freq;
@@ -260,7 +260,7 @@ int msm_cvp_update_power(struct msm_cvp_inst *inst)
 	rc = msm_cvp_set_clocks(core);
 	if (rc) {
 		dprintk(CVP_ERR,
-			"Failed to set clock rate %u %s: %d %s\n",
+			"Failed to set clock rate %lu %s: %d %s\n",
 			core->curr_freq, cl->name, rc, __func__);
 		core->curr_freq = core->orig_core_sum;
 		goto adjust_exit;

@@ -1,1 +1,1 @@
-../../../opensource/camera-kernel/board.mk
+../../../../../techpack/camera/board.mk

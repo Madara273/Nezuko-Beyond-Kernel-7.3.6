@@ -1,44 +1,15 @@
-ifeq ($(CONFIG_MSM_BT_POWER),m)
-KBUILD_CPPFLAGS += -DCONFIG_MSM_BT_POWER
-endif
+# SPDX-License-Identifier: GPL-2.0-only
 
-ifeq ($(CONFIG_BTFM_SLIM),m)
-KBUILD_CPPFLAGS += -DCONFIG_BTFM_SLIM
-endif
+obj-y += spi/
 
-ifeq ($(CONFIG_I2C_RTC6226_QCA),m)
-KBUILD_CPPFLAGS += -DCONFIG_I2C_RTC6226_QCA
-endif
+obj-y += pwr/
 
-ifeq ($(CONFIG_SLIM_BTFM_CODEC), m)
-KBUILD_CPPFLAGS += -DCONFIG_SLIM_BTFM_CODEC
-endif
+obj-y += slimbus/
 
-ifeq ($(CONFIG_BT_HW_SECURE_DISABLE), y)
-KBUILD_CPPFLAGS += -DCONFIG_BT_HW_SECURE_DISABLE
-endif
+obj-y += btfmcodec/
 
-ifeq ($(CONFIG_BTFM_SWR),m)
-KBUILD_CPPFLAGS += -DCONFIG_BTFM_SWR
-endif
+obj-y += thq-spi/
 
-ifeq ($(CONFIG_FMD_ENABLE), y)
-KBUILD_CPPFLAGS += -DCONFIG_FMD_ENABLE
-endif
+obj-y += soundwire/
 
-ifeq ($(CONFIG_SPI_CNSS_PROTO),m)
-KBUILD_CPPFLAGS += -DCONFIG_SPI_CNSS_PROTO
-endif
-
-ifeq ($(CONFIG_THQSPI_PROTO),m)
-KBUILD_CPPFLAGS += -DCONFIG_THQSPI_PROTO
-endif
-
-obj-$(CONFIG_MSM_BT_POWER) += pwr/
-obj-$(CONFIG_BTFM_SLIM) += slimbus/
-obj-$(CONFIG_I2C_RTC6226_QCA) += rtc6226/
-obj-$(CONFIG_BTFM_CODEC) += btfmcodec/
-obj-$(CONFIG_SLIM_BTFM_CODEC) += slimbus/
-obj-$(CONFIG_BTFM_SWR) += soundwire/
-obj-$(CONFIG_SPI_CNSS_PROTO) += spi/
-obj-$(CONFIG_THQSPI_PROTO) += thq-spi/
+obj-y += rtc6226/

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/radio/kernel"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_MDMFEATURE
+	tristate "oplus_mdmfeature.ko"
+	help
+	  Build the Canoe oplus_mdmfeature.ko source module.
+
+endmenu

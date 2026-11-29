@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/input/touchscreen/qcom"
+	depends on ARCH_CANOE
+
+config CANOE_ATMEL_MXT_TS
+	tristate "atmel_mxt_ts.ko"
+	help
+	  Build the Canoe atmel_mxt_ts.ko source module.
+
+config CANOE_GOODIX_TS
+	tristate "goodix_ts.ko"
+	help
+	  Build the Canoe goodix_ts.ko source module.
+
+config CANOE_QTS
+	tristate "qts.ko"
+	help
+	  Build the Canoe qts.ko source module.
+
+config CANOE_ST_FTS
+	tristate "st_fts.ko"
+	help
+	  Build the Canoe st_fts.ko source module.
+
+endmenu

@@ -1,1 +1,1 @@
-../../../../st/opensource/driver/nfc_kernel_dlkm_vendor_board.mk
+../../../../../drivers/nfc/st/nfc_kernel_dlkm_vendor_board.mk

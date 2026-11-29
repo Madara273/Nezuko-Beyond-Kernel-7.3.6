@@ -1,1 +1,1 @@
-../../../opensource/dsp-kernel/dsp_kernel_board.mk
+../../../../../drivers/soc/qcom/dsp/dsp_kernel_board.mk

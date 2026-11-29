@@ -20,7 +20,7 @@ LOCAL_MODULE_KO_DIRS := msm/msm-eva.ko
 
 ifeq ($(CONFIG_CAM_PRESIL), y)
 ifneq ($(TARGET_BOARD_PLATFORM),)
-LOCAL_MODULE_DDK_EXTRA_ARGS := "--//vendor/qcom/opensource/camera-kernel:project_name=$(TARGET_BOARD_PLATFORM)"
+LOCAL_MODULE_DDK_EXTRA_ARGS := "--//techpack/camera:project_name=$(TARGET_BOARD_PLATFORM)"
 endif
 endif
 

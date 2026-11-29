@@ -40,18 +40,18 @@ register_eva_module(
     ],
     config_deps = {
        "TARGET_SYNX_ENABLE": [
-          "//vendor/qcom/opensource/synx-kernel:synx_headers",
-           "//vendor/qcom/opensource/synx-kernel:%b_modules"
+          "//drivers/soc/qcom/synx:synx_headers",
+           "//drivers/soc/qcom/synx:%b_modules"
         ],
 	"TARGET_PRESIL_ENABLE": [
-            "//vendor/qcom/opensource/camera-kernel:camera_src_headers",
-	    "//vendor/qcom/opensource/camera-kernel:%b_camera",
+            "//techpack/camera:camera_src_headers",
+	    "//techpack/camera:%b_camera",
 	],
         "TARGET_DSP_ENABLE": [
-             "//vendor/qcom/opensource/dsp-kernel:%b_frpc-adsprpc"
+             "//drivers/soc/qcom/dsp:%b_frpc-adsprpc"
         ],
 	"TARGET_MMRM_ENABLE": [
-             "//vendor/qcom/opensource/mmrm-driver:%b_mmrm_driver"
+             "//techpack/mmrm:%b_mmrm_driver"
 	],
     },
 )

@@ -480,6 +480,8 @@ out_free_data:
 	return ret;
 }
 
+bool config_bug_on;
+
 #ifdef CONFIG_AIZEROFS_DEBUG_SYS_ABI
 #define AIZEROFS_ATTR(_name) \
 	static struct kobj_attribute _name##_attr = __ATTR_RW(_name)
@@ -603,8 +605,6 @@ static ssize_t drop_caches_store(struct kobject *kobj,
 	return err ? : len;
 }
 AIZEROFS_ATTR_WO(drop_caches);
-
-bool config_bug_on = false;
 
 static ssize_t bug_on_show(struct kobject *kobj,
 				struct kobj_attribute *attr, char *buf)
