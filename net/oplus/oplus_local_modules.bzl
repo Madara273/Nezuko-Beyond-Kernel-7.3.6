@@ -15,57 +15,7 @@ def define_oplus_local_modules():
     else :
         ko_oem_qmi_deps = []
 
-    define_oplus_ddk_module(
-        name = "oplus_network_data_module",
-        srcs = native.glob([
-            "**/*.h",
-            "data_module/data_main.c",
-            "data_module/comm_netlink/comm_netlink.c",
-            "data_module/comm_netlink/protobuf-c.c",
-            "data_module/proto-src/netlink_msg.pb-c.c",
-            "data_module/dpi/dpi_core.c",
-            "data_module/dpi/log_stream.c",
-            "data_module/dpi/tmgp_sgame.c",
-            "data_module/dpi/heytap_market.c",
-            "data_module/cls_dpi/cls_dpi.c",
-            "data_module/dpi/zoom.c",
-            "data_module/dpi/tencent_meeting.c",
-            "data_module/dpi/wechat.c",
-            "data_module/oplus_game_main_stream_monitor/oplus_game_main_stream_monitor.c",
-            "tmgp_sgame/wzry_stats.c",
-        ]),
-        includes = ["."],
-    )
 
-    define_oplus_ddk_module(
-        name = "oplus_network_linkpower_module",
-        conditional_srcs = {
-            "CONFIG_OPLUS_DDK_MTK" : {
-                True: [
-                    "linkpower_module/heartbeat_proxy/mediatek/heartbeat_proxy_mtk.c",
-                    "linkpower_module/heartbeat_proxy/mediatek/mipc_hashmap.c",
-                    "linkpower_module/heartbeat_proxy/mediatek/mipc_list.c",
-                    "linkpower_module/heartbeat_proxy/mediatek/mipc_msg.c",
-                    "linkpower_module/ccci_wakeup_hook/ccci_wakeup_hook.c"
-                ],
-                False: [
-                    "linkpower_module/heartbeat_proxy/qualcomm/heartbeat_proxy_qcom.c",
-                    "linkpower_module/qrtr_hook/qrtr_hook.c"
-                ],
-            }
-        },
-        srcs = native.glob([
-            "**/*.h",
-            "linkpower_module/linkpower_main.c",
-            "linkpower_module/linkpower_netlink/linkpower_netlink.c",
-            "linkpower_module/sk_pid_hook/sk_pid_hook.c",
-        ]),
-        conditional_defines = {
-            "mtk": ["MTK_PLATFORM", "MTK_CCCI_DEVICES"],
-            "qcom": ["QCOM_PLATFORM"],
-        },
-        includes = ["."],
-    )
 
     define_oplus_ddk_module(
         name = "oplus_network_app_monitor",
@@ -104,14 +54,6 @@ def define_oplus_local_modules():
         includes = ["."],
     )
 
-    define_oplus_ddk_module(
-        name = "oplus_network_score",
-        srcs = native.glob([
-            "**/*.h",
-            "oplus_score/oplus_score.c",
-        ]),
-        includes = ["."],
-    )
 
     define_oplus_ddk_module(
         name = "oplus_network_stats_calc",
@@ -122,26 +64,7 @@ def define_oplus_local_modules():
         includes = ["."],
     )
 
-    define_oplus_ddk_module(
-        name = "oplus_network_vnet",
-        srcs = native.glob([
-            "**/*.h",
-            "oplus_vnet/oplus_vnet.c",
-        ]),
-        includes = ["."],
-    )
 
-    define_oplus_ddk_module(
-        name = "oplus_network_rf_cable_monitor",
-        srcs = native.glob([
-            "**/*.h",
-            "oplus_rf_cable_monitor/oplus_rf_cable_monitor.c",
-        ]),
-        conditional_defines = {
-            "qcom":  ["QCOM_PLATFORM"],
-        },
-        includes = ["."],
-    )
 
     define_oplus_ddk_module(
         name = "oplus_network_oem_qmi",
@@ -186,19 +109,6 @@ def define_oplus_local_modules():
         includes = ["."],
     )
 
-    define_oplus_ddk_module(
-        name = "oplus_network_tuning",
-        srcs = native.glob([
-            "**/*.h",
-            "oplus_network_tuning/oplus_network_tuning.c",
-            "oplus_network_tuning/oplus_tcp_congest_control/oplus_bbr.c",
-            "oplus_network_tuning/oplus_tcp_congest_control/oplus_tcp_congest_control.c",
-            "oplus_network_tuning/oplus_tcp_congest_control/oplus_win_minmax.c",
-            "oplus_network_tuning/oplus_tcp_syn/oplus_tcp_syn.c",
-            "oplus_network_tuning/oplus_dev_check/oplus_dev_check.c"
-        ]),
-        includes = ["."],
-    )
 
     ddk_headers(
         name = "config_headers",
@@ -226,4 +136,117 @@ def define_oplus_local_modules():
             "oplus_network_sim_detect",
             "oplus_network_tuning",
         ],
+    )
+
+    # Restored SM8845 network providers and their consumers share one MODPOST.
+    define_oplus_ddk_module(
+        name = "oplus_bsp_ex_gpio",
+        srcs = ["oplus_bsp_ex_gpio/oplus_bsp_ex_gpio.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_icc_mcu",
+        srcs = ["oplus_icc_mcu/oplus_icc_mcu.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_702_satellite",
+        srcs = ["oplus_network_702_satellite/oplus_network_702_satellite.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_data_module",
+        srcs = ["oplus_network_data_module/data_main.c", "oplus_network_data_module/comm_netlink/comm_netlink.c", "oplus_network_data_module/comm_netlink/protobuf-c.c", "oplus_network_data_module/proto-src/netlink_msg.pb-c.c", "oplus_network_data_module/dpi/dpi_core.c", "oplus_network_data_module/dpi/log_stream.c", "oplus_network_data_module/dpi/tmgp_sgame.c", "oplus_network_data_module/dpi/heytap_market.c", "oplus_network_data_module/cls_dpi/cls_dpi.c", "oplus_network_data_module/dpi/recovered_apps.c", "oplus_network_data_module/dpi/dpi_packet_extensions.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_dns_cache",
+        srcs = ["oplus_network_dns_cache/oplus_network_dns_cache.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_dns_optimizer",
+        srcs = ["oplus_network_dns_optimizer/oplus_dns_optimizer_main.c", "oplus_network_dns_optimizer/oplus_dns_resolv.c", "oplus_network_dns_optimizer/oplus_dns_race.c", "oplus_network_dns_optimizer/oplus_dns_reserve.c", "oplus_network_dns_optimizer/oplus_dns_rtx.c", "oplus_network_dns_optimizer/oplus_dns_fast_retransmit.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_fast_bwe",
+        srcs = ["oplus_network_fast_bwe/oplus_network_fast_bwe.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_kernel_state_monitor",
+        srcs = ["oplus_network_kernel_state_monitor/oplus_network_kernel_state_monitor.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_linkpower_module",
+        srcs = ["oplus_network_linkpower_module/linkpower_main.c", "oplus_network_linkpower_module/linkpower_netlink/linkpower_netlink.c", "oplus_network_linkpower_module/sk_pid_hook/sk_pid_hook.c", "oplus_network_linkpower_module/sk_pid_hook/sk_lookup.c", "oplus_network_linkpower_module/force_proxy/force_proxy.c", "oplus_network_linkpower_module/audio_stream_control/audio_stream_control.c", "oplus_network_linkpower_module/system_state_monitor/system_state_monitor.c", "oplus_network_linkpower_module/data_wakeup_hook/data_wakeup_hook.c", "oplus_network_linkpower_module/heartbeat_proxy/qualcomm/heartbeat_proxy_qcom.c", "oplus_network_linkpower_module/qrtr_hook/qrtr_hook.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+        local_defines = ["QCOM_PLATFORM"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_rf_cable_monitor",
+        srcs = ["oplus_network_rf_cable_monitor/oplus_network_rf_cable_monitor.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_satellite",
+        srcs = ["oplus_network_satellite/oplus_network_satellite.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_satellite_hl7603",
+        srcs = ["oplus_network_satellite_hl7603/oplus_network_satellite_hl7603.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_satellite_rpc",
+        srcs = ["oplus_network_satellite_rpc/oplus_network_satellite_rpc.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_satellite_rsmc",
+        srcs = ["oplus_network_satellite_rsmc/rsmc_chiptype_select.c", "oplus_network_satellite_rsmc/x801/rsmc_device_x801.c", "oplus_network_satellite_rsmc/x801/rsmc_msg_loop_x801.c", "oplus_network_satellite_rsmc/x801/rsmc_spi_x801.c", "oplus_network_satellite_rsmc/x801/rsmc_start_x801.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_sched",
+        srcs = ["oplus_network_sched/oplus_network_sched.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_score",
+        srcs = ["oplus_network_score/oplus_score.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_sk_predict",
+        srcs = ["oplus_network_sk_predict/oplus_network_sk_predict.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_snapshot",
+        srcs = ["oplus_network_snapshot/oplus_network_snapshot.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_tcpdump_enhance",
+        srcs = ["oplus_network_tcpdump_enhance/oplus_network_tcpdump_enhance.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_tuning",
+        srcs = ["oplus_network_tuning/tuning_main.c", "oplus_network_tuning/oplus_tcp_congest_control/oplus_tcp_congest_control.c", "oplus_network_tuning/oplus_tcp_congest_control/oplus_bbr.c", "oplus_network_tuning/oplus_tcp_congest_control/oplus_cubic.c", "oplus_network_tuning/oplus_tcp_congest_control/oplus_win_minmax.c", "oplus_network_tuning/oplus_tcp_syn/oplus_tcp_syn.c", "oplus_network_tuning/oplus_dev_check/oplus_dev_check.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_vip_task",
+        srcs = ["oplus_network_vip_task/oplus_network_vip_task.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
+    )
+    define_oplus_ddk_module(
+        name = "oplus_network_vnet",
+        srcs = ["oplus_network_vnet/oplus_network_vnet.c"],
+        includes = [".", "oplus_network_data_module/include", "oplus_network_data_module/proto-src"],
     )

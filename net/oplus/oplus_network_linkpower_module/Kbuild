@@ -1,0 +1,4 @@
+ccflags-y += -DQCOM_PLATFORM
+obj-m += oplus_network_linkpower_module.o
+oplus_network_linkpower_module-y := linkpower_main.o linkpower_netlink/linkpower_netlink.o sk_pid_hook/sk_pid_hook.o sk_pid_hook/sk_lookup.o force_proxy/force_proxy.o audio_stream_control/audio_stream_control.o system_state_monitor/system_state_monitor.o data_wakeup_hook/data_wakeup_hook.o heartbeat_proxy/qualcomm/heartbeat_proxy_qcom.o qrtr_hook/qrtr_hook.o
+ccflags-y += -I$(src)/../oplus_network_data_module/include -I$(src)/../data_module/include

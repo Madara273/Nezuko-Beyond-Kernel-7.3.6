@@ -1,0 +1,2 @@
+obj-m += oplus_network_score.o
+oplus_network_score-y := oplus_score.o

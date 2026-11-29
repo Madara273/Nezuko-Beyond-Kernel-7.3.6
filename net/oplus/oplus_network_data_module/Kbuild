@@ -1,0 +1,3 @@
+obj-m += oplus_network_data_module.o
+oplus_network_data_module-y := data_main.o comm_netlink/comm_netlink.o comm_netlink/protobuf-c.o proto-src/netlink_msg.pb-c.o dpi/dpi_core.o dpi/log_stream.o dpi/tmgp_sgame.o dpi/heytap_market.o cls_dpi/cls_dpi.o
+oplus_network_data_module-y += dpi/recovered_apps.o dpi/dpi_packet_extensions.o

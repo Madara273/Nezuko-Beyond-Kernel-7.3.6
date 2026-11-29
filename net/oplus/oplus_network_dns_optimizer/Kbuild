@@ -1,0 +1,2 @@
+obj-m += oplus_network_dns_optimizer.o
+oplus_network_dns_optimizer-y := oplus_dns_optimizer_main.o oplus_dns_resolv.o oplus_dns_race.o oplus_dns_reserve.o oplus_dns_rtx.o oplus_dns_fast_retransmit.o
