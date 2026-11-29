@@ -8,25 +8,25 @@ def define_oplus_local_modules():
     kernel_build_variant = "{}_{}".format(target, variant)
 
     if bazel_support_platform == "qcom" :
-        zram_opt_ko_deps = ["//soc-repo:{}/drivers/block/zram/zram".format(kernel_build_variant),"//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",":oplus_bsp_mm_osvelte"]
+        zram_opt_ko_deps = ["//soc-repo:{}/drivers/block/zram/zram".format(kernel_build_variant),"//kernel/sched/oplus:oplus_bsp_sched_assist",":oplus_bsp_mm_osvelte"]
         hybridswap_zram_ko_deps = []
     elif bazel_support_platform == "mtk" :
         hybridswap_zram_ko_deps = [
             "//kernel_device_modules-6.12/drivers/gpu/drm/mediatek/mediatek_v2:mtk_disp_notify",
             ":oplus_bsp_mm_osvelte",
             "//kernel_device_modules-6.12/drivers/dma-buf/heaps:oplus_boost_pool_mtk",
-            "//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+            "//kernel/sched/oplus:oplus_bsp_sched_assist",
         ]
         if target == "k6789v1_64" :
             zram_opt_ko_deps = [
-                "//vendor/oplus/kernel/mm:oplus_bsp_hybridswap_zram",
-                "//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+                "//mm/oplus:oplus_bsp_hybridswap_zram",
+                "//kernel/sched/oplus:oplus_bsp_sched_assist",
                 ":oplus_bsp_mm_osvelte",
             ]
         else :
             zram_opt_ko_deps = [
                 "//kernel_device_modules-6.12/drivers/misc/mediatek/mtk_zram:mtk_zram",
-                "//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+                "//kernel/sched/oplus:oplus_bsp_sched_assist",
                 ":oplus_bsp_mm_osvelte",
             ]
 
@@ -118,7 +118,7 @@ def define_oplus_local_modules():
         ]),
         includes = ["."],
         local_defines = ["CONFIG_OPLUS_FEATURE_UXMEM_OPT"],
-        ko_deps = [":oplus_bsp_mm_osvelte", "//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist"],
+        ko_deps = [":oplus_bsp_mm_osvelte", "//kernel/sched/oplus:oplus_bsp_sched_assist"],
     )
 
     define_oplus_ddk_module(
@@ -129,7 +129,7 @@ def define_oplus_local_modules():
         ]),
         includes = ["."],
         local_defines = ["CONFIG_OPLUS_FEATURE_MGLRU_OPT"],
-        ko_deps = ["//vendor/oplus/kernel/mm:oplus_bsp_mm_osvelte"],
+        ko_deps = ["//mm/oplus:oplus_bsp_mm_osvelte"],
     )
 
     define_oplus_ddk_module(
@@ -140,7 +140,7 @@ def define_oplus_local_modules():
         ]),
         includes = ["."],
         local_defines = ["CONFIG_OPLUS_FEATURE_DYNAMIC_READAHEAD"],
-        ko_deps = ["//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist"],
+        ko_deps = ["//kernel/sched/oplus:oplus_bsp_sched_assist"],
     )
 
     define_oplus_ddk_module(

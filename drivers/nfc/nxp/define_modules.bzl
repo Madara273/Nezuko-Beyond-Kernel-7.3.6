@@ -27,8 +27,8 @@ def define_modules(target, variant):
     if target == "sun":
         copts.append("-DNFC_SECURE_PERIPHERAL_ENABLED")
         deps += [
-            "//vendor/qcom/opensource/securemsm-kernel:smcinvoke_kernel_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
+            "//drivers/soc/qcom/securemsm:smcinvoke_kernel_headers",
+            "//drivers/soc/qcom/securemsm:{}_smcinvoke_dlkm".format(tv),
         ]
 
     if target == "parrot":
@@ -37,8 +37,8 @@ def define_modules(target, variant):
     if target == "canoe":
         copts.append("-DNFC_SECURE_PERIPHERAL_ENABLED")
         deps += [
-            "//vendor/qcom/opensource/securemsm-kernel:smcinvoke_kernel_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
+            "//drivers/soc/qcom/securemsm:smcinvoke_kernel_headers",
+            "//drivers/soc/qcom/securemsm:{}_smcinvoke_dlkm".format(tv),
         ]
 
     ddk_module(

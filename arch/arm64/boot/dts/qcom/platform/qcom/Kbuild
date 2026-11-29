@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+dtb-y += canoe.dtb \
+	canoe-v2.dtb \
+	canoe-tp.dtb \
+	canoe-tp-v2.dtb \
+	alor.dtb \
+	alor-interposer.dtb \
+	alor-interposer-v2.dtb \
+	alorp.dtb \
+	canoep.dtb \
+	canoep-v2.dtb \
+	canoep-tp.dtb \
+	canoep-tp-v2.dtb

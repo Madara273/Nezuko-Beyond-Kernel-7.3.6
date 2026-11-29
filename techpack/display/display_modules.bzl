@@ -315,43 +315,43 @@ module_entry(
 
 #ifdef OPLUS_FEATURE_DISPLAY
       deps = [
-            "//vendor/oplus/kernel/boot:oplus_bsp_boot_projectinfo",
-            "//vendor/oplus/kernel/boot:oplus_bsp_bootmode",
-            "//vendor/oplus/kernel/device_info/device_info/bazel:device_info",
-            "//vendor/oplus/kernel/touchpanel/touchpanel_notify/bazel:oplus_bsp_tp_notify",
+            "//drivers/soc/oplus/system:oplus_bsp_boot_projectinfo",
+            "//drivers/soc/oplus/system:oplus_bsp_bootmode",
+            "//drivers/soc/oplus/device_info/device_info/bazel:device_info",
+            "//drivers/input/touchscreen/oplus/touchpanel_notify/bazel:oplus_bsp_tp_notify",
       ],
 #endif /* OPLUS_FEATURE_DISPLAY */
 
       # Configs are handled by config_options = []
       config_deps = {
         "CONFIG_QTI_HW_FENCE": [
-            "//vendor/qcom/opensource/mm-drivers/hw_fence:%b_msm_hw_fence",
-            "//vendor/qcom/opensource/synx-kernel:%b_modules",
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
+            "//techpack/mm/hw_fence:%b_msm_hw_fence",
+            "//drivers/soc/qcom/synx:%b_modules",
+            "//drivers/soc/qcom/synx:synx_headers",
         ],
         "CONFIG_QCOM_SPEC_SYNC": [
-            "//vendor/qcom/opensource/mm-drivers/sync_fence:%b_sync_fence",
+            "//techpack/mm/sync_fence:%b_sync_fence",
         ],
         "CONFIG_MSM_EXT_DISPLAY": [
-            "//vendor/qcom/opensource/mm-drivers/msm_ext_display:%b_msm_ext_display",
+            "//techpack/mm/msm_ext_display:%b_msm_ext_display",
         ],
         "CONFIG_HDCP_QSEECOM": [
-            "//vendor/qcom/opensource/securemsm-kernel:%b_hdcp_qseecom_dlkm",
+            "//drivers/soc/qcom/securemsm:%b_hdcp_qseecom_dlkm",
         ],
         "CONFIG_MSM_MMRM": [
-            "//vendor/qcom/opensource/mmrm-driver:%b_mmrm_driver",
+            "//techpack/mmrm:%b_mmrm_driver",
         ],
         "CONFIG_SMMU_PROXY": [
-            "//vendor/qcom/opensource/securemsm-kernel:%b_smmu_proxy_dlkm",
-            "//vendor/qcom/opensource/securemsm-kernel:smmu_proxy_headers",
+            "//drivers/soc/qcom/securemsm:%b_smmu_proxy_dlkm",
+            "//drivers/soc/qcom/securemsm:smmu_proxy_headers",
         ],
         "CONFIG_QTI_HFI_CORE": [
-            "//vendor/qcom/opensource/mm-drivers/hfi_core:%b_msm_hfi_core",
+            "//techpack/mm/hfi_core:%b_msm_hfi_core",
         ],
 #ifdef CONFIG_OPLUS_TYPEC_SWITCH_I2C
         "CONFIG_OPLUS_TYPEC_SWITCH_I2C": [
-            "//vendor/qcom/opensource/audio-kernel:%b_oplus_typec_switch_i2c",
-            "//vendor/qcom/opensource/audio-kernel:oplus_typec_switch_headers",
+            "//techpack/audio:%b_oplus_typec_switch_i2c",
+            "//techpack/audio:oplus_typec_switch_headers",
         ],
 #endif /* CONFIG_OPLUS_TYPEC_SWITCH_I2C */
     },

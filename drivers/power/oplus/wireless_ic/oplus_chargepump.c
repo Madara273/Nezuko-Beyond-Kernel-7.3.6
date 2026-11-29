@@ -56,7 +56,7 @@ extern void mt_power_off(void);
 #include "../oplus_gauge.h"
 #include "../oplus_charger.h"
 #include "oplus_chargepump.h"
-#include "../wireless_ic/oplus_p922x.h"
+#include "oplus_p922x.h"
 
 struct chip_chargepump *chargepump_ic = NULL;
 

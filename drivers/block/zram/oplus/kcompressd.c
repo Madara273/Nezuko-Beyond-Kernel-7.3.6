@@ -18,7 +18,7 @@
 
 #include "kcompressd.h"
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_OSVELTE)
-#include "../mm_osvelte/mm-config.h"
+#include "../../../../mm/oplus/mm_osvelte/mm-config.h"
 #endif /* CONFIG_OPLUS_FEATURE_MM_OSVELTE */
 
 #define INIT_QUEUE_SIZE		4096

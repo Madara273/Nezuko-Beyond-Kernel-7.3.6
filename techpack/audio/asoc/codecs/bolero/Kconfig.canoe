@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/asoc/codecs/bolero"
+	depends on ARCH_CANOE
+
+config SND_SOC_BOLERO
+	tristate "bolero_cdc_dlkm.ko"
+	help
+	  Build the Canoe bolero_cdc_dlkm.ko source module.
+
+config RX_MACRO
+	tristate "rx_macro_dlkm.ko"
+	help
+	  Build the Canoe rx_macro_dlkm.ko source module.
+
+config TX_MACRO
+	tristate "tx_macro_dlkm.ko"
+	help
+	  Build the Canoe tx_macro_dlkm.ko source module.
+
+config VA_MACRO
+	tristate "va_macro_dlkm.ko"
+	help
+	  Build the Canoe va_macro_dlkm.ko source module.
+
+endmenu

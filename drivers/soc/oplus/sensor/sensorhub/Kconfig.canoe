@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/sensor/sensorhub"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_SENSOR_KOOKONG_IR_PWM
+	tristate "oplus_sensor_kookong_ir_pwm.ko"
+	help
+	  Build the Canoe oplus_sensor_kookong_ir_pwm.ko source module.
+
+endmenu

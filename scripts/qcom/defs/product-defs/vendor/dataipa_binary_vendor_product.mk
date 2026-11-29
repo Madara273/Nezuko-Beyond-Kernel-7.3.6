@@ -1,1 +1,1 @@
-../../../opensource/dataipa/dataipa_binary_vendor_product.mk
+../../../../../techpack/dataipa/dataipa_binary_vendor_product.mk

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/bluetooth/qcom/slimbus"
+	depends on ARCH_CANOE
+
+config CANOE_BT_FM_SLIM
+	tristate "bt_fm_slim.ko"
+	help
+	  Build the Canoe bt_fm_slim.ko source module.
+
+config SLIM_BTFM_CODEC
+	tristate "btfm_slim_codec.ko"
+	help
+	  Build the Canoe btfm_slim_codec.ko source module.
+
+endmenu

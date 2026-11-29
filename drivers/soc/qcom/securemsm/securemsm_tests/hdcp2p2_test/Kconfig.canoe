@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/securemsm_tests/hdcp2p2_test"
+	depends on ARCH_CANOE
+
+config CANOE_HDCP2P2_TEST
+	tristate "hdcp2p2_test.ko"
+	help
+	  Build the Canoe hdcp2p2_test.ko source module.
+
+endmenu

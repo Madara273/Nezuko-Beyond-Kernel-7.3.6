@@ -1,52 +1,73 @@
-LINUXINCLUDE    += -I$(SYNX_ROOT)/include \
-                   -I$(SYNX_ROOT)/include/uapi \
-		   -I$(SYNX_ROOT)/include/uapi/synx/media \
-		   -I$(SYNX_ROOT)/../mm-drivers/hw_fence/include/
+# SPDX-License-Identifier: GPL-2.0-only
 
-ccflags-y += -I$(SYNX_ROOT)/msm/synx/
+canoe_ipclite_cflags := -I$(srctree)/drivers/soc/qcom/synx/msm -I$(srctree)/drivers/soc/qcom/synx -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -DTARGET_SYNX_ENABLE \
+	-DCONFIG_QTI_HW_FENCE -DCONFIG_EXTENSIBLE_GLCOREDATA
 
-# add flag to compile mmrm actual implementatio instead of stub version.
-# to follow up with mmrm team if techpack users need to define this for long term?
-#KBUILD_CPPFLAGS += -DCONFIG_MSM_MMRM
+obj-$(CONFIG_CANOE_IPCLITE) += ipclite.o
+ipclite-y := synx/ipclite.o
+CFLAGS_synx/ipclite.o += $(canoe_ipclite_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
 
-# ported from Android.mk
-$(info within KBUILD file KBUILD_EXTRA_SYMBOLS = $(KBUILD_EXTRA_SYMBOLS))
+canoe_ipclite_test_cflags := -I$(srctree)/drivers/soc/qcom/synx/msm -I$(srctree)/drivers/soc/qcom/synx -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -DTARGET_SYNX_ENABLE \
+	-DCONFIG_QTI_HW_FENCE -DCONFIG_EXTENSIBLE_GLCOREDATA
 
-ifeq ($(CONFIG_ARCH_WAIPIO), y)
-$(info within KBUILD file CONFIG_ARCH_WAIPIO = $(CONFIG_ARCH_WAIPIO))
-# include $(SYNX_ROOT)/config/waipio.mk
-KBUILD_CPPFLAGS += -DCONFIG_SYNX_WAIPIO=1
-ccflags-y += -DCONFIG_SYNX_WAIPIO=1
-endif
+obj-$(CONFIG_CANOE_IPCLITE_TEST) += ipclite_test.o
+ipclite_test-y := synx/test/ipclite_test.o
+CFLAGS_synx/test/ipclite_test.o += $(canoe_ipclite_test_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx/test
 
-ifeq ($(CONFIG_ARCH_KALAMA), y)
-$(info within KBUILD file CONFIG_ARCH_KALAMA = $(CONFIG_ARCH_KALAMA))
-# include $(SYNX_ROOT)/config/waipio.mk
-KBUILD_CPPFLAGS += -DCONFIG_SYNX_KALAMA=1
-ccflags-y += -DCONFIG_SYNX_KALAMA=1
-endif
+canoe_synx_driver_cflags := -I$(srctree)/drivers/soc/qcom/synx/msm -I$(srctree)/drivers/soc/qcom/synx -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -I$(srctree)/techpack/mm/hw_fence/include \
+	-DTARGET_SYNX_ENABLE -DCONFIG_QTI_HW_FENCE -DCONFIG_EXTENSIBLE_GLCOREDATA
 
-ifeq ($(CONFIG_ARCH_PINEAPPLE), y)
-$(info within KBUILD file CONFIG_ARCH_PINEAPPLE = $(CONFIG_ARCH_PINEAPPLE))
-# include $(SYNX_ROOT)/config/pineapple.mk
-KBUILD_CPPFLAGS += -DCONFIG_SYNX_PINEAPPLE=1
-ccflags-y += -DCONFIG_SYNX_PINEAPPLE=1
-endif
+obj-$(CONFIG_CANOE_SYNX_DRIVER) += synx-driver.o
+synx-driver-y := synx/synx.o synx/synx_global.o synx/synx_util.o synx/synx_debugfs.o synx/synx_debugfs_util.o \
+	synx/synx_compat.o synx/synx_test_ioctl.o
+CFLAGS_synx/synx.o += $(canoe_synx_driver_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
+CFLAGS_synx/synx_global.o += $(canoe_synx_driver_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
+CFLAGS_synx/synx_util.o += $(canoe_synx_driver_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
+CFLAGS_synx/synx_debugfs.o += $(canoe_synx_driver_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
+CFLAGS_synx/synx_debugfs_util.o += $(canoe_synx_driver_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
+CFLAGS_synx/synx_compat.o += $(canoe_synx_driver_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
+CFLAGS_synx/synx_test_ioctl.o += $(canoe_synx_driver_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
 
-ifeq ($(CONFIG_ARCH_SUN), y)
-$(info within KBUILD file CONFIG_ARCH_PINEAPPLE = $(CONFIG_ARCH_SUN))
-# include $(SYNX_ROOT)/config/sun.mk
-KBUILD_CPPFLAGS += -DCONFIG_SYNX_SUN=1
-ccflags-y += -DCONFIG_SYNX_SUN=1
-endif
+canoe_synx_stub_cflags := -I$(srctree)/drivers/soc/qcom/synx/msm -I$(srctree)/drivers/soc/qcom/synx -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx -I$(srctree)/drivers/soc/qcom/synx/include/uapi/synx/media -I$(srctree)/drivers/soc/qcom/synx/msm/synx -DTARGET_SYNX_ENABLE \
+	-DCONFIG_QTI_HW_FENCE -DCONFIG_EXTENSIBLE_GLCOREDATA
 
-obj-m += synx-driver.o
-
-ifeq ($(BOARD_PLATFORM), gen5)
-synx-driver-objs := synx/synx_compat.o synx/synx_stub.o
-else
-obj-m += synx/ipclite.o
-synx-driver-objs := synx/synx.o synx/synx_global.o synx/synx_util.o synx/synx_debugfs.o \
-			synx/synx_compat.o synx/synx_test_ioctl.o
-obj-m += synx/test/ipclite_test.o
-endif
+obj-$(CONFIG_CANOE_SYNX_STUB) += synx-stub.o
+synx-stub-y := synx/synx_stub.o synx/synx_stub_synx_compat_85fe5.o
+CFLAGS_synx/synx_stub.o += $(canoe_synx_stub_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx
+CFLAGS_synx/synx_stub_synx_compat_85fe5.o += $(canoe_synx_stub_cflags) -I$(srctree)/drivers/soc/qcom/synx/msm/synx

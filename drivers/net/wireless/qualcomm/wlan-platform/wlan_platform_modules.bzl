@@ -124,8 +124,8 @@ def _define_modules_for_target_variant(target, variant):
         #ifdef OPLUS_FEATURE_WIFI_MAC
         #lixiong2@CONNECTIVITY.HARDWARE.WIFI.MAC.9217452, add oplus symbol for 8850
         deps += [
-            "//vendor/oplus/kernel/boot:oplus_bsp_boot_projectinfo",
-            "//vendor/oplus/kernel/boot:oplus_bsp_bootmode",
+            "//drivers/soc/oplus/system:oplus_bsp_boot_projectinfo",
+            "//drivers/soc/oplus/system:oplus_bsp_bootmode",
         ]
         #endif
         if plat_ipc_qmi_svc_enabled:
@@ -148,7 +148,7 @@ def _define_modules_for_target_variant(target, variant):
         if target != "autogvm" and target != "x1e80100" and target != "sdxkova" and target != "art" and target != "sa510m" and target != "sa510m.1g":
             deps += select({
                   "//build/qcom_build_extensions:qtisocrepo_true": [
-                    "//vendor/qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
+                    "//drivers/soc/qcom/securemsm:{}_smcinvoke_dlkm".format(tv),
                 ],
                     "//build/qcom_build_extensions:qtisocrepo_false": [],
             })
@@ -250,8 +250,8 @@ def _define_modules_for_target_variant(target, variant):
         #ifdef OPLUS_FEATURE_WIFI_MAC
         #lixiong2@CONNECTIVITY.HARDWARE.WIFI.MAC.9217452, add oplus symbol for 8850
         deps += [
-            "//vendor/oplus/kernel/boot:oplus_bsp_boot_projectinfo",
-            "//vendor/oplus/kernel/boot:oplus_bsp_bootmode",
+            "//drivers/soc/oplus/system:oplus_bsp_boot_projectinfo",
+            "//drivers/soc/oplus/system:oplus_bsp_bootmode",
         ]
         #endif
         ddk_module(
@@ -353,7 +353,7 @@ def _define_modules_for_target_variant(target, variant):
         cnss_utils_dep_list += [ kernel_header ]
 
     if target == "sun" or target == "canoe" or target == "art" or target == "hamoa" or target == "chora":
-        cnss_utils_dep_list = cnss_utils_dep_list + ["//vendor/qcom/opensource/data-kernel/drivers/smem-mailbox:{}_smem_mailbox".format(tv),]
+        cnss_utils_dep_list = cnss_utils_dep_list + ["//drivers/mailbox/qcom-smem-mailbox:{}_smem_mailbox".format(tv),]
     if target == "sdxkova":
         tgt = "target-aarch64_cortex-a53_musl"
         board = "sdx85"

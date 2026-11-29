@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/hibernate_tzdata_mgr"
+	depends on ARCH_CANOE
+
+config CANOE_HIBERNATE_TZDATA_MGR_DLKM
+	tristate "hibernate_tzdata_mgr_dlkm.ko"
+	help
+	  Build the Canoe hibernate_tzdata_mgr_dlkm.ko source module.
+
+endmenu

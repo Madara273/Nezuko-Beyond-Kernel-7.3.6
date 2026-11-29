@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/mm/hfi_core"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_HFI_CORE
+	tristate "msm_hfi_core.ko"
+	help
+	  Build the Canoe msm_hfi_core.ko source module.
+
+endmenu

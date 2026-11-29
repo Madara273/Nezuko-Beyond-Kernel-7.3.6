@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/multimedia/feedback/bazel"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_MM_KEVENT
+	tristate "oplus_mm_kevent.ko"
+	help
+	  Build the Canoe oplus_mm_kevent.ko source module.
+
+config CANOE_OPLUS_MM_KEVENT_FB
+	tristate "oplus_mm_kevent_fb.ko"
+	help
+	  Build the Canoe oplus_mm_kevent_fb.ko source module.
+
+endmenu

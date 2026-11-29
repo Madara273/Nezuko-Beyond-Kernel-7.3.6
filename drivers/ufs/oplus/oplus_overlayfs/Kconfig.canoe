@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/ufs/oplus/oplus_overlayfs"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_OVERLAY
+	tristate "oplus_overlay.ko"
+	help
+	  Build the Canoe oplus_overlay.ko source module.
+
+endmenu

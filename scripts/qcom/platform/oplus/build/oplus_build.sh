@@ -20,16 +20,16 @@ OPTIONS:
         ko: 统一传递格式为"//target_bazel_path:target_name",分为三类：
             1.目标名称在soc-repo下面modules.bzl中的各name处定义,例://soc-repo:{}/drivers/soc/qcom/smem
             2.目标在kernel_platform/oplus/bazel/oplus_modules.bzl的oplus_ddk_targets中,
-               例://vendor/oplus/hardware/radio/kernel:oplus_mdmfeature 、//vendor/oplus/kernel/charger/bazel:{}_oplus_cfg
+               例://drivers/soc/oplus/radio/kernel:oplus_mdmfeature 、//drivers/power/oplus/bazel:{}_oplus_cfg
             3.目标在device/qcom/canoe/techpack_modules.bzl的techpack_targets中, 这个表中是高通原生vendor下的KO
-               例：//vendor/qcom/opensource/fingerprint:{}_qbt_handler 、 //vendor/qcom/opensource/spu-kernel:{}_spss_utils
+               例：//drivers/input/fingerprint/qcom:{}_qbt_handler 、 //drivers/soc/qcom/spu:{}_spss_utils
             传递的目标加{}是为了脚本自动format目标名称,{}根据编译的是user、userdebug会自动替换成canoe_perf、canoe_consolidate
             oplus DDK除了充电、camera等少数模块区分perf、consolidate外其余均未区分, 故不区分的模块传递目标时不需加{}
         dtb: 目标dtb
             -> base dtb的修改,生成dtb.img,最终打包在vendor_boot.img
         dtbo: 目标dtbo
             -> dtbo/dtso的修改,生成dtbo.img.如果已按项目打包dtbo则为xxxx-dtbo.img
-        techpack dtbs:以devicetree的路径为目标,例:vendor/qcom/proprietary/display-devicetree vendor/qcom/opensource/camera-devicetree
+        techpack dtbs:以devicetree的路径为目标,例:arch/arm64/boot/dts/qcom/display-proprietary arch/arm64/boot/dts/qcom/camera
             -> 编译vendor/qcom/下xxxx-devicetree的dtb及dtbo
 Usage:
     1 ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b kernel
@@ -38,14 +38,14 @@ Usage:
     2 ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b abl
     仅修改kernel代码只需要vmlinux更新
     
-    3 ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b //soc-repo:{}/drivers/soc/qcom/smem //vendor/oplus/kernel/boot:oplus_bsp_boot_projectinfo
-      ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b //vendor/qcom/opensource/spu-kernel:{}_spss_utils //soc-repo:{}/drivers/soc/qcom/smem
+    3 ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b //soc-repo:{}/drivers/soc/qcom/smem //drivers/soc/oplus/system:oplus_bsp_boot_projectinfo
+      ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b //drivers/soc/qcom/spu:{}_spss_utils //soc-repo:{}/drivers/soc/qcom/smem
     不需要更新vmlinux,只有KO的修改。
     
     4 ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b dtbo/dtb
     编译kernel下面的dtb dtbo，如果要编译vendor/qcom下面xxxx-devicetree请参考5
     
-    5. ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b vendor/qcom/opensource/camera-devicetree
+    5. ./kernel_platform/oplus/build/oplus_build.sh -t user -p SM8850 -b arch/arm64/boot/dts/qcom/camera
     针对只修改了模块自己dts的场景
 "
 }

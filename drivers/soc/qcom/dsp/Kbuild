@@ -1,54 +1,37 @@
-# ported from Android.mk
-$(info within KBUILD file KBUILD_EXTRA_SYMBOLS = $(KBUILD_EXTRA_SYMBOLS))
+# SPDX-License-Identifier: GPL-2.0-only
 
-ifeq ($(CONFIG_ARCH_WAIPIO), y)
-$(info within KBUILD file CONFIG_ARCH_WAIPIO = $(CONFIG_ARCH_WAIPIO))
-KBUILD_CPPFLAGS += -DCONFIG_DSP_WAIPIO=1
-ccflags-y += -DCONFIG_DSP_WAIPIO=1
-endif
+canoe_frpc_adsprpc_cflags := -I$(srctree)/drivers/soc/qcom/dsp -I$(srctree)/drivers/soc/qcom/dsp/include/linux -I$(srctree)/drivers/soc/qcom/dsp/include/uapi -I$(srctree)/drivers/soc/qcom/dsp/dsp -I$(srctree)/drivers/soc/qcom/dsp/include/uapi/misc \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include \
+	-I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include \
+	-I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include \
+	-I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include \
+	-I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs \
+	-I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom \
+	-I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -I$(srctree)/drivers/soc/qcom/spu/include/uapi \
+	-DDSP_TRACE_INCLUDE_PATH=$(srctree)/drivers/soc/qcom/dsp/dsp
 
-ifeq ($(CONFIG_ARCH_KALAMA), y)
-$(info within KBUILD file CONFIG_ARCH_KALAMA = $(CONFIG_ARCH_KALAMA))
-KBUILD_CPPFLAGS += -DCONFIG_DSP_KALAMA=1
-ccflags-y += -DCONFIG_DSP_KALAMA=1
-endif
+obj-$(CONFIG_CANOE_FRPC_ADSPRPC) += frpc-adsprpc.o
+frpc-adsprpc-y := dsp/fastrpc.o dsp/fastrpc_rpmsg.o dsp/fastrpc_sysfs.o
+CFLAGS_dsp/fastrpc.o += $(canoe_frpc_adsprpc_cflags) -I$(srctree)/drivers/soc/qcom/dsp/dsp
+CFLAGS_dsp/fastrpc_rpmsg.o += $(canoe_frpc_adsprpc_cflags) -I$(srctree)/drivers/soc/qcom/dsp/dsp
+CFLAGS_dsp/fastrpc_sysfs.o += $(canoe_frpc_adsprpc_cflags) -I$(srctree)/drivers/soc/qcom/dsp/dsp
 
-ifeq ($(CONFIG_ARCH_PINEAPPLE), y)
-$(info within KBUILD file CONFIG_ARCH_PINEAPPLE = $(CONFIG_ARCH_PINEAPPLE))
-KBUILD_CPPFLAGS += -DCONFIG_DSP_PINEAPPLE=1
-ccflags-y += -DCONFIG_DSP_PINEAPPLE=1
-endif
+canoe_frpc_trusted_adsprpc_cflags := -I$(srctree)/drivers/soc/qcom/dsp -I$(srctree)/drivers/soc/qcom/dsp/include/linux -I$(srctree)/drivers/soc/qcom/dsp/include/uapi -I$(srctree)/drivers/soc/qcom/dsp/dsp -I$(srctree)/drivers/soc/qcom/dsp/include/uapi/misc \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include \
+	-I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include \
+	-I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include \
+	-I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include \
+	-I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs \
+	-I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom \
+	-I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -I$(srctree)/drivers/soc/qcom/spu/include/uapi \
+	-DDSP_TRACE_INCLUDE_PATH=$(srctree)/drivers/soc/qcom/dsp/dsp -DCONFIG_QCOM_FASTRPC_TRUSTED=1
 
-ifeq ($(CONFIG_ARCH_SUN), y)
-$(info within KBUILD file CONFIG_ARCH_SUN = $(CONFIG_ARCH_SUN))
-KBUILD_CPPFLAGS += -DCONFIG_DSP_SUN=1
-ccflags-y += -DCONFIG_DSP_SUN=1
-endif
-
-ifeq ($(CONFIG_ARCH_NIOBE), y)
-$(info within KBUILD file CONFIG_ARCH_NIOBE = $(CONFIG_ARCH_NIOBE))
-KBUILD_CPPFLAGS += -DCONFIG_DSP_NIOBE=1
-ccflags-y += -DCONFIG_DSP_NIOBE=1
-endif
-
-ifeq ($(CONFIG_ARCH_MONACO), y)
-$(info within KBUILD file CONFIG_ARCH_MONACO = $(CONFIG_ARCH_MONACO))
-KBUILD_CPPFLAGS += -DCONFIG_DSP_MONACO=1
-ccflags-y += -DCONFIG_DSP_MONACO=1
-endif
-
-ifeq ($(CONFIG_ARCH_CANOE), y)
-$(info within KBUILD file CONFIG_ARCH_CANOE = $(CONFIG_ARCH_CANOE))
-KBUILD_CPPFLAGS += -DCONFIG_DSP_CANOE=1
-ccflags-y += -DCONFIG_DSP_CANOE=1
-endif
-
-LINUXINCLUDE += -I$(DSP_ROOT)/include/linux
-LINUXINCLUDE += -I$(DSP_ROOT)/include/uapi
-
-frpc-adsprpc-y := dsp/fastrpc.o	\
-			 dsp/fastrpc_rpmsg.o \
-
-obj-m := frpc-adsprpc.o
-
-BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/frpc-adsprpc.ko
+obj-$(CONFIG_CANOE_FRPC_TRUSTED_ADSPRPC) += frpc-trusted-adsprpc.o
+frpc-trusted-adsprpc-y := dsp/frpc_trusted_adsprpc_fastrpc_2f29b.o dsp/fastrpc_socket.o dsp/frpc_trusted_adsprpc_fastrpc_sysfs_d3e33.o
+CFLAGS_dsp/frpc_trusted_adsprpc_fastrpc_2f29b.o += $(canoe_frpc_trusted_adsprpc_cflags) -I$(srctree)/drivers/soc/qcom/dsp/dsp
+CFLAGS_dsp/fastrpc_socket.o += $(canoe_frpc_trusted_adsprpc_cflags) -I$(srctree)/drivers/soc/qcom/dsp/dsp
+CFLAGS_dsp/frpc_trusted_adsprpc_fastrpc_sysfs_d3e33.o += $(canoe_frpc_trusted_adsprpc_cflags) -I$(srctree)/drivers/soc/qcom/dsp/dsp

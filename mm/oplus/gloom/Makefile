@@ -5,7 +5,7 @@ KBUILD_OPTIONS += CONFIG_VIRTUAL_RESERVE_MEMORY=m
 
 KERNEL_SRC ?= lib/module/$(shell uname -r)/build
 
-EXTRA_SYMBOLS += $(KERNEL_SRC)/../vendor/oplus/kernel/cpu/sched/healthinfo/Module.symvers
+EXTRA_SYMBOLS += $(KERNEL_SRC)/../kernel/sched/oplus/sched/healthinfo/Module.symvers
 
 M ?= $(shell pwd)
 

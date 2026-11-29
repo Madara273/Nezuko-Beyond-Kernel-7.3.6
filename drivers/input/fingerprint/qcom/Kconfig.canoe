@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/input/fingerprint/qcom"
+	depends on ARCH_CANOE
+
+config CANOE_QBT_HANDLER
+	tristate "qbt_handler.ko"
+	help
+	  Build the Canoe qbt_handler.ko source module.
+
+endmenu

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "security/oplus/secureguard/gki2.0/rootguard_new"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_SECURE_GUARD_NEW
+	tristate "oplus_secure_guard_new.ko"
+	help
+	  Build the Canoe oplus_secure_guard_new.ko source module.
+
+endmenu

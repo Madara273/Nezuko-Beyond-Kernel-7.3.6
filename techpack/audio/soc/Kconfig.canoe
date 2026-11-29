@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/soc"
+	depends on ARCH_CANOE
+
+config PINCTRL_LPI
+	tristate "pinctrl_lpi_dlkm.ko"
+	help
+	  Build the Canoe pinctrl_lpi_dlkm.ko source module.
+
+config SND_EVENT
+	tristate "snd_event_dlkm.ko"
+	help
+	  Build the Canoe snd_event_dlkm.ko source module.
+
+config CANOE_SWR_CTRL_DLKM
+	tristate "swr_ctrl_dlkm.ko"
+	help
+	  Build the Canoe swr_ctrl_dlkm.ko source module.
+
+config CANOE_SWR_DLKM
+	tristate "swr_dlkm.ko"
+	help
+	  Build the Canoe swr_dlkm.ko source module.
+
+endmenu

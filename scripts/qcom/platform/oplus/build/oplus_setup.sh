@@ -58,7 +58,7 @@ function print_module_help ()
     echo "drivers/power/oplus/v2/oplus_chg_v2.ko"
     echo ""
     echo "[2] if it is <out of tree ko>, you should input directory like this:"
-    echo "vendor/oplus/kernel/boot/oplus_phoenix"
+    echo "drivers/soc/oplus/system/oplus_phoenix"
     echo "==============================================================================="
     echo "you can click [enter] to start or [ctrl+c] to exit"
 }

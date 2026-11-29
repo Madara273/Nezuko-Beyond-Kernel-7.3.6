@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/smcinvoke"
+	depends on ARCH_CANOE
+
+config CANOE_SMCINVOKE_DLKM
+	tristate "smcinvoke_dlkm.ko"
+	help
+	  Build the Canoe smcinvoke_dlkm.ko source module.
+
+endmenu

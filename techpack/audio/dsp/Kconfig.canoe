@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/dsp"
+	depends on ARCH_CANOE
+
+config MSM_ADSP_LOADER
+	tristate "adsp_loader_dlkm.ko"
+	help
+	  Build the Canoe adsp_loader_dlkm.ko source module.
+
+config AUDIO_PRM
+	tristate "audio_prm_dlkm.ko"
+	help
+	  Build the Canoe audio_prm_dlkm.ko source module.
+
+config AUDIO_PKT_ION
+	tristate "audpkt_ion_dlkm.ko"
+	help
+	  Build the Canoe audpkt_ion_dlkm.ko source module.
+
+config CANOE_Q6_DLKM
+	tristate "q6_dlkm.ko"
+	help
+	  Build the Canoe q6_dlkm.ko source module.
+
+config MSM_QDSP6_NOTIFIER
+	tristate "q6_notifier_dlkm.ko"
+	help
+	  Build the Canoe q6_notifier_dlkm.ko source module.
+
+config MSM_QDSP6_PDR
+	tristate "q6_pdr_dlkm.ko"
+	help
+	  Build the Canoe q6_pdr_dlkm.ko source module.
+
+config SPF_CORE
+	tristate "spf_core_dlkm.ko"
+	help
+	  Build the Canoe spf_core_dlkm.ko source module.
+
+endmenu

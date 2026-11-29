@@ -1,0 +1,1 @@
+../../../drivers/soc/oplus/device_info/magnetic_cover/magtransfer/magcvr_notify.h

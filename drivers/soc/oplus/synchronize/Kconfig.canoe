@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/synchronize"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_LOCK_TORTURE
+	tristate "oplus_lock_torture.ko"
+	help
+	  Build the Canoe oplus_lock_torture.ko source module.
+
+config CANOE_OPLUS_LOCKING_STRATEGY
+	tristate "oplus_locking_strategy.ko"
+	help
+	  Build the Canoe oplus_locking_strategy.ko source module.
+
+endmenu

@@ -1,1 +1,1 @@
-../../../opensource/bt-kernel/bt_kernel_vendor_board.mk
+../../../../../drivers/bluetooth/qcom/bt_kernel_vendor_board.mk

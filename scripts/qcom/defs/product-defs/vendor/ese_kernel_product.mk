@@ -1,1 +1,1 @@
-../../../../st/opensource/eSE-driver/ese_kernel_product.mk
+../../../../../drivers/misc/st54spi/ese_kernel_product.mk

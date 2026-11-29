@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/ufs/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_STORAGE_IO_METRICS
+	tristate "oplus_bsp_storage_io_metrics.ko"
+	help
+	  Build the Canoe oplus_bsp_storage_io_metrics.ko source module.
+
+config CANOE_OPLUS_F2FSLOG_STORAGE
+	tristate "oplus_f2fslog_storage.ko"
+	help
+	  Build the Canoe oplus_f2fslog_storage.ko source module.
+
+config CANOE_OPLUS_FILE_RECORD
+	tristate "oplus_file_record.ko"
+	help
+	  Build the Canoe oplus_file_record.ko source module.
+
+config CANOE_OPLUS_UPROBE
+	tristate "oplus_uprobe.ko"
+	help
+	  Build the Canoe oplus_uprobe.ko source module.
+
+config CANOE_OPLUS_WQ_DYNAMIC_PRIORITY
+	tristate "oplus_wq_dynamic_priority.ko"
+	help
+	  Build the Canoe oplus_wq_dynamic_priority.ko source module.
+
+config CANOE_STORAGE_LOG
+	tristate "storage_log.ko"
+	help
+	  Build the Canoe storage_log.ko source module.
+
+config CANOE_UFS_OPLUS_DBG
+	tristate "ufs-oplus-dbg.ko"
+	help
+	  Build the Canoe ufs-oplus-dbg.ko source module.
+
+endmenu

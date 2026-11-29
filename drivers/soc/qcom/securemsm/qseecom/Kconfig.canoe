@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/qseecom"
+	depends on ARCH_CANOE
+
+config CANOE_QSEECOM_DLKM
+	tristate "qseecom_dlkm.ko"
+	help
+	  Build the Canoe qseecom_dlkm.ko source module.
+
+endmenu

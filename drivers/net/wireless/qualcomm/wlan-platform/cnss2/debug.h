@@ -126,4 +126,7 @@ void cnss_debug_ipc_log_print(void *log_ctx, char *process, const char *fn,
 //Add for wifi switch monitor
 void oplus_cnss_error_log_add(char *fmt, ...);
 #endif  /* OPLUS_FEATURE_WIFI_DCS_SWITCH */
+struct device_driver;
+ssize_t icnss_show_cnss_debug(struct device_driver *driver, char *buf);
+
 #endif /* _CNSS_DEBUG_H */

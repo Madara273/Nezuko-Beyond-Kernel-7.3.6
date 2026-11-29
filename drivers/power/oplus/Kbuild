@@ -1,0 +1,392 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_oplus_cfg_cflags := -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2 -I$(srctree)/drivers/power/oplus/v2/voocphy -I$(srctree)/drivers/power/oplus -I$(srctree)/drivers/power/oplus/bazel \
+	-I$(srctree)/drivers/power/oplus/bazel/config -I$(srctree)/drivers/power/oplus/config -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(obj)/generated
+
+obj-$(CONFIG_CANOE_OPLUS_CFG) += oplus_cfg.o
+oplus_cfg-y := config/oplus_cfg.o
+CFLAGS_config/oplus_cfg.o += $(canoe_oplus_cfg_cflags) -I$(srctree)/drivers/power/oplus/config
+
+canoe_oplus_chg_v2_cflags := -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2 -I$(srctree)/drivers/power/oplus/v2/voocphy -I$(srctree)/drivers/power/oplus -I$(srctree)/drivers/power/oplus/bazel \
+	-I$(srctree)/drivers/power/oplus/bazel/v2 -I$(srctree)/drivers/power/oplus/bazel/v2/include -I$(srctree)/drivers/power/oplus/bazel/v2/ufcs/include -I$(srctree)/drivers/power/oplus/bazel/v2/config -I$(srctree)/drivers/power/oplus/bazel/v2/scripts \
+	-I$(srctree)/drivers/power/oplus/bazel/test-kit -I$(srctree)/drivers/power/oplus/bazel/debug-kit -I$(srctree)/drivers/power/oplus/bazel/config -I$(srctree)/drivers/power/oplus/v2/batt_bal_ic -I$(srctree)/drivers/power/oplus/v2/boost_ic \
+	-I$(srctree)/drivers/power/oplus/v2/charger_ic -I$(srctree)/drivers/power/oplus/v2/config/dynamic_cfg -I$(srctree)/drivers/power/oplus/v2/gauge_ic -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30 -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/ECC \
+	-I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/Platform -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/SWI -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga -I$(srctree)/drivers/power/oplus/v2/gauge_ic/sc5891 -I$(srctree)/drivers/power/oplus/v2/gauge_ic/sc5891/uecc_lib/micro_ecc \
+	-I$(srctree)/drivers/power/oplus/v2/gauge_ic/sc5891/uecc_lib -I$(srctree)/drivers/power/oplus/v2/hal -I$(srctree)/drivers/power/oplus/v2/include/debug -I$(srctree)/drivers/power/oplus/v2/include/recovery -I$(srctree)/drivers/power/oplus/v2/level_shift_ic \
+	-I$(srctree)/drivers/power/oplus/v2/mms/gauge -I$(srctree)/drivers/power/oplus/v2/monitor -I$(srctree)/drivers/power/oplus/v2/monitor/track -I$(srctree)/drivers/power/oplus/v2/plat_ufcs -I$(srctree)/drivers/power/oplus/v2/recovery/state_keep/detection \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include/internal -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/power/oplus/v2/ufcs_ic -I$(srctree)/drivers/power/oplus/v2/voocphy/chglib -I$(srctree)/drivers/power/oplus/v2/voocphy/phy \
+	-I$(srctree)/drivers/power/oplus/v2/wireless_ic -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/ufs/oplus/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include \
+	-I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include \
+	-I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc \
+	-I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -DOPLUS_CHG_KO_BUILD -DOPLUS_FEATURE_CHG_BASIC \
+	-Werror=parentheses -Werror=implicit-fallthrough -Werror=format -I$(obj)/generated
+
+obj-$(CONFIG_CANOE_OPLUS_CHG_V2) += oplus_chg_v2.o
+oplus_chg_v2-y := v2/gauge_ic/oplus_hal_bq27541.o v2/hal/oplus_chg_ic.o v2/hal/oplus_hal_vooc.o v2/hal/oplus_hal_wls.o v2/hal/oplus_virtual_asic.o \
+	v2/hal/oplus_virtual_batt_bal.o v2/hal/oplus_virtual_boost.o v2/hal/oplus_virtual_buck.o v2/hal/oplus_virtual_cp.o v2/hal/oplus_virtual_dpdm_switch.o \
+	v2/hal/oplus_virtual_gauge.o v2/hal/oplus_virtual_level_shift.o v2/hal/oplus_virtual_platufcs.o v2/hal/oplus_virtual_pps.o v2/hal/oplus_virtual_reverse_chg.o \
+	v2/hal/oplus_virtual_rx.o v2/hal/oplus_virtual_ufcs.o v2/hal/oplus_virtual_voocphy.o v2/mms/gauge/oplus_sili.o v2/mms/oplus_mms.o \
+	v2/mms/oplus_mms_gauge.o v2/mms/oplus_mms_wired.o v2/mms/oplus_msg_filter.o v2/mms/sec/oplus_sec.o v2/monitor/oplus_chg_exception.o \
+	v2/monitor/oplus_chg_track.o v2/monitor/oplus_monitor_core.o v2/oplus_batt_bal.o v2/oplus_battery_log.o v2/oplus_chg_comm.o \
+	v2/oplus_chg_core.o v2/oplus_chg_cpa.o v2/oplus_chg_dual_cells_protection.o v2/oplus_chg_dual_chan.o v2/oplus_chg_gki.o \
+	v2/oplus_chg_mutual.o v2/oplus_chg_plc.o v2/oplus_chg_pps.o v2/oplus_chg_ufcs.o v2/oplus_chg_vooc.o \
+	v2/oplus_chg_voter.o v2/oplus_chg_wired.o v2/oplus_chg_wls.o v2/oplus_configfs.o v2/oplus_dischg_boost.o \
+	v2/oplus_impedance_check.o v2/oplus_reverse_chg.o v2/oplus_smart_chg.o v2/plat_ufcs/plat_ufcs_notify.o v2/strategy/oplus_strategy.o \
+	v2/strategy/oplus_strategy_battery_smooth.o v2/strategy/oplus_strategy_cgcl.o v2/strategy/oplus_strategy_cycle_current_derating.o v2/strategy/oplus_strategy_ddrc.o v2/strategy/oplus_strategy_ddrc_v2.o \
+	v2/strategy/oplus_strategy_inr_switch.o v2/strategy/oplus_strategy_low_curr_full.o v2/strategy/oplus_strategy_pcc.o v2/strategy/oplus_strategy_pcc_v2.o v2/strategy/oplus_strategy_pps_ufcs_curve.o \
+	v2/strategy/oplus_strategy_pps_ufcs_curve_v2.o v2/strategy/oplus_strategy_volt_fastchg_allow.o
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_PARALLEL)),)
+oplus_chg_v2-y += v2/oplus_parallel.o v2/hal/oplus_virtual_switching.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_GAUGE_MPC7022)),)
+oplus_chg_v2-y += v2/gauge_ic/oplus_hal_mpc7022.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_GAUGE_BQ27Z561)),)
+oplus_chg_v2-y += v2/gauge_ic/oplus_hal_bq27z561.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_GAUGE_NFG8011B)),)
+oplus_chg_v2-y += v2/gauge_ic/oplus_hal_nfg8011b.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_GAUGE_SN28Z729)),)
+oplus_chg_v2-y += v2/gauge_ic/oplus_hal_sn28z729.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_GAUGE_BQ28Z610_RA)),)
+oplus_chg_v2-y += v2/gauge_ic/oplus_hal_bq28z610.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_IC_DEBUG)),)
+oplus_chg_v2-y += v2/hal/debug/oplus_chg_ic_debug.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_STATE_RETENTION)),)
+oplus_chg_v2-y += v2/oplus_chg_quirks.o v2/oplus_chg_state_retention.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_DA9313_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_da9313.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_ADSP_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_hal_adsp.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_MP2762_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_hal_mp2650.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_SGM41512_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_hal_sgm41512.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_PD_MANAGER_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_hal_pd_manager.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_TPS6128XD_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_hal_tps6128xd.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_HL7603_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_hal_hl7603.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_SY6603_BATT_BAL)),)
+oplus_chg_v2-y += v2/batt_bal_ic/oplus_hal_sy6603.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_SC7637_LEVEL_SHIFT)),)
+oplus_chg_v2-y += v2/level_shift_ic/oplus_hal_sc7637.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_AP_VOOCPHY)),)
+oplus_chg_v2-y += v2/voocphy/oplus_ap_voocphy.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_ADSP_VOOCPHY)),)
+oplus_chg_v2-y += v2/voocphy/oplus_adsp_voocphy.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_VOOCPHY_CHGLIB)),)
+oplus_chg_v2-y += v2/voocphy/chglib/oplus_chglib.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_MASTER_SC8547)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_sc8547.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_SLAVE_SC8547)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_sc8547_slave.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_SC8517)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_sc8517.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_SC8527)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_sc8527.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_MAX77939)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_max77939.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_HL7138)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_hl7138.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_SLAVE_HL7138)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_hl7138_slave.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_VOOCPHY_SC8547A)),)
+oplus_chg_v2-y += v2/voocphy/phy/oplus_sc8547a.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_UFCS_MASTER_NU2112A)),)
+oplus_chg_v2-y += v2/ufcs_ic/oplus_hal_nu2112a.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_UFCS_SLAVE_NU2112A)),)
+oplus_chg_v2-y += v2/ufcs_ic/oplus_hal_nu2112a_slave.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_MOS_CTRL)),)
+oplus_chg_v2-y += v2/switching_ic/oplus_mos_ctrl.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_UFCS_SC2201)),)
+oplus_chg_v2-y += v2/ufcs_ic/oplus_hal_sc2201.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_UFCS_SC8547A)),)
+oplus_chg_v2-y += v2/ufcs_ic/oplus_hal_sc8547a.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_PHY_SC8547D)),)
+oplus_chg_v2-y += v2/ufcs_ic/oplus_hal_sc8547d.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_WIRELESS_NU1619)),)
+oplus_chg_v2-y += v2/wireless_ic/oplus_hal_nu1619.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_WIRELESS_NU1669)),)
+oplus_chg_v2-y += v2/wireless_ic/oplus_hal_nu1669.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_WIRELESS_P9415)),)
+oplus_chg_v2-y += v2/wireless_ic/oplus_hal_p9415.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_WIRELESS_SC96257)),)
+oplus_chg_v2-y += v2/wireless_ic/oplus_hal_sc96257.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHARGEPUMP_HL7227)),)
+oplus_chg_v2-y += v2/chargepump_ic/oplus_hal_hl7227.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_BOOST_SC83107)),)
+oplus_chg_v2-y += v2/boost_ic/oplus_sc83107.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_SEC_IC_SC5891)),)
+oplus_chg_v2-y += v2/gauge_ic/sc5891/oplus_hal_sc5891.o v2/gauge_ic/sc5891/uecc_lib/uecc_wrapper.o v2/gauge_ic/sc5891/uecc_lib/sha256.o v2/gauge_ic/sc5891/uecc_lib/micro_ecc/uecc.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHARGER_MAXIM)),)
+oplus_chg_v2-y += v2/gauge_ic/oplus_maxim/oplus_ds28e30/1wire_protocol.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/bignum.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/deep_cover_coproc_sw.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/ds28e30.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/ecc_generate_key.o \
+	v2/gauge_ic/oplus_maxim/oplus_ds28e30/ecdsa_generic_api.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/ecdsa_high.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/sha256_stone.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/ucl_rng.o v2/gauge_ic/oplus_maxim/oplus_ds28e30/ucl_sha256.o \
+	v2/gauge_ic/oplus_maxim/oplus_maxim.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHARGER_OPTIGA)),)
+oplus_chg_v2-y += v2/gauge_ic/oplus_optiga/ECC/Optiga_Ecc.o v2/gauge_ic/oplus_optiga/ECC/Optiga_Math.o v2/gauge_ic/oplus_optiga/Platform/board.o v2/gauge_ic/oplus_optiga/SWI/Optiga_Auth.o v2/gauge_ic/oplus_optiga/SWI/Optiga_Nvm.o \
+	v2/gauge_ic/oplus_optiga/SWI/Optiga_Swi.o v2/gauge_ic/oplus_optiga/oplus_optiga.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_SGM41515_CHARGER)),)
+oplus_chg_v2-y += v2/charger_ic/oplus_hal_sgm41515.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_RECOVERY)),)
+oplus_chg_v2-y += v2/recovery/oplus_chg_recovery.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_CHG_STATE_KEEP)),)
+oplus_chg_v2-y += v2/recovery/state_keep/state_keep.o v2/recovery/state_keep/detection/wired_disconnect_detection.o v2/recovery/state_keep/detection/vooc_disconnect_detection.o v2/monitor/track/oplus_track_state_keep.o
+endif
+ifneq ($(filter y m,$(CONFIG_OPLUS_DEBUG_AUTH)),)
+oplus_chg_v2-y += v2/debug/oplus_debug_auth.o
+endif
+canoe_oplus_chg_v2_cflags += -DCONFIG_OPLUS_FEATURE_OLC=1
+CFLAGS_v2/gauge_ic/oplus_hal_bq27541.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic
+CFLAGS_v2/hal/oplus_chg_ic.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_hal_vooc.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_hal_wls.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_asic.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_batt_bal.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_boost.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_buck.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_cp.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_dpdm_switch.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_gauge.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_level_shift.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_platufcs.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_pps.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_reverse_chg.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_rx.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_ufcs.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/hal/oplus_virtual_voocphy.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/mms/gauge/oplus_sili.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/mms/gauge
+CFLAGS_v2/mms/oplus_mms.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/mms
+CFLAGS_v2/mms/oplus_mms_gauge.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/mms
+CFLAGS_v2/mms/oplus_mms_wired.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/mms
+CFLAGS_v2/mms/oplus_msg_filter.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/mms
+CFLAGS_v2/mms/sec/oplus_sec.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/mms/sec
+CFLAGS_v2/monitor/oplus_chg_exception.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/monitor
+CFLAGS_v2/monitor/oplus_chg_track.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/monitor
+CFLAGS_v2/monitor/oplus_monitor_core.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/monitor
+CFLAGS_v2/oplus_batt_bal.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_battery_log.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_comm.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_core.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_cpa.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_dual_cells_protection.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_dual_chan.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_gki.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_mutual.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_plc.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_pps.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_ufcs.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_vooc.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_voter.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_wired.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_wls.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_configfs.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_dischg_boost.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_impedance_check.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_reverse_chg.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_smart_chg.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/plat_ufcs/plat_ufcs_notify.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/plat_ufcs
+CFLAGS_v2/strategy/oplus_strategy.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_battery_smooth.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_cgcl.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_cycle_current_derating.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_ddrc.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_ddrc_v2.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_inr_switch.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_low_curr_full.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_pcc.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_pcc_v2.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_pps_ufcs_curve.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_pps_ufcs_curve_v2.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/strategy/oplus_strategy_volt_fastchg_allow.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/strategy
+CFLAGS_v2/oplus_parallel.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/hal/oplus_virtual_switching.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal
+CFLAGS_v2/gauge_ic/oplus_hal_mpc7022.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic
+CFLAGS_v2/gauge_ic/oplus_hal_bq27z561.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic
+CFLAGS_v2/gauge_ic/oplus_hal_nfg8011b.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic
+CFLAGS_v2/gauge_ic/oplus_hal_sn28z729.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic
+CFLAGS_v2/gauge_ic/oplus_hal_bq28z610.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic
+CFLAGS_v2/hal/debug/oplus_chg_ic_debug.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/hal/debug
+CFLAGS_v2/oplus_chg_quirks.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/oplus_chg_state_retention.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2
+CFLAGS_v2/charger_ic/oplus_da9313.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/charger_ic/oplus_hal_adsp.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/charger_ic/oplus_hal_mp2650.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/charger_ic/oplus_hal_sgm41512.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/charger_ic/oplus_hal_pd_manager.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/charger_ic/oplus_hal_tps6128xd.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/charger_ic/oplus_hal_hl7603.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/batt_bal_ic/oplus_hal_sy6603.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/batt_bal_ic
+CFLAGS_v2/level_shift_ic/oplus_hal_sc7637.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/level_shift_ic
+CFLAGS_v2/voocphy/oplus_ap_voocphy.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy
+CFLAGS_v2/voocphy/oplus_adsp_voocphy.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy
+CFLAGS_v2/voocphy/chglib/oplus_chglib.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/chglib
+CFLAGS_v2/voocphy/phy/oplus_sc8547.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/voocphy/phy/oplus_sc8547_slave.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/voocphy/phy/oplus_sc8517.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/voocphy/phy/oplus_sc8527.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/voocphy/phy/oplus_max77939.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/voocphy/phy/oplus_hl7138.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/voocphy/phy/oplus_hl7138_slave.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/voocphy/phy/oplus_sc8547a.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/voocphy/phy
+CFLAGS_v2/ufcs_ic/oplus_hal_nu2112a.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs_ic
+CFLAGS_v2/ufcs_ic/oplus_hal_nu2112a_slave.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs_ic
+CFLAGS_v2/switching_ic/oplus_mos_ctrl.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/switching_ic
+CFLAGS_v2/ufcs_ic/oplus_hal_sc2201.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs_ic
+CFLAGS_v2/ufcs_ic/oplus_hal_sc8547a.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs_ic
+CFLAGS_v2/ufcs_ic/oplus_hal_sc8547d.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs_ic
+CFLAGS_v2/wireless_ic/oplus_hal_nu1619.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/wireless_ic
+CFLAGS_v2/wireless_ic/oplus_hal_nu1669.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/wireless_ic
+CFLAGS_v2/wireless_ic/oplus_hal_p9415.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/wireless_ic
+CFLAGS_v2/wireless_ic/oplus_hal_sc96257.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/wireless_ic
+CFLAGS_v2/chargepump_ic/oplus_hal_hl7227.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/chargepump_ic
+CFLAGS_v2/boost_ic/oplus_sc83107.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/boost_ic
+CFLAGS_v2/gauge_ic/sc5891/oplus_hal_sc5891.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/sc5891
+CFLAGS_v2/gauge_ic/sc5891/uecc_lib/uecc_wrapper.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/sc5891/uecc_lib
+CFLAGS_v2/gauge_ic/sc5891/uecc_lib/sha256.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/sc5891/uecc_lib
+CFLAGS_v2/gauge_ic/sc5891/uecc_lib/micro_ecc/uecc.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/sc5891/uecc_lib/micro_ecc
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/1wire_protocol.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/bignum.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/deep_cover_coproc_sw.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/ds28e30.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/ecc_generate_key.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/ecdsa_generic_api.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/ecdsa_high.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/sha256_stone.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/ucl_rng.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_ds28e30/ucl_sha256.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim/oplus_ds28e30
+CFLAGS_v2/gauge_ic/oplus_maxim/oplus_maxim.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_maxim
+CFLAGS_v2/gauge_ic/oplus_optiga/ECC/Optiga_Ecc.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/ECC
+CFLAGS_v2/gauge_ic/oplus_optiga/ECC/Optiga_Math.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/ECC
+CFLAGS_v2/gauge_ic/oplus_optiga/Platform/board.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/Platform
+CFLAGS_v2/gauge_ic/oplus_optiga/SWI/Optiga_Auth.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/SWI
+CFLAGS_v2/gauge_ic/oplus_optiga/SWI/Optiga_Nvm.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/SWI
+CFLAGS_v2/gauge_ic/oplus_optiga/SWI/Optiga_Swi.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga/SWI
+CFLAGS_v2/gauge_ic/oplus_optiga/oplus_optiga.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/gauge_ic/oplus_optiga
+CFLAGS_v2/charger_ic/oplus_hal_sgm41515.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/charger_ic
+CFLAGS_v2/recovery/oplus_chg_recovery.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/recovery
+CFLAGS_v2/recovery/state_keep/state_keep.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/recovery/state_keep
+CFLAGS_v2/recovery/state_keep/detection/wired_disconnect_detection.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/recovery/state_keep/detection
+CFLAGS_v2/recovery/state_keep/detection/vooc_disconnect_detection.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/recovery/state_keep/detection
+CFLAGS_v2/monitor/track/oplus_track_state_keep.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/monitor/track
+CFLAGS_v2/debug/oplus_debug_auth.o += $(canoe_oplus_chg_v2_cflags) -I$(srctree)/drivers/power/oplus/v2/debug
+
+canoe_test_kit_cflags := -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2 -I$(srctree)/drivers/power/oplus/v2/voocphy -I$(srctree)/drivers/power/oplus -I$(srctree)/drivers/power/oplus/bazel \
+	-I$(srctree)/drivers/power/oplus/bazel/test-kit -I$(srctree)/drivers/power/oplus/test-kit -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(srctree)/drivers/gpio -I$(obj)/generated
+
+obj-$(CONFIG_CANOE_TEST_KIT) += test-kit.o
+test-kit-y := test-kit/test-kit.o
+CFLAGS_test-kit/test-kit.o += $(canoe_test_kit_cflags) -I$(srctree)/drivers/power/oplus/test-kit
+
+canoe_ufcs_class_cflags := -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2 -I$(srctree)/drivers/power/oplus/v2/voocphy -I$(srctree)/drivers/power/oplus -I$(srctree)/drivers/power/oplus/bazel \
+	-I$(srctree)/drivers/power/oplus/bazel/v2/ufcs/include -I$(srctree)/drivers/power/oplus/bazel/v2/ufcs/include/internal -I$(srctree)/drivers/power/oplus/v2/ufcs/include/internal -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include \
+	-I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -I$(obj)/generated
+
+obj-$(CONFIG_CANOE_UFCS_CLASS) += ufcs_class.o
+ufcs_class-y := v2/ufcs/ufcs_core.o v2/ufcs/ufcs_event.o v2/ufcs/ufcs_event_ctrl.o v2/ufcs/ufcs_event_data.o v2/ufcs/ufcs_event_vendor.o \
+	v2/ufcs/ufcs_intf.o v2/ufcs/ufcs_notify.o v2/ufcs/ufcs_pe_cable.o v2/ufcs/ufcs_pe_test.o v2/ufcs/ufcs_pe_vendor.o \
+	v2/ufcs/ufcs_policy_engine.o v2/ufcs/ufcs_sha256.o v2/ufcs/ufcs_timer.o
+ifneq ($(filter y m,$(CONFIG_OPLUS_UFCS_CLASS_DEBUG)),)
+ufcs_class-y += v2/ufcs/ufcs_debug.o
+endif
+CFLAGS_v2/ufcs/ufcs_core.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_event.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_event_ctrl.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_event_data.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_event_vendor.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_intf.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_notify.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_pe_cable.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_pe_test.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_pe_vendor.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_policy_engine.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_sha256.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_timer.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+CFLAGS_v2/ufcs/ufcs_debug.o += $(canoe_ufcs_class_cflags) -I$(srctree)/drivers/power/oplus/v2/ufcs
+
+# Native charger interface generation from the OEM IC description.
+canoe_chg_headers := $(addprefix $(obj)/generated/,oplus_chg_ic_cfg.h oplus_chg_ic_cfg_str.h oplus_chg_ic_auto_debug.h)
+quiet_cmd_canoe_chg_ic = CHGIC   $@
+      cmd_canoe_chg_ic = mkdir -p $(dir $@); $(PYTHON3) $(src)/v2/scripts/ic_cfg_parse.py $(canoe_chg_mode) $@ $(src)/v2/config/oplus_chg_ic.json
+$(obj)/generated/oplus_chg_ic_cfg.h: canoe_chg_mode := -hd
+$(obj)/generated/oplus_chg_ic_cfg_str.h: canoe_chg_mode := -s
+$(obj)/generated/oplus_chg_ic_auto_debug.h: canoe_chg_mode := -df
+$(canoe_chg_headers): $(src)/v2/scripts/ic_cfg_parse.py $(src)/v2/config/oplus_chg_ic.json FORCE
+	$(call if_changed,canoe_chg_ic)
+canoe_chg_objects := $(oplus_cfg-y) $(oplus_chg_v2-y) $(test-kit-y) $(ufcs_class-y)
+$(addprefix $(obj)/,$(canoe_chg_objects)): $(canoe_chg_headers)
+targets += generated/oplus_chg_ic_cfg.h generated/oplus_chg_ic_cfg_str.h generated/oplus_chg_ic_auto_debug.h

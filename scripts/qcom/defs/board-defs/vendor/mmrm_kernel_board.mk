@@ -1,1 +1,1 @@
-../../../opensource/mmrm-driver/mmrm_kernel_board.mk
+../../../../../techpack/mmrm/mmrm_kernel_board.mk

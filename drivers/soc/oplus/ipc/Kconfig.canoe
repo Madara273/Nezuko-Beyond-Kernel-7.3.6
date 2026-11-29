@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/ipc"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BINDER_STRATEGY
+	tristate "oplus_binder_strategy.ko"
+	help
+	  Build the Canoe oplus_binder_strategy.ko source module.
+
+endmenu

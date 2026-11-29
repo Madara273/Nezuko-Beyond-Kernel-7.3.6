@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/spu/drivers"
+	depends on ARCH_CANOE
+
+config MSM_SPCOM
+	tristate "spcom.ko"
+	help
+	  Build the Canoe spcom.ko source module.
+
+config MSM_SPSS_UTILS
+	tristate "spss_utils.ko"
+	help
+	  Build the Canoe spss_utils.ko source module.
+
+endmenu

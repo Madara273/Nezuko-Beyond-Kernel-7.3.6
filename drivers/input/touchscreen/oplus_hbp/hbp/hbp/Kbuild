@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_oplus_bsp_tp_hbp_goodix_gt99x6_cflags := -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/fhp_driver -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/ft3683g -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/goodix/gt99x6 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/utils -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include \
+	-I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DBUILD_BY_BAZEL
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_TP_HBP_GOODIX_GT99X6) += oplus_bsp_tp_hbp_goodix_gt99x6.o
+oplus_bsp_tp_hbp_goodix_gt99x6-y := chips/goodix/gt99x6/gt99x6_core.o chips/goodix/gt99x6/gtx8_tools.o
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_bsp_tp_hbp_goodix_gt99x6_cflags += -DCONFIG_TOUCHPANEL_MTK_PLATFORM -DCONFIG_DRM_MEDIATEK
+endif
+canoe_oplus_bsp_tp_hbp_goodix_gt99x6_cflags += -DCONFIG_QCOM_PANEL_EVENT_NOTIFIER
+CFLAGS_chips/goodix/gt99x6/gt99x6_core.o += $(canoe_oplus_bsp_tp_hbp_goodix_gt99x6_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/goodix/gt99x6
+CFLAGS_chips/goodix/gt99x6/gtx8_tools.o += $(canoe_oplus_bsp_tp_hbp_goodix_gt99x6_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/goodix/gt99x6
+
+canoe_oplus_bsp_tp_hbp_syna_s3910_cflags := -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/fhp_driver -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/ft3683g -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/goodix/gt99x6 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/utils -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include \
+	-I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DBUILD_BY_BAZEL
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_TP_HBP_SYNA_S3910) += oplus_bsp_tp_hbp_syna_s3910.o
+oplus_bsp_tp_hbp_syna_s3910-y := chips/synaptics/s3910/syna_tcm2.o chips/synaptics/s3910/syna_tcm2_sysfs.o chips/synaptics/s3910/tcm/synaptics_touchcom_core_v1.o chips/synaptics/s3910/tcm/synaptics_touchcom_core_v2.o chips/synaptics/s3910/tcm/synaptics_touchcom_func_base.o \
+	chips/synaptics/s3910/tcm/synaptics_touchcom_func_reflash.o chips/synaptics/s3910/tcm/synaptics_touchcom_func_romboot.o chips/synaptics/s3910/tcm/synaptics_touchcom_func_touch.o
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_bsp_tp_hbp_syna_s3910_cflags += -DCONFIG_TOUCHPANEL_MTK_PLATFORM
+endif
+canoe_oplus_bsp_tp_hbp_syna_s3910_cflags += -DCONFIG_QCOM_PANEL_EVENT_NOTIFIER
+CFLAGS_chips/synaptics/s3910/syna_tcm2.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910
+CFLAGS_chips/synaptics/s3910/syna_tcm2_sysfs.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910
+CFLAGS_chips/synaptics/s3910/tcm/synaptics_touchcom_core_v1.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm
+CFLAGS_chips/synaptics/s3910/tcm/synaptics_touchcom_core_v2.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm
+CFLAGS_chips/synaptics/s3910/tcm/synaptics_touchcom_func_base.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm
+CFLAGS_chips/synaptics/s3910/tcm/synaptics_touchcom_func_reflash.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm
+CFLAGS_chips/synaptics/s3910/tcm/synaptics_touchcom_func_romboot.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm
+CFLAGS_chips/synaptics/s3910/tcm/synaptics_touchcom_func_touch.o += $(canoe_oplus_bsp_tp_hbp_syna_s3910_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm
+
+canoe_oplus_ft3683g_cflags := -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/fhp_driver -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/ft3683g -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/goodix/gt99x6 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/utils -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include \
+	-I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DBUILD_BY_BAZEL
+
+obj-$(CONFIG_CANOE_OPLUS_FT3683G) += oplus_ft3683g.o
+oplus_ft3683g-y := chips/focal/ft3683g/fhp_core.o
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_ft3683g_cflags += -DCONFIG_TOUCHPANEL_MTK_PLATFORM -DCONFIG_DRM_MEDIATEK
+endif
+canoe_oplus_ft3683g_cflags += -DCONFIG_QCOM_PANEL_EVENT_NOTIFIER
+CFLAGS_chips/focal/ft3683g/fhp_core.o += $(canoe_oplus_ft3683g_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/ft3683g
+
+canoe_oplus_hbp_core_cflags := -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/fhp_driver -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/focal/ft3683g -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/goodix/gt99x6 \
+	-I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips/synaptics/s3910/tcm -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/utils -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include \
+	-I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 \
+	-I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel \
+	-I$(srctree) -DBUILD_BY_BAZEL
+
+obj-$(CONFIG_CANOE_OPLUS_HBP_CORE) += oplus_hbp_core.o
+oplus_hbp_core-y := chips/touch_custom.o hbp_core.o hbp_device.o hbp_exception.o hbp_frame.o \
+	hbp_healthinfo.o hbp_notify.o hbp_power.o hbp_spi.o hbp_sysfs.o \
+	hbp_tui.o utils/debug.o utils/platform.o
+ifneq ($(filter y m,$(mtk)),)
+canoe_oplus_hbp_core_cflags += -DCONFIG_TOUCHPANEL_MTK_PLATFORM -DCONFIG_DRM_MEDIATEK
+endif
+canoe_oplus_hbp_core_cflags += -DCONFIG_QCOM_PANEL_EVENT_NOTIFIER
+CFLAGS_chips/touch_custom.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/chips
+CFLAGS_hbp_core.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_device.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_exception.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_frame.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_healthinfo.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_notify.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_power.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_spi.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_sysfs.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_hbp_tui.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp
+CFLAGS_utils/debug.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/utils
+CFLAGS_utils/platform.o += $(canoe_oplus_hbp_core_cflags) -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp/utils

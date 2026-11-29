@@ -4,7 +4,7 @@
 #ifdef BUILD_BY_BAZEL
 #include <soc/oplus/touchpanel_event_notify.h>/* kernel 6.1 */
 #else
-#include "../../../touchpanel/touchpanel_notify/touchpanel_event_notify.h"
+#include "../../../oplus/touchpanel_notify/touchpanel_event_notify.h"
 #endif
 //#define EVENT_ACTION_FOR_FINGPRINT  (0x01)
 

@@ -21,7 +21,7 @@ def define_oplus_cpufreq_bouncing_local_modules():
         defconfig = "build/defconfig/{}/cpufreq_bouncing_configs".format(target)
         ddk_config = None
         if target == "k6993v1_64" :
-            ko_deps = ["//vendor/oplus/kernel/cpu:oplus_freq_qos_arbiter",]
+            ko_deps = ["//kernel/sched/oplus:oplus_freq_qos_arbiter",]
         else :
             ko_deps = []
 

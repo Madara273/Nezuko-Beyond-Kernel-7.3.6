@@ -251,7 +251,7 @@ static int msm_cvp_session_receive_hfi(struct msm_cvp_inst *inst,
 		command_name = get_pkt_name_from_type(pkt_id);
 		aontimer = get_aon_time();
 		dprintk(CVP_PERF,
-			"%s: msg packet %s sent back to umd at aontimer %llu session_id 0x%x, stream_idx 0x%x transaction_id 0x%x\n",
+			"%s: msg packet %s sent back to umd at aontimer %llu session_id 0x%x, stream_idx 0x%x transaction_id 0x%llx\n",
 			__func__, command_name, aontimer, session_id,
 			stream_idx, transaction_id);
 	}
@@ -312,7 +312,7 @@ static int msm_cvp_session_process_hfi(
 
 	pkt_hdr = (struct cvp_hfi_cmd_session_hdr *)in_pkt;
 	dprintk(CVP_CMD, "%s: "
-		"pkt_type %08x sess_id %08x trans_id %u ktid %llu\n",
+		"pkt_type %08x sess_id %08x trans_id %llu ktid %llu\n",
 		__func__, pkt_hdr->header.packet_type,
 		pkt_hdr->header.session_id,
 		pkt_hdr->header.client_data.transaction_id,
@@ -374,7 +374,7 @@ static int msm_cvp_session_process_hfi(
 	rc = cvp_enqueue_pkt(inst, in_pkt, offset, buf_num);
 	if (rc) {
 		dprintk(CVP_ERR, "Failed to enqueue pkt, inst %pK "
-			"pkt_type %08x ktid %llu transaction_id %u\n",
+			"pkt_type %08x ktid %llu transaction_id %llu\n",
 			inst, pkt_hdr->header.packet_type,
 			pkt_hdr->header.client_data.kdata,
 			pkt_hdr->header.client_data.transaction_id);
@@ -843,7 +843,7 @@ static int cvp_enqueue_pkt(struct msm_cvp_inst* inst,
 	/* The kdata will be overriden by transaction ID if the cmd has buf */
 	cmd_hdr->header.client_data.kdata = 0;
 	dprintk(CVP_CMD, "%s: "
-		"pkt_type %08x sess_id %08x trans_id %u ktid %llu\n",
+		"pkt_type %08x sess_id %08x trans_id %llu ktid %llu\n",
 		__func__, cmd_hdr->header.packet_type,
 		cmd_hdr->header.session_id,
 		cmd_hdr->header.client_data.transaction_id,
@@ -1312,7 +1312,7 @@ int msm_cvp_session_start(struct msm_cvp_inst *inst,
 		goto stop_thread;
 	}
 
-	pr_info_ratelimited(CVP_PID_TAG "session %llx (%#x) started\n",
+	pr_info_ratelimited(CVP_PID_TAG "session %pK (%#x) started\n",
 		current->pid, current->tgid, "sess", inst, inst->sess_id);
 	CVPKERNEL_ATRACE_END("msm_cvp_session_start");
 
@@ -1357,7 +1357,7 @@ int msm_cvp_session_flush_stop(struct msm_cvp_inst *inst)
 	spin_lock(&sq->lock);
 
 	if (sq->state == QUEUE_STOP) {
-		dprintk(CVP_WARN, "Session %llx (%#x) already stopped\n",
+		dprintk(CVP_WARN, "Session %pK (%#x) already stopped\n",
 			inst, inst->sess_id);
 		spin_unlock(&sq->lock);
 		rc = 0;
@@ -1365,7 +1365,7 @@ int msm_cvp_session_flush_stop(struct msm_cvp_inst *inst)
 	}
 
 	if (sq->state < QUEUE_START) {
-		dprintk(CVP_WARN, "Session %llx (%#x) not started yet, session state: %d\n",
+		dprintk(CVP_WARN, "Session %pK (%#x) not started yet, session state: %d\n",
 			inst, inst->sess_id, sq->state);
 		spin_unlock(&sq->lock);
 		rc = 0;
@@ -1383,7 +1383,7 @@ int msm_cvp_session_flush_stop(struct msm_cvp_inst *inst)
 	rc = cvp_session_flush_all(inst);
 	if (rc) {
 		dprintk(CVP_ERR,
-			"%s: cannot flush session %llx (%#x) rc %d\n",
+			"%s: cannot flush session %pK (%#x) rc %d\n",
 			__func__, inst, inst->sess_id, rc);
 		goto stop_thread;
 	}
@@ -1459,7 +1459,7 @@ int msm_cvp_session_stop(struct msm_cvp_inst *inst,
 
 	spin_lock(&sq->lock);
 	if (sq->state == QUEUE_STOP) {
-		dprintk(CVP_WARN, "Session %llx (%#x) already stopped\n",
+		dprintk(CVP_WARN, "Session %pK (%#x) already stopped\n",
 			inst, inst->sess_id);
 		spin_unlock(&sq->lock);
 		rc = 0;
@@ -2033,7 +2033,7 @@ static int cvp_drain_fence_sched_list(struct msm_cvp_inst *inst)
 	wait_time = count * 1000;
 	wait_time *= inst->core->resources.msm_cvp_hw_rsp_timeout;
 
-	dprintk(CVP_SYNX, "%s: wait %d us for %d fence command\n",
+	dprintk(CVP_SYNX, "%s: wait %lu us for %d fence command\n",
 			__func__, wait_time, count);
 
 	count = 0;
@@ -2188,7 +2188,7 @@ int cvp_session_flush_all(struct msm_cvp_inst *inst)
 	if (!s)
 		return -ECONNRESET;
 
-	dprintk(CVP_SESS, "session %llx (%#x)flush all starts\n",
+	dprintk(CVP_SESS, "session %pK (%#x)flush all starts\n",
 			inst, inst->sess_id);
 	q = &inst->fence_cmd_queue;
 	ops_tbl = inst->core->dev_ops;

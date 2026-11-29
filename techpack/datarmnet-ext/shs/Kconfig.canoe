@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/datarmnet-ext/shs"
+	depends on ARCH_CANOE
+
+config CANOE_RMNET_SHS
+	tristate "rmnet_shs.ko"
+	help
+	  Build the Canoe rmnet_shs.ko source module.
+
+endmenu

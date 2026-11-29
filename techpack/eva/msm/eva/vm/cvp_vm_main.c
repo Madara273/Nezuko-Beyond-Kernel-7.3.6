@@ -152,7 +152,7 @@ static int msm_cvp_vm_init_reg_and_irq(struct iris_hfi_device *device,
 			TCSR_REG_BASE, TCSR_REG_SIZE);
 	if (!hal->tcsr_reg_base) {
 		dprintk(CVP_ERR,
-		"could not map DDR reg addr %pa of size %d\n",
+		"could not map DDR reg addr %da of size %d\n",
 		TCSR_REG_BASE, TCSR_REG_SIZE);
 	}
 

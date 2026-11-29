@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/datarmnet-ext/aps"
+	depends on ARCH_CANOE
+
+config CANOE_RMNET_APS
+	tristate "rmnet_aps.ko"
+	help
+	  Build the Canoe rmnet_aps.ko source module.
+
+endmenu

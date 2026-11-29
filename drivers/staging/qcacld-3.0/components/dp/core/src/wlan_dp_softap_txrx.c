@@ -292,7 +292,7 @@ static void dp_softap_notify_dhcp_ind(void *link_context, qdf_nbuf_t nbuf)
 }
 
 #ifdef OPLUS_BUG_STABILITY
-void qdf_nbuf_clear_dhcp_bc_flags(qdf_nbuf_t buf)
+static void qdf_nbuf_clear_dhcp_bc_flags(qdf_nbuf_t buf)
 {
 	uint8_t *data = qdf_nbuf_data(buf);
 	int boot_flags_offset = 0x34;

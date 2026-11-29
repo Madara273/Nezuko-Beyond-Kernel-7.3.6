@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/codecs/aw882xx"
+	depends on ARCH_CANOE
+
+config SND_SOC_AW882XX
+	tristate "oplus_audio_aw882xx.ko"
+	help
+	  Build the Canoe oplus_audio_aw882xx.ko source module.
+
+endmenu

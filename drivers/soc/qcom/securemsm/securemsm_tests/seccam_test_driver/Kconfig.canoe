@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/securemsm_tests/seccam_test_driver"
+	depends on ARCH_CANOE
+
+config CANOE_SECCAM_TEST_DRIVER
+	tristate "seccam_test_driver.ko"
+	help
+	  Build the Canoe seccam_test_driver.ko source module.
+
+endmenu

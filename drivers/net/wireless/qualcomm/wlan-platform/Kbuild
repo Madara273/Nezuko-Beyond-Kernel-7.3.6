@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+WLAN_PLATFORM_ROOT := $(srctree)/drivers/net/wireless/qualcomm/wlan-platform
+export WLAN_PLATFORM_ROOT
+
 ifeq ($(CONFIG_CNSS_OUT_OF_TREE),y)
 KBUILD_CPPFLAGS += -DCONFIG_CNSS_OUT_OF_TREE
 endif
@@ -125,3 +130,23 @@ obj-$(CONFIG_ICNSS2) += icnss2/
 obj-$(CONFIG_CNSS_GENL) += cnss_genl/
 obj-$(CONFIG_WCNSS_MEM_PRE_ALLOC) += cnss_prealloc/
 obj-y += cnss_utils/
+
+subdir-ccflags-y += -I$(srctree)/drivers/soc/oplus/system/include
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_MAC) += -DOPLUS_FEATURE_WIFI_MAC
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_DCS_SWITCH) += -DOPLUS_FEATURE_WIFI_DCS_SWITCH
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_FTM) += -DOPLUS_FEATURE_WIFI_FTM
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_BDF) += -DOPLUS_FEATURE_WIFI_BDF
+subdir-ccflags-$(CONFIG_OPLUS_BUG_STABILITY) += -DOPLUS_BUG_STABILITY
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_SOFTAP_DCS_SWITCH) += -DOPLUS_FEATURE_SOFTAP_DCS_SWITCH
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_VENDOR_FT) += -DOPLUS_FEATURE_WIFI_VENDOR_FT
+
+subdir-ccflags-y += -I$(srctree)/drivers/soc/oplus/system/include
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_MAC) += -DOPLUS_FEATURE_WIFI_MAC
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_DCS_SWITCH) += -DOPLUS_FEATURE_WIFI_DCS_SWITCH
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_FTM) += -DOPLUS_FEATURE_WIFI_FTM
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_BDF) += -DOPLUS_FEATURE_WIFI_BDF
+subdir-ccflags-$(CONFIG_OPLUS_BUG_STABILITY) += -DOPLUS_BUG_STABILITY
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_SOFTAP_DCS_SWITCH) += -DOPLUS_FEATURE_SOFTAP_DCS_SWITCH
+subdir-ccflags-$(CONFIG_OPLUS_FEATURE_WIFI_VENDOR_FT) += -DOPLUS_FEATURE_WIFI_VENDOR_FT
+
+subdir-ccflags-y += -I$(srctree)/drivers/mailbox/qcom-smem-mailbox/include

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += ipc/
+
+obj-y += power/
+
+obj-y += device_info/
+
+obj-y += synchronize/
+
+obj-y += radio/
+
+obj-y += sensor/
+
+obj-y += framework_stability/
+
+obj-y += multimedia/
+
+obj-y += dft/
+
+obj-y += dfr/
+
+obj-y += patch/
+
+obj-y += system/

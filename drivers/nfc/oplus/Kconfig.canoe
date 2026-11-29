@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/nfc/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_NETWORK_NFC_I2C
+	tristate "oplus_network_nfc_i2c.ko"
+	help
+	  Build the Canoe oplus_network_nfc_i2c.ko source module.
+
+config CANOE_OPLUS_NETWORK_NFC_PN557_I2C
+	tristate "oplus_network_nfc_pn557_i2c.ko"
+	help
+	  Build the Canoe oplus_network_nfc_pn557_i2c.ko source module.
+
+config CANOE_OPLUS_NETWORK_NFC_SN_ESE
+	tristate "oplus_network_nfc_sn_ese.ko"
+	help
+	  Build the Canoe oplus_network_nfc_sn_ese.ko source module.
+
+config CANOE_OPLUS_NETWORK_NFC_THN31
+	tristate "oplus_network_nfc_thn31.ko"
+	help
+	  Build the Canoe oplus_network_nfc_thn31.ko source module.
+
+config CANOE_OPLUS_NFC
+	tristate "oplus_nfc.ko"
+	help
+	  Build the Canoe oplus_nfc.ko source module.
+
+endmenu

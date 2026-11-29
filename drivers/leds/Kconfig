@@ -1083,3 +1083,5 @@ config LEDS_QPNP_VIBRATOR_LDO
 
           To compile this driver as a module, choose M here: the module
           will be called leds-qpnp-vibrator-ldo.
+
+source "drivers/leds/aw210xx/Kconfig"

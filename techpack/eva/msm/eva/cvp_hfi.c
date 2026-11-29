@@ -471,7 +471,7 @@ static int __write_queue(struct cvp_iface_q_info *qinfo, u8 *packet,
 	cmd_pkt = (struct cvp_hfi_cmd_session_hdr *)packet;
 
 	if (cmd_pkt->header.size >= sizeof(struct cvp_hfi_cmd_session_hdr))
-		dprintk(CVP_CMD, "%s: pkt_type %08x sess_id %08x trans_id %u ktid %llu\n",
+		dprintk(CVP_CMD, "%s: pkt_type %08x sess_id %08x trans_id %llu ktid %llu\n",
 			__func__, cmd_pkt->header.packet_type,
 			cmd_pkt->header.session_id,
 			cmd_pkt->header.client_data.transaction_id,
@@ -679,7 +679,7 @@ static int __read_queue(struct cvp_iface_q_info *qinfo, u8 *packet,
 	if (!(queue->qhdr_type & HFI_Q_ID_CTRL_TO_HOST_DEBUG_Q)) {
 		msg_pkt = (struct cvp_hfi_msg_session_hdr *)packet;
 		dprintk(CVP_CMD, "%s:  "
-			"pkt_type %08x sess_id %08x trans_id %u ktid %llu\n",
+			"pkt_type %08x sess_id %08x trans_id %llu ktid %llu\n",
 			__func__, msg_pkt->header.packet_type,
 			msg_pkt->header.session_id,
 			msg_pkt->header.client_data.transaction_id,
@@ -1463,7 +1463,7 @@ static int __iface_cmdq_write(struct iris_hfi_device *device, void *pkt)
 		command_name = get_pkt_name_from_type(pkt_id);
 		aontimer = get_aon_time();
 		dprintk(CVP_PERF,
-			"%s: msg packet %s sent to FW at aontimer %llu session_id 0x%x stream_idx 0x%x transaction_id 0x%x\n",
+			"%s: msg packet %s sent to FW at aontimer %llu session_id 0x%x stream_idx 0x%x transaction_id 0x%llx\n",
 			__func__, command_name, aontimer, session_id,
 			stream_idx, transaction_id);
 	}
@@ -2278,7 +2278,7 @@ static int __hwfence_regs_map(struct iris_hfi_device *device)
 			device->res->reg_mappings.ipclite_size,
 			IOMMU_READ | IOMMU_WRITE);
 		if (rc) {
-			dprintk(CVP_ERR, "map ipclite fail %d %#x %#x %#x\n",
+			dprintk(CVP_ERR, "map ipclite fail %d %#llx %#llx %#x\n",
 				rc, device->res->reg_mappings.ipclite_iova,
 				device->res->reg_mappings.ipclite_phyaddr,
 				device->res->reg_mappings.ipclite_size);
@@ -2292,7 +2292,7 @@ static int __hwfence_regs_map(struct iris_hfi_device *device)
 			device->res->reg_mappings.hwmutex_size,
 			IOMMU_MMIO | IOMMU_READ | IOMMU_WRITE);
 		if (rc) {
-			dprintk(CVP_ERR, "map hwmutex fail %d %#x %#x %#x\n",
+			dprintk(CVP_ERR, "map hwmutex fail %d %#llx %#llx %#x\n",
 				rc, device->res->reg_mappings.hwmutex_iova,
 				device->res->reg_mappings.hwmutex_phyaddr,
 				device->res->reg_mappings.hwmutex_size);
@@ -2306,7 +2306,7 @@ static int __hwfence_regs_map(struct iris_hfi_device *device)
 			device->res->reg_mappings.aon_size,
 			IOMMU_MMIO | IOMMU_READ | IOMMU_WRITE);
 		if (rc) {
-			dprintk(CVP_ERR, "map aon fail %d %#x %#x %#x\n",
+			dprintk(CVP_ERR, "map aon fail %d %#llx %#llx %#x\n",
 				rc, device->res->reg_mappings.aon_iova,
 				device->res->reg_mappings.aon_phyaddr,
 				device->res->reg_mappings.aon_size);
@@ -2320,7 +2320,7 @@ static int __hwfence_regs_map(struct iris_hfi_device *device)
 			device->res->reg_mappings.timer_size,
 			IOMMU_MMIO | IOMMU_READ | IOMMU_WRITE);
 		if (rc) {
-			dprintk(CVP_ERR, "map timer fail %d %#x %#x %#x\n",
+			dprintk(CVP_ERR, "map timer fail %d %#llx %#llx %#x\n",
 				rc, device->res->reg_mappings.timer_iova,
 				device->res->reg_mappings.timer_phyaddr,
 				device->res->reg_mappings.timer_size);
@@ -3614,7 +3614,7 @@ static void print_msg_hdr(void *hdr)
 {
 	struct cvp_hfi_msg_session_hdr *new_hdr =
 			(struct cvp_hfi_msg_session_hdr *)hdr;
-	dprintk(CVP_HFI, "HFI MSG received: %x %x %x %x %x %x %x %x %x %#llx\n",
+	dprintk(CVP_HFI, "HFI MSG received: %x %x %x %llx %x %x %x %x %x %#llx\n",
 			new_hdr->header.size, new_hdr->header.packet_type,
 			new_hdr->header.session_id,
 			new_hdr->header.client_data.transaction_id,
@@ -3697,7 +3697,7 @@ int __response_handler(struct iris_hfi_device *device)
 			command_name = get_pkt_name_from_type(pkt_id);
 			aontimer = get_aon_time();
 			dprintk(CVP_PERF,
-				"%s: msg packet %s received from fw at aontimer %llu session_id 0x%x, stream_idx 0x%x transaction_id 0x%x\n",
+				"%s: msg packet %s received from fw at aontimer %llu session_id 0x%x, stream_idx 0x%x transaction_id 0x%llx\n",
 				__func__, command_name, aontimer, session_id,
 				stream_idx, transaction_id);
 		}
@@ -3940,7 +3940,7 @@ static int __init_reset_clk(struct msm_cvp_platform_resources *res,
 			dprintk(CVP_ERR, "reset get exclusive fail %d\n", rc);
 			return rc;
 		}
-		dprintk(CVP_PWR, "reset_clk: name %s get exclusive rst %llx\n",
+		dprintk(CVP_PWR, "reset_clk: name %s get exclusive rst %pK\n",
 				rst_set->reset_tbl[reset_index].name, rst);
 	} else if (rst_info->required_stage == CVP_ON_INIT) {
 		rst = devm_reset_control_get(&res->pdev->dev,
@@ -3950,7 +3950,7 @@ static int __init_reset_clk(struct msm_cvp_platform_resources *res,
 			dprintk(CVP_ERR, "reset get fail %d\n", rc);
 			return rc;
 		}
-		dprintk(CVP_PWR, "reset_clk: name %s get rst %llx\n",
+		dprintk(CVP_PWR, "reset_clk: name %s get rst %pK\n",
 				rst_set->reset_tbl[reset_index].name, rst);
 	} else {
 		dprintk(CVP_ERR, "Invalid reset stage\n");
@@ -4414,7 +4414,7 @@ int __enable_gdsc(struct iris_hfi_device *device,
 		if (!strcmp(name, "controller")) {
 			rc = __enable_regulator(device, "cvp");
 			if (rc)
-				dprintk(CVP_ERR, "Failed to enable controller: %s%d\n", rc);
+				dprintk(CVP_ERR, "Failed to enable controller: %d\n", rc);
 		} else {
 			rc = __enable_regulator(device, "cvp-core");
 			if (rc)
@@ -4527,7 +4527,7 @@ int __disable_gdsc(struct iris_hfi_device *device,
 		if (!strcmp(name, "controller")) {
 			rc = __disable_regulator(device, "cvp");
 			if (rc)
-				dprintk(CVP_ERR, "Failed to disable controller: %s%d\n", rc);
+				dprintk(CVP_ERR, "Failed to disable controller: %d\n", rc);
 		} else {
 			rc = __disable_regulator(device, "cvp-core");
 			if (rc)
@@ -4652,7 +4652,7 @@ static int __set_subcaches(struct iris_hfi_device *device)
 			if (!strcmp("cvp", sinfo->name)) {
 				sc_res[c].target_hw = HFI_SYSCACHE_TARGET_FDU;
 				sc_res[c].sc_id = sinfo->subcache->slice_id;
-				dprintk(CVP_CORE, "Subcache slice id: %d size: %d\n",
+				dprintk(CVP_CORE, "Subcache slice id: %d size: %zu\n",
 					sinfo->subcache->slice_id, sinfo->subcache->slice_size);
 				c++;
 
@@ -4665,7 +4665,7 @@ static int __set_subcaches(struct iris_hfi_device *device)
 			} else if (!strcmp("cvpfw", sinfo->name)) {
 				sc_res[c].target_hw = HFI_SYSCACHE_TARGET_EVA_CPU;
 				sc_res[c].sc_id = sinfo->subcache->slice_id;
-				dprintk(CVP_CORE, "Subcache slice id: %d size: %d\n",
+				dprintk(CVP_CORE, "Subcache slice id: %d size: %zu\n",
 					sinfo->subcache->slice_id, sinfo->subcache->slice_size);
 				c++;
 			} else {

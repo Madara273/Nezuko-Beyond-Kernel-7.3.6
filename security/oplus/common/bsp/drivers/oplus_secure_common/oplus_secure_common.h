@@ -1,5 +1,5 @@
 /************************************************************************************
-** File: - vendor/oplus/secure/common/bsp$ vim drivers/include/oplus_secure_common.h
+** File: - security/oplus/common/bsp$ vim drivers/include/oplus_secure_common.h
 **
 ** Copyright (C), 2008-2016, OPLUS Mobile Comm Corp., Ltd
 **

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/framework_stability/oplus_stability_helper"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_SYS_STABILITY_HELPER
+	tristate "oplus_sys_stability_helper.ko"
+	help
+	  Build the Canoe oplus_sys_stability_helper.ko source module.
+
+endmenu

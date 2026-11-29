@@ -55,3 +55,12 @@ EFI_ZBOOT_OBJCOPY_FLAGS	= --add-symbol zboot_code_size=0x$$( \
 				$(NM) vmlinux|grep _kernel_codesize|cut -d' ' -f1)
 
 include $(srctree)/drivers/firmware/efi/libstub/Makefile.zboot
+
+ifeq ($(CONFIG_ARCH_CANOE),y)
+targets += canoe-dt-images dtb dtb.img dtbo.img
+quiet_cmd_canoe_dt_images = DTIMG   $(obj)/dtb.img $(obj)/dtbo.img
+      cmd_canoe_dt_images = $(PYTHON3) $(srctree)/scripts/dtc/canoe_images.py --output $(obj) --tools $(objtree)/scripts/dtc && touch $@
+
+$(obj)/canoe-dt-images: $(obj)/dts/dtbs-list FORCE
+	$(call cmd,canoe_dt_images)
+endif

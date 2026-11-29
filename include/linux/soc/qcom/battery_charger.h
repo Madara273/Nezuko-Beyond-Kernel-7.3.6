@@ -18,7 +18,8 @@ enum bc_hboost_event {
 	VMAX_CLAMP,
 };
 
-#if IS_ENABLED(CONFIG_QTI_BATTERY_CHARGER)
+#if IS_REACHABLE(CONFIG_QTI_BATTERY_CHARGER) || \
+	IS_REACHABLE(CONFIG_CANOE_OPLUS_CHG_V2)
 int qti_battery_charger_get_prop(const char *name,
 				enum battery_charger_prop prop_id, int *val);
 int register_hboost_event_notifier(struct notifier_block *nb);

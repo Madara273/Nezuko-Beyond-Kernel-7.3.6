@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/mtk"
+	depends on ARCH_CANOE
+
+config CANOE_SND_AUDIO_EXTEND
+	tristate "snd-audio-extend.ko"
+	help
+	  Build the Canoe snd-audio-extend.ko source module.
+
+config CANOE_SND_HAL_FEEDBACK
+	tristate "snd-hal-feedback.ko"
+	help
+	  Build the Canoe snd-hal-feedback.ko source module.
+
+endmenu

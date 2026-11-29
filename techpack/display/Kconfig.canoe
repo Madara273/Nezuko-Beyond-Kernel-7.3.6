@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/display"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_DRM
+	tristate "msm_drm.ko"
+	help
+	  Build the Canoe msm_drm.ko source module.
+
+config CANOE_DISPLAY_DP
+	bool "Canoe DisplayPort support"
+	depends on CANOE_MSM_DRM
+
+config CANOE_DISPLAY_DSI
+	bool "Canoe DSI panel support"
+	depends on CANOE_MSM_DRM
+
+config OPLUS_FEATURE_APDMR
+	bool "Oplus display APDMR"
+	depends on CANOE_MSM_DRM
+
+endmenu

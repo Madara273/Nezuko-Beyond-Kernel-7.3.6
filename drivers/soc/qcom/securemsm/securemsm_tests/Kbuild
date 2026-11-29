@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += si_core_tests/
+
+obj-y += seccam_test_driver/
+
+obj-y += tornado_mod/
+
+obj-y += hdcp2p2_test/

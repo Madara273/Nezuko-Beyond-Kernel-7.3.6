@@ -10,4 +10,6 @@ obj-$(CONFIG_ANDROID_DEBUG_KINFO)	+= debug_kinfo.o
 obj-$(CONFIG_ANDROID_BPF_FD_LOADER)	+= bpf/
 obj-y					+= wonder/
 obj-$(CONFIG_ANDROID_WRAPFD)		+= wrapfd/
+
+obj-y += oplus_hans/
 obj-$(CONFIG_ANDROID_WRAPFD_KUNIT_TEST)	+= tests/

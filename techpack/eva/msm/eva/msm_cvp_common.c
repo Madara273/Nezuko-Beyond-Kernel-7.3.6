@@ -143,7 +143,7 @@ static void put_inst_helper(struct kref *kref)
 void cvp_put_inst(struct msm_cvp_inst *inst)
 {
 	if (!inst || (kref_read(&inst->kref) < 1)) {
-		dprintk(CVP_ERR, "Invalid session %llx\n", inst);
+		dprintk(CVP_ERR, "Invalid session %pK\n", inst);
 		WARN_ON(true);
 		return;
 	}
@@ -435,7 +435,7 @@ static void handle_session_init_done(enum hal_command_response cmd, void *data)
 	core = cvp_driver->cvp_core;
 	inst = cvp_get_inst(cvp_driver->cvp_core, response->session_id);
 	if (!inst) {
-		dprintk(CVP_WARN, "%s:Got a response for an inactive session %#x\n",
+		dprintk(CVP_WARN, "%s:Got a response for an inactive session %pK\n",
 				__func__, response->session_id);
 		list_for_each_entry(inst, &core->instances, list)
 			cvp_print_inst(CVP_WARN, inst);
@@ -892,7 +892,7 @@ static void handle_session_close(enum hal_command_response cmd, void *data)
 	core = cvp_driver->cvp_core;
 	inst = cvp_get_inst(cvp_driver->cvp_core, response->session_id);
 	if (!inst) {
-		dprintk(CVP_WARN, "%s: response for an inactive session %#x\n",
+		dprintk(CVP_WARN, "%s: response for an inactive session %pK\n",
 				__func__, response->session_id);
 
 		list_for_each_entry_safe(inst, temp, &core->instances, list)
@@ -1594,7 +1594,7 @@ void msm_cvp_ssr_handler(struct work_struct *work)
 					continue;
 				}
 				dprintk(CVP_WARN,
-					"Session to abort: inst %#x ref %x\n",
+					"Session to abort: inst %pK ref %x\n",
 					inst, kref_read(&inst->kref));
 				print_hfi_queue_info(ops_tbl);
 				cvp_put_inst(s);
@@ -1614,7 +1614,7 @@ void msm_cvp_ssr_handler(struct work_struct *work)
 		mutex_lock(&core->lock);
 		list_for_each_entry_safe(inst, inst_t, &core->instances, list) {
 			if (inst != NULL && inst->state != MSM_CVP_CORE_INVALID) {
-				dprintk(CVP_INFO, "Session to be taken for session error 0x%x\n",
+				dprintk(CVP_INFO, "Session to be taken for session error 0x%pK\n",
 					inst);
 				response.session_id = inst;
 				break;
@@ -1638,7 +1638,7 @@ void msm_cvp_ssr_handler(struct work_struct *work)
 		dprintk(CVP_ERR, "Session timeout triggered\n");
 		list_for_each_entry_safe(inst, inst_t,  &core->instances, list) {
 			if (inst != NULL) {
-				dprintk(CVP_INFO, "Session to be taken for session timeout 0x%x\n",
+				dprintk(CVP_INFO, "Session to be taken for session timeout 0x%pK\n",
 					inst);
 				handle_session_timeout(inst, false);
 				break;
@@ -1876,7 +1876,7 @@ int cvp_print_frpc_node(u32 tag, struct cvp_dsp_fastrpc_driver_entry *frpc_node)
 	}
 
 	dprintk(tag,
-		"%s frpc handle %#x session count %d refcount %d smem_count %d",
+		"frpc handle %#x session count %d refcount %d smem_count %d",
 		frpc_node->handle, frpc_node->session_cnt, atomic_read(&frpc_node->refcount),
 		atomic_read(&frpc_node->smem_count));
 

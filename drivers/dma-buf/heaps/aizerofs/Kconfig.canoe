@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/dma-buf/heaps/aizerofs"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_AIZEROFS
+	tristate "oplus_bsp_aizerofs.ko"
+	help
+	  Build the Canoe oplus_bsp_aizerofs.ko source module.
+
+config AIZEROFS_DEBUG_SYS_ABI
+	bool "AizeroFS diagnostic sysfs interface"
+	depends on CANOE_OPLUS_BSP_AIZEROFS
+
+endmenu

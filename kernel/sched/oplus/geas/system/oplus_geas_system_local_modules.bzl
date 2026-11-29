@@ -17,10 +17,10 @@ def define_oplus_geas_system_local_modules():
 
     if bazel_support_platform == "qcom":
         deps = [
-            "//vendor/oplus/kernel/cpu:oplus_bsp_frame_boost",
-            "//vendor/oplus/kernel/cpu:oplus_bsp_game_opt",
-            "//vendor/oplus/kernel/cpu:ua_cpu_ioctl",
-            "//vendor/qcom/opensource/graphics-kernel:{}_msm_kgsl".format(tv),
+            "//kernel/sched/oplus:oplus_bsp_frame_boost",
+            "//kernel/sched/oplus:oplus_bsp_game_opt",
+            "//kernel/sched/oplus:ua_cpu_ioctl",
+            "//drivers/gpu/msm:{}_msm_kgsl".format(tv),
             "//soc-repo:{}/drivers/soc/qcom/dcvs/bwmon".format(tv),
             "//soc-repo:{}/drivers/soc/qcom/dcvs/memlat".format(tv),
             "//soc-repo:{}/drivers/soc/qcom/dcvs/qcom-pmu-lib".format(tv),
@@ -28,7 +28,7 @@ def define_oplus_geas_system_local_modules():
         ]
     elif bazel_support_platform == "mtk":
         deps = [
-            "//vendor/oplus/kernel/cpu:oplus_bsp_game_opt",
+            "//kernel/sched/oplus:oplus_bsp_game_opt",
             "//kernel_device_modules-{}/drivers/misc/mediatek/dvfsrc:mtk-dvfsrc-helper".format(kernel_version),
         ]
     else :

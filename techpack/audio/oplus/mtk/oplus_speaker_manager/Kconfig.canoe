@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/mtk/oplus_speaker_manager"
+	depends on ARCH_CANOE
+
+config CANOE_SND_SPEAKER_MANAGER
+	tristate "snd-speaker_manager.ko"
+	help
+	  Build the Canoe snd-speaker_manager.ko source module.
+
+endmenu

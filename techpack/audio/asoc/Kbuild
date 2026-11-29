@@ -1,317 +1,98 @@
-# We can build either as part of a standalone Kernel build or as
-# an external module.  Determine which mechanism is being used
-ifeq ($(MODNAME),)
-	KERNEL_BUILD := 1
-else
-	KERNEL_BUILD := 0
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_machine_dlkm_cflags := -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(srctree)/techpack/audio/include/uapi/audio -I$(srctree)/techpack/audio/config -I$(srctree)/techpack/audio/oplus/oplus_audio_daemon -I$(srctree)/techpack/audio/oplus/qcom/oplus_typec_switch_i2c -I$(srctree)/techpack/audio/oplus/oplus_audio_netlink \
+	-DCONFIG_SND_SOC_CANOE -DCONFIG_SND_SOC_MSM_QDSP6V2_INTF -DCONFIG_MSM_QDSP6_SSR -DCONFIG_DIGITAL_CDC_RSC_MGR -DCONFIG_SOUNDWIRE_MSTR_CTRL \
+	-DCONFIG_SWRM_VER_2P0 -DCONFIG_BOLERO_VER_2P85 -DCONFIG_WCD9XXX_CODEC_CORE_V2 -DCONFIG_MSM_CDC_PINCTRL -DCONFIG_SND_SOC_WCD_IRQ \
+	-DCONFIG_SND_SOC_WCD9XXX_V2 -DCONFIG_SND_SOC_WCD_MBHC_ADC -DCONFIG_LPASS_BT_SWR -DCONFIG_AUDIO_BTFM_PROXY -DCONFIG_MSM_EXT_DISPLAY \
+	-DCONFIG_SND_SOC_QMP -DCONFIG_SND_SOC_WSA885X_I2C -DCONFIG_SND_SOC_SIMPLE_AMP -DOPLUS_ARCH_EXTENDS -DOPLUS_FEATURE_SPEAKER_MUTE \
+	-DOPLUS_FEATURE_RINGTONE_HAPTIC -DCONFIG_OPLUS_FEATURE_MM_FEEDBACK -DCONFIG_SPF_CORE -DCONFIG_AUDIO_PKT_ION -DCONFIG_MSM_QDSP6_NOTIFIER \
+	-DCONFIG_MSM_ADSP_LOADER -DCONFIG_AUDIO_PRM -DCONFIG_MSM_QDSP6_PDR -DCONFIG_MSM_QDSP6_GPR_RPMSG -DCONFIG_AUDIO_PKT \
+	-DCONFIG_PINCTRL_LPI -DCONFIG_SOUNDWIRE -DCONFIG_SND_EVENT -DCONFIG_SND_SOC_WCD_MBHC -DCONFIG_SND_SOC_SDCA_REGISTERS \
+	-DCONFIG_SND_SOC_SWR_DMIC -DCONFIG_SND_SWR_HAPTICS -DCONFIG_SND_SOC_MSM_STUB -DCONFIG_SND_SOC_MSM_HDMI_CODEC_RX -DCONFIG_SND_SOC_LPASS_CDC \
+	-DCONFIG_LPASS_CDC_WSA_MACRO -DCONFIG_LPASS_CDC_WSA2_MACRO -DCONFIG_LPASS_CDC_VA_MACRO -DCONFIG_LPASS_CDC_RX_MACRO -DCONFIG_LPASS_CDC_TX_MACRO \
+	-DCONFIG_SND_SOC_WSA883X -DCONFIG_SND_SOC_WSA884X -DCONFIG_SND_SOC_WCD938X -DCONFIG_SND_SOC_WCD938X_SLAVE -DCONFIG_SND_SOC_WCD939X \
+	-DCONFIG_SND_SOC_WCD939X_SLAVE -DCONFIG_SND_SOC_WCD9378 -DCONFIG_SND_SOC_WCD9378_SLAVE -DCONFIG_AUDIO_EXTEND_DRV -DCONFIG_SND_SOC_TFA98XX \
+	-DCONFIG_SND_SOC_AW882XX -DCONFIG_AUDIO_DAEMON_KERNEL_QCOM -DCONFIG_AUDIO_NETLINK_KERNEL -DCONFIG_OPLUS_TYPEC_SWITCH_I2C
+
+obj-$(CONFIG_CANOE_MACHINE_DLKM) += machine_dlkm.o
+machine_dlkm-y := msm_common.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_SM8150)),)
+machine_dlkm-y += sm8150.o machine_815x_init.o
 endif
-
-ifeq ($(KERNEL_BUILD), 1)
-	# These are configurable via Kconfig for kernel-based builds
-	# Need to explicitly configure for Android-based builds
-	AUDIO_BLD_DIR := $(shell pwd)/kernel/msm-5.4
-	AUDIO_ROOT := $(AUDIO_BLD_DIR)/techpack/audio
+ifneq ($(filter y m,$(CONFIG_SND_SOC_SM6150)),)
+machine_dlkm-y += sm6150.o machine_615x_init.o
 endif
-
-ifeq ($(CONFIG_SND_SOC_AUTO), y)
-	ifdef CONFIG_SND_SOC_SA8155
-		include $(AUDIO_ROOT)/config/sa8155auto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/sa8155autoconf.h
-	endif
-	ifdef CONFIG_SND_SOC_SA6155
-		include $(AUDIO_ROOT)/config/sa6155auto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/sa6155autoconf.h
-	endif
-	ifdef CONFIG_SND_SOC_GVM
-	    include $(AUDIO_ROOT)/config/gvmauto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/gvmautoconf.h
-	endif
-
-else
-ifeq ($(KERNEL_BUILD), 0)
-	ifeq ($(CONFIG_ARCH_SM8150), y)
-		ifdef CONFIG_SND_SOC_SA8155
-			include $(AUDIO_ROOT)/config/sa8155auto.conf
-			export
-			INCS    +=  -include $(AUDIO_ROOT)/config/sa8155autoconf.h
-		else
-			include $(AUDIO_ROOT)/config/sm8150auto.conf
-			export
-			INCS    +=  -include $(AUDIO_ROOT)/config/sm8150autoconf.h
-		endif
-	endif
-	ifeq ($(CONFIG_ARCH_SM6150), y)
-		ifdef CONFIG_SND_SOC_SA6155
-			include $(AUDIO_ROOT)/config/sa6155auto.conf
-			export
-			INCS    +=  -include $(AUDIO_ROOT)/config/sa6155autoconf.h
-		else
-			include $(AUDIO_ROOT)/config/sm6150auto.conf
-			export
-			INCS    +=  -include $(AUDIO_ROOT)/config/sm6150autoconf.h
-		endif
-	endif
-	ifeq ($(CONFIG_ARCH_TRINKET), y)
-		include $(AUDIO_ROOT)/config/sm6150auto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/sm6150autoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_KONA), y)
-		include $(AUDIO_ROOT)/config/konaauto.conf
-		INCS    +=  -include $(AUDIO_ROOT)/config/konaautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_WAIPIO), y)
-		include $(AUDIO_ROOT)/config/waipioauto.conf
-		INCS    +=  -include $(AUDIO_ROOT)/config/waipioautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_KALAMA), y)
-		include $(AUDIO_ROOT)/config/kalamaauto.conf
-		INCS    +=  -include $(AUDIO_ROOT)/config/kalamaautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_PINEAPPLE), y)
-		include $(AUDIO_ROOT)/config/pineappleauto.conf
-		INCS    +=  -include $(AUDIO_ROOT)/config/pineappleautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_LITO), y)
-		include $(AUDIO_ROOT)/config/litoauto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/litoautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_KHAJE), y)
-		include $(AUDIO_ROOT)/config/bengalauto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/bengalautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_HOLI), y)
-		include $(AUDIO_ROOT)/config/holiauto.conf
-		INCS    +=  -include $(AUDIO_ROOT)/config/holiautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_BLAIR), y)
-		include $(AUDIO_ROOT)/config/holiauto.conf
-		INCS    +=  -include $(AUDIO_ROOT)/config/holiautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_SDMSHRIKE), y)
-		ifdef CONFIG_SND_SOC_SA8155
-			include $(AUDIO_ROOT)/config/sa8155auto.conf
-			export
-			INCS    +=  -include $(AUDIO_ROOT)/config/sa8155autoconf.h
-		else
-			include $(AUDIO_ROOT)/config/sm8150auto.conf
-			export
-			INCS    +=  -include $(AUDIO_ROOT)/config/sm8150autoconf.h
-		endif
-	endif
-	ifeq ($(CONFIG_ARCH_QCS405), y)
-		include $(AUDIO_ROOT)/config/qcs405auto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/qcs405autoconf.h
-	endif
-	ifeq ($(CONFIG_QTI_QUIN_GVM), y)
-		include $(AUDIO_ROOT)/config/gvmauto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/gvmautoconf.h
-	endif
-	ifeq ($(CONFIG_ARCH_SDXLEMUR), y)
-		include $(AUDIO_ROOT)/config/sdxlemurauto.conf
-		export
-		INCS    +=  -include $(AUDIO_ROOT)/config/sdxlemurautoconf.h
-	endif
+ifneq ($(filter y m,$(CONFIG_SND_SOC_SA6155)),)
+machine_dlkm-y += sa6155.o
 endif
+ifneq ($(filter y m,$(CONFIG_SND_SOC_QCS405)),)
+machine_dlkm-y += qcs405.o
 endif
-
-# As per target team, build is done as follows:
-# Defconfig : build with default flags
-# Slub      : defconfig  + CONFIG_SLUB_DEBUG := y +
-#	      CONFIG_SLUB_DEBUG_ON := y + CONFIG_PAGE_POISONING := y
-# Perf      : Using appropriate msmXXXX-perf_defconfig
-#
-# Shipment builds (user variants) should not have any debug feature
-# enabled. This is identified using 'TARGET_BUILD_VARIANT'. Slub builds
-# are identified using the CONFIG_SLUB_DEBUG_ON configuration. Since
-# there is no other way to identify defconfig builds, QTI internal
-# representation of perf builds (identified using the string 'perf'),
-# is used to identify if the build is a slub or defconfig one. This
-# way no critical debug feature will be enabled for perf and shipment
-# builds. Other OEMs are also protected using the TARGET_BUILD_VARIANT
-# config.
-
-############ UAPI ############
-UAPI_DIR :=	uapi/audio
-UAPI_INC :=	-I$(AUDIO_ROOT)/include/$(UAPI_DIR)
-
-############ COMMON ############
-COMMON_DIR :=	include
-COMMON_INC :=	-I$(AUDIO_ROOT)/$(COMMON_DIR)
-
-############ ASoC Drivers ############
-
-MACHINE_OBJS += msm_common.o
-
-# for SM8150 sound card driver
-ifdef CONFIG_SND_SOC_SM8150
-	MACHINE_OBJS += sm8150.o
-	MACHINE_OBJS += machine_815x_init.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_KONA)),)
+machine_dlkm-y += kona.o
 endif
-
-# for SM6150 sound card driver
-ifdef CONFIG_SND_SOC_SM6150
-	MACHINE_OBJS += sm6150.o
-	MACHINE_OBJS += machine_615x_init.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_LAHAINA)),)
+machine_dlkm-y += lahaina.o
 endif
-
-# For sa6155 sound card driver
-ifdef CONFIG_SND_SOC_SA6155
-	MACHINE_OBJS += sa6155.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_WAIPIO)),)
+machine_dlkm-y += waipio.o
 endif
-
-# for qcs405 sound card driver
-ifdef CONFIG_SND_SOC_QCS405
-	MACHINE_OBJS += qcs405.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_KALAMA)),)
+machine_dlkm-y += kalama.o
 endif
-
-# for KONA sound card driver
-ifdef CONFIG_SND_SOC_KONA
-	MACHINE_OBJS += kona.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_PINEAPPLE)),)
+machine_dlkm-y += pineapple.o
 endif
-
-# for LAHAINA sound card driver
-ifdef CONFIG_SND_SOC_LAHAINA
-	MACHINE_OBJS += lahaina.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_HOLI)),)
+machine_dlkm-y += holi.o
 endif
-
-# for WAIPIO sound card driver
-ifdef CONFIG_SND_SOC_WAIPIO
-	MACHINE_OBJS += waipio.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_LITO)),)
+machine_dlkm-y += kona.o
 endif
-
-# for KALAMA sound card driver
-ifdef CONFIG_SND_SOC_KALAMA
-	MACHINE_OBJS += kalama.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_BENGAL)),)
+machine_dlkm-y += bengal.o
 endif
-
-# for PINEAPPLE sound card driver
-ifdef CONFIG_SND_SOC_PINEAPPLE
-	MACHINE_OBJS += pineapple.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_SA8155)),)
+machine_dlkm-y += sa8155.o
 endif
-
-# for HOLI sound card driver
-ifdef CONFIG_SND_SOC_HOLI
-	MACHINE_OBJS += holi.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_SDX)),)
+machine_dlkm-y += sdx-target.o
 endif
-
-ifdef CONFIG_SND_SOC_LITO
-	MACHINE_OBJS += kona.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_SUN)),)
+machine_dlkm-y += sun.o
 endif
-
-# for BENGAL sound card driver
-ifdef CONFIG_SND_SOC_BENGAL
-	MACHINE_OBJS += bengal.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_CANOE)),)
+machine_dlkm-y += audio_machine.o
 endif
-
-# for sa8155 sound card driver
-ifdef CONFIG_SND_SOC_SA8155
-	MACHINE_OBJS += sa8155.o
+ifneq ($(filter y m,$(CONFIG_SND_SOC_ALOR)),)
+machine_dlkm-y += audio_machine.o
 endif
+CFLAGS_msm_common.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_sm8150.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_machine_815x_init.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_sm6150.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_machine_615x_init.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_sa6155.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_qcs405.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_kona.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_lahaina.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_waipio.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_kalama.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_pineapple.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_holi.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_bengal.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_sa8155.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_sdx-target.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_sun.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
+CFLAGS_audio_machine.o += $(canoe_machine_dlkm_cflags) -I$(srctree)/techpack/audio/asoc
 
-ifdef CONFIG_SND_SOC_QDSP6V2
-	PLATFORM_OBJS += platform_init.o
-endif
-
-ifdef CONFIG_SND_SOC_SDX
-	MACHINE_OBJS += sdx-target.o
-endif
-
-ifdef CONFIG_SND_SOC_GVM_AUTO_SPF
-    SPF_MACHINE_OBJS += gvm_auto_spf_dummy.o
-endif
-
-LINUX_INC +=	-Iinclude/linux
-
-INCS +=		$(COMMON_INC) \
-		$(UAPI_INC)
-
-EXTRA_CFLAGS += $(INCS)
-
-CDEFINES +=	-DANI_LITTLE_BYTE_ENDIAN \
-		-DANI_LITTLE_BIT_ENDIAN \
-		-DDOT11F_LITTLE_ENDIAN_HOST \
-		-DANI_COMPILER_TYPE_GCC \
-		-DANI_OS_TYPE_ANDROID=6 \
-		-DPTT_SOCK_SVC_ENABLE \
-		-Wall\
-		-Werror\
-		-D__linux__
-
-KBUILD_CPPFLAGS += $(CDEFINES)
-
-# Currently, for versions of gcc which support it, the kernel Makefile
-# is disabling the maybe-uninitialized warning.  Re-enable it for the
-# AUDIO driver.  Note that we must use EXTRA_CFLAGS here so that it
-# will override the kernel settings.
-ifeq ($(call cc-option-yn, -Wmaybe-uninitialized),y)
-EXTRA_CFLAGS += -Wmaybe-uninitialized
-endif
-#EXTRA_CFLAGS += -Wmissing-prototypes
-
-ifeq ($(call cc-option-yn, -Wheader-guard),y)
-EXTRA_CFLAGS += -Wheader-guard
-endif
-
-ifeq ($(KERNEL_BUILD), 1)
-	obj-y += codecs/
-endif
-# Module information used by KBuild framework
-obj-$(CONFIG_SND_SOC_QDSP6V2) += platform_dlkm.o
-platform_dlkm-y := $(PLATFORM_OBJS)
-
-obj-$(CONFIG_SND_SOC_SM8150) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_SM6150) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_SA6155) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_QCS405) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_KONA) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_LAHAINA) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_WAIPIO) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_KALAMA) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_PINEAPPLE) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_HOLI) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_LITO) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_BENGAL) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_SA8155) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_SDX) += machine_dlkm.o
-machine_dlkm-y := $(MACHINE_OBJS)
-
-obj-$(CONFIG_SND_SOC_GVM_AUTO_SPF) += spf_machine_dlkm.o
-spf_machine_dlkm-y := $(SPF_MACHINE_OBJS)
-
-
-# inject some build related information
-DEFINES += -DBUILD_TIMESTAMP=\"$(shell date -u +'%Y-%m-%dT%H:%M:%SZ')\"
+obj-y += codecs/

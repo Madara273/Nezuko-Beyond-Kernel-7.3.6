@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/input/touchscreen/oplus_hbp/hbp/hbp"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_TP_HBP_GOODIX_GT99X6
+	tristate "oplus_bsp_tp_hbp_goodix_gt99x6.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_hbp_goodix_gt99x6.ko source module.
+
+config CANOE_OPLUS_BSP_TP_HBP_SYNA_S3910
+	tristate "oplus_bsp_tp_hbp_syna_s3910.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_hbp_syna_s3910.ko source module.
+
+config CANOE_OPLUS_FT3683G
+	tristate "oplus_ft3683g.ko"
+	help
+	  Build the Canoe oplus_ft3683g.ko source module.
+
+config CANOE_OPLUS_HBP_CORE
+	tristate "oplus_hbp_core.ko"
+	help
+	  Build the Canoe oplus_hbp_core.ko source module.
+
+endmenu

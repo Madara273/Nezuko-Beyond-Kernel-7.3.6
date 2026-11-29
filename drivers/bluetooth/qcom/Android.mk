@@ -58,7 +58,7 @@ endif
 ifneq ($(findstring vendor,$(LOCAL_PATH)),)
 
 ifneq ($(findstring opensource,$(LOCAL_PATH)),)
-BT_BLD_DIR := $(abspath .)/vendor/qcom/opensource/bt-kernel
+BT_BLD_DIR := $(abspath .)/drivers/bluetooth/qcom
 endif # opensource
 
 DLKM_DIR := $(TOP)/device/qcom/common/dlkm

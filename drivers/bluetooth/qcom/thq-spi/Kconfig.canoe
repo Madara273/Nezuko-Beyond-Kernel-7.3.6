@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/bluetooth/qcom/thq-spi"
+	depends on ARCH_CANOE
+
+config THQSPI_PROTO
+	tristate "thqspi_proto.ko"
+	help
+	  Build the Canoe thqspi_proto.ko source module.
+
+endmenu

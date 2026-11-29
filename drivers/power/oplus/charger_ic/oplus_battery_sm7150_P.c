@@ -44,8 +44,8 @@
 #include "../oplus_vooc.h"
 #include "../oplus_short.h"
 #include "../oplus_adapter.h"
-#include "../charger_ic/oplus_short_ic.h"
-#include "../charger_ic/op_charge.h"
+#include "oplus_short_ic.h"
+#include "op_charge.h"
 #include "../gauge_ic/oplus_bq27541.h"
 
 #define OPLUS_CHG_MONITOR_INTERVAL round_jiffies_relative(msecs_to_jiffies(5000))

@@ -1,9 +1,6 @@
-#
-# RMNET_MEM driver
-#
-
-menuconfig RMNET_MEM
-    tristate "Rmnet MEM  support"
-    default m
-    ---help---
-        Memory module for RmNet driver
+# SPDX-License-Identifier: GPL-2.0-only
+config RMNET_MEM
+	tristate "RmNet memory pools"
+	depends on ARCH_CANOE
+	help
+	  Memory pools for the Qualcomm RmNet driver.

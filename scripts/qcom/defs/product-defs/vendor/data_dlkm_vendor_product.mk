@@ -1,1 +1,1 @@
-../../../opensource/data-kernel/data_dlkm_vendor_product.mk
+../../../../../drivers/net/ethernet/qualcomm/data-kernel/data_dlkm_vendor_product.mk

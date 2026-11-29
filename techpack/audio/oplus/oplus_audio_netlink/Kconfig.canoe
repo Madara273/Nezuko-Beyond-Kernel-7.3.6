@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/oplus_audio_netlink"
+	depends on ARCH_CANOE
+
+config AUDIO_NETLINK_KERNEL
+	tristate "oplus_audio_netlink.ko"
+	help
+	  Build the Canoe oplus_audio_netlink.ko source module.
+
+endmenu

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio"
+	depends on ARCH_CANOE
+
+config CANOE_WSA885X_I2C_DLKM
+	tristate "wsa885x_i2c_dlkm.ko"
+	help
+	  Build the Canoe wsa885x_i2c_dlkm.ko source module.
+
+endmenu

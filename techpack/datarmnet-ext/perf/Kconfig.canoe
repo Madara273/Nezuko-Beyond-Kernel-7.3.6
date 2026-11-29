@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/datarmnet-ext/perf"
+	depends on ARCH_CANOE
+
+config CANOE_RMNET_PERF
+	tristate "rmnet_perf.ko"
+	help
+	  Build the Canoe rmnet_perf.ko source module.
+
+endmenu
