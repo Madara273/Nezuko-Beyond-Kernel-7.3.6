@@ -1,0 +1,3 @@
+obj-m += inte.o
+inte-y := oplus_kernel_security_check.o
+ccflags-y += -I$(srctree)/kernel/module
