@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/oplus_audio_daemon"
+	depends on ARCH_CANOE
+
+config AUDIO_DAEMON_KERNEL_QCOM
+	tristate "oplus_audio_daemon.ko"
+	help
+	  Build the Canoe oplus_audio_daemon.ko source module.
+
+endmenu

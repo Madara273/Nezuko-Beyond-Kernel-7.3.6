@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_gsim_cflags := -I$(srctree)/techpack/dataipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi/gsihal -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
+	-I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include \
+	-I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include \
+	-I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp \
+	-I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched \
+	-I$(srctree)/kernel -I$(srctree) -I$(srctree)/techpack/dataipa/drivers/platform/msm/include/linux -I$(srctree)/techpack/dataipa/drivers/platform/msm/include/uapi -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_test_module \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients -I$(srctree)/techpack/dataipa/config -DGSI_TRACE_INCLUDE_PATH=$(srctree)/techpack/dataipa/drivers/platform/msm/gsi
+
+obj-$(CONFIG_GSI) += gsim.o
+gsim-y := drivers/platform/msm/gsi/gsi.o drivers/platform/msm/gsi/gsi_dbg.o drivers/platform/msm/gsi/gsihal/gsihal.o drivers/platform/msm/gsi/gsihal/gsihal_reg.o
+ifneq ($(filter y m,$(CONFIG_IPA_EMULATION)),)
+gsim-y += drivers/platform/msm/gsi/gsi_emulation.o
+endif
+CFLAGS_drivers/platform/msm/gsi/gsi.o += $(canoe_gsim_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi
+CFLAGS_drivers/platform/msm/gsi/gsi_dbg.o += $(canoe_gsim_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi
+CFLAGS_drivers/platform/msm/gsi/gsihal/gsihal.o += $(canoe_gsim_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi/gsihal
+CFLAGS_drivers/platform/msm/gsi/gsihal/gsihal_reg.o += $(canoe_gsim_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi/gsihal
+CFLAGS_drivers/platform/msm/gsi/gsi_emulation.o += $(canoe_gsim_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi
+
+canoe_ipam_cflags := -I$(srctree)/techpack/dataipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/dump/ipa5.5 \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include \
+	-I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include \
+	-I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include \
+	-I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include \
+	-I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux \
+	-I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom \
+	-I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -I$(srctree)/techpack/dataipa/drivers/platform/msm/include/linux \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/include/uapi -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi/gsihal -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_test_module -I$(srctree)/techpack/dataipa/config \
+	-I$(srctree)/techpack/datarmnet-ext/mem -DGSI_TRACE_INCLUDE_PATH=$(srctree)/techpack/dataipa/drivers/platform/msm/gsi -DIPA_TRACE_INCLUDE_PATH=$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -DRNDIS_TRACE_INCLUDE_PATH=$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+
+obj-$(CONFIG_IPA3) += ipam.o
+ipam-y := drivers/platform/msm/ipa/ipa_v3/ipa.o drivers/platform/msm/ipa/ipa_v3/ipa_client.o drivers/platform/msm/ipa/ipa_v3/ipa_debugfs.o drivers/platform/msm/ipa/ipa_v3/ipa_elf_dump.o drivers/platform/msm/ipa/ipa_v3/ipa_dma.o \
+	drivers/platform/msm/ipa/ipa_v3/ipa_dp.o drivers/platform/msm/ipa/ipa_v3/ipa_eth_i.o drivers/platform/msm/ipa/ipa_v3/ipa_flt.o drivers/platform/msm/ipa/ipa_v3/ipa_hdr.o drivers/platform/msm/ipa/ipa_v3/ipa_hw_stats.o \
+	drivers/platform/msm/ipa/ipa_v3/ipa_interrupts.o drivers/platform/msm/ipa/ipa_v3/ipa_intf.o drivers/platform/msm/ipa/ipa_v3/ipa_mhi.o drivers/platform/msm/ipa/ipa_v3/ipa_nat.o drivers/platform/msm/ipa/ipa_v3/ipa_odl.o \
+	drivers/platform/msm/ipa/ipa_v3/ipa_opt_log.o drivers/platform/msm/ipa/ipa_v3/ipa_pm.o drivers/platform/msm/ipa/ipa_v3/ipa_qdss.o drivers/platform/msm/ipa/ipa_v3/ipa_qmi_service.o drivers/platform/msm/ipa/ipa_v3/ipa_qmi_service_v01.o \
+	drivers/platform/msm/ipa/ipa_v3/ipa_rt.o drivers/platform/msm/ipa/ipa_v3/ipa_stats.o drivers/platform/msm/ipa/ipa_v3/ipa_uc.o drivers/platform/msm/ipa/ipa_v3/ipa_uc_holb_monitor.o drivers/platform/msm/ipa/ipa_v3/ipa_uc_mhi.o \
+	drivers/platform/msm/ipa/ipa_v3/ipa_uc_ntn.o drivers/platform/msm/ipa/ipa_v3/ipa_uc_wdi.o drivers/platform/msm/ipa/ipa_v3/ipa_utils.o drivers/platform/msm/ipa/ipa_v3/ipa_wdi3_i.o drivers/platform/msm/ipa/ipa_v3/ipa_wigig_i.o \
+	drivers/platform/msm/ipa/ipa_v3/rmnet_ctl_ipa.o drivers/platform/msm/ipa/ipa_v3/rmnet_ipa.o drivers/platform/msm/ipa/ipa_v3/rmnet_ipa_fd_ioctl.o drivers/platform/msm/ipa/ipa_v3/rmnet_ll_ipa.o drivers/platform/msm/ipa/ipa_v3/teth_bridge.o \
+	drivers/platform/msm/ipa/ipa_clients/ipa_eth.o drivers/platform/msm/ipa/ipa_clients/ipa_gsb.o drivers/platform/msm/ipa/ipa_clients/ipa_mhi_client.o drivers/platform/msm/ipa/ipa_clients/ipa_uc_offload.o drivers/platform/msm/ipa/ipa_clients/ipa_usb.o \
+	drivers/platform/msm/ipa/ipa_clients/ipa_wdi3.o drivers/platform/msm/ipa/ipa_clients/ipa_wigig.o drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal.o drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_fltrt.o drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_hw_stats.o \
+	drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_nat.o drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_reg.o drivers/platform/msm/ipa/ipa_v3/dump/ipa5.5/ipa_reg_dump.o drivers/platform/msm/ipa/ipa_rm.o drivers/platform/msm/ipa/ipa_rm_dependency_graph.o \
+	drivers/platform/msm/ipa/ipa_rm_inactivity_timer.o drivers/platform/msm/ipa/ipa_rm_peers_list.o drivers/platform/msm/ipa/ipa_rm_resource.o
+ifneq ($(filter y m,$(CONFIG_IPA3_MHI_PRIME_MANAGER)),)
+ipam-y += drivers/platform/msm/ipa/ipa_v3/ipa_mpm.o
+endif
+ifneq ($(filter y m,$(CONFIG_IPA3_MHI_PROXY)),)
+ipam-y += drivers/platform/msm/ipa/ipa_v3/ipa_mhi_proxy.o
+endif
+ifneq ($(filter y m,$(CONFIG_IPA_TSP)),)
+ipam-y += drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_tsp.o drivers/platform/msm/ipa/ipa_v3/ipa_tsp.o
+endif
+ifneq ($(filter y m,$(CONFIG_ECM_IPA)),)
+ipam-y += drivers/platform/msm/ipa/ipa_clients/ecm_ipa.o
+endif
+ifneq ($(filter y m,$(CONFIG_RNDIS_IPA)),)
+ipam-y += drivers/platform/msm/ipa/ipa_clients/rndis_ipa.o
+endif
+ifneq ($(filter y m,$(CONFIG_IPA_UT)),)
+ipam-y += drivers/platform/msm/ipa/test/ipa_ut_framework.o drivers/platform/msm/ipa/test/ipa_test_example.o drivers/platform/msm/ipa/test/ipa_test_mhi.o drivers/platform/msm/ipa/test/ipa_test_dma.o drivers/platform/msm/ipa/test/ipa_test_hw_stats.o \
+	drivers/platform/msm/ipa/test/ipa_pm_ut.o drivers/platform/msm/ipa/test/ipa_test_wdi3.o drivers/platform/msm/ipa/test/ipa_test_ntn.o
+endif
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_client.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_debugfs.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_elf_dump.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_dma.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_dp.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_eth_i.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_flt.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_hdr.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_hw_stats.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_interrupts.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_intf.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_mhi.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_nat.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_odl.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_opt_log.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_pm.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_qdss.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_qmi_service.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_qmi_service_v01.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_rt.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_stats.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_uc.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_uc_holb_monitor.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_uc_mhi.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_uc_ntn.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_uc_wdi.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_utils.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_wdi3_i.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_wigig_i.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/rmnet_ctl_ipa.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/rmnet_ipa.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/rmnet_ipa_fd_ioctl.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/rmnet_ll_ipa.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/teth_bridge.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ipa_eth.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ipa_gsb.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ipa_mhi_client.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ipa_uc_offload.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ipa_usb.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ipa_wdi3.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ipa_wigig.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_fltrt.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_hw_stats.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_nat.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_reg.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/dump/ipa5.5/ipa_reg_dump.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/dump/ipa5.5
+CFLAGS_drivers/platform/msm/ipa/ipa_rm.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa
+CFLAGS_drivers/platform/msm/ipa/ipa_rm_dependency_graph.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa
+CFLAGS_drivers/platform/msm/ipa/ipa_rm_inactivity_timer.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa
+CFLAGS_drivers/platform/msm/ipa/ipa_rm_peers_list.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa
+CFLAGS_drivers/platform/msm/ipa/ipa_rm_resource.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_mpm.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_mhi_proxy.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipahal/ipahal_tsp.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_tsp.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/ecm_ipa.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/ipa_clients/rndis_ipa.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients
+CFLAGS_drivers/platform/msm/ipa/test/ipa_ut_framework.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+CFLAGS_drivers/platform/msm/ipa/test/ipa_test_example.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+CFLAGS_drivers/platform/msm/ipa/test/ipa_test_mhi.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+CFLAGS_drivers/platform/msm/ipa/test/ipa_test_dma.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+CFLAGS_drivers/platform/msm/ipa/test/ipa_test_hw_stats.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+CFLAGS_drivers/platform/msm/ipa/test/ipa_pm_ut.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+CFLAGS_drivers/platform/msm/ipa/test/ipa_test_wdi3.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+CFLAGS_drivers/platform/msm/ipa/test/ipa_test_ntn.o += $(canoe_ipam_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/test
+
+canoe_ipanetm_cflags := -I$(srctree)/techpack/dataipa -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/include/linux -I$(srctree)/techpack/dataipa/drivers/platform/msm/include/uapi -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi -I$(srctree)/techpack/dataipa/drivers/platform/msm/gsi/gsihal -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_test_module \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3/ipahal -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_clients -I$(srctree)/techpack/dataipa/config -I$(srctree)/techpack/datarmnet-ext/mem -I$(srctree)/techpack/datarmnet/core \
+	-I$(srctree)/techpack/datarmnet-ext/mem/include/uapi/linux
+
+obj-$(CONFIG_CANOE_IPANETM) += ipanetm.o
+ipanetm-y := drivers/platform/msm/ipa/ipa_v3/ipa_net.o
+CFLAGS_drivers/platform/msm/ipa/ipa_v3/ipa_net.o += $(canoe_ipanetm_cflags) -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3

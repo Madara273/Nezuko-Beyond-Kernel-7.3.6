@@ -2888,7 +2888,7 @@ int ft3683g_membist_test(struct seq_file *s, void *chip_data,
 }
 
 static u8 pb_cal_file_ft3683g[] = {
-	#include "./CALCULATE_FT3683G_V01.h"
+	#include "CALCULATE_FT3683G_V01.h"
 };
 
 #define WRITE_PRAM_HARD_LEN 128

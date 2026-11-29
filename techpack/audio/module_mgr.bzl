@@ -63,11 +63,11 @@ def _define_target_modules(target, variant, registry, modules, product = None, c
             "//soc-repo:{}_{}/drivers/soc/qcom/pdr_interface".format(target, variant),
             "//soc-repo:{}_{}/drivers/remoteproc/rproc_qcom_common".format(target, variant),
             "//soc-repo:{}_{}/drivers/base/regmap/qti-regmap-debugfs".format(target, variant),
-            "//vendor/oplus/kernel/charger/bazel:{}_{}_oplus_chg_v2".format(target, variant),
+            "//drivers/power/oplus/bazel:{}_{}_oplus_chg_v2".format(target, variant),
             "//soc-repo:{}_{}/drivers/soc/qcom/wcd_usbss_i2c".format(target, variant),
             "//soc-repo:{}_{}/kernel/trace/qcom_ipc_logging".format(target, variant),
             "//soc-repo:{}_{}/drivers/soc/qcom/socinfo".format(target, variant),
-            "//vendor/oplus/kernel/multimedia/feedback/bazel:oplus_mm_kevent_fb",
+            "//drivers/soc/oplus/multimedia/feedback/bazel:oplus_mm_kevent_fb",
         ] + registry.hdrs,
         "//build/qcom_build_extensions:qtisocrepo_false": ["//msm-kernel:all_headers"] + registry.hdrs,
     })

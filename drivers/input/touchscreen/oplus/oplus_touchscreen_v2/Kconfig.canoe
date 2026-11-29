@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/input/touchscreen/oplus/oplus_touchscreen_v2"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_TP_COMMON
+	tristate "oplus_bsp_tp_common.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_common.ko source module.
+
+config CANOE_OPLUS_BSP_TP_CUSTOM
+	tristate "oplus_bsp_tp_custom.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_custom.ko source module.
+
+config CANOE_OPLUS_BSP_TP_FOCAL_COMMON
+	tristate "oplus_bsp_tp_focal_common.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_focal_common.ko source module.
+
+config CANOE_OPLUS_BSP_TP_FT3518
+	tristate "oplus_bsp_tp_ft3518.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_ft3518.ko source module.
+
+config CANOE_OPLUS_BSP_TP_FT3658U_SPI
+	tristate "oplus_bsp_tp_ft3658u_spi.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_ft3658u_spi.ko source module.
+
+config CANOE_OPLUS_BSP_TP_FT3681
+	tristate "oplus_bsp_tp_ft3681.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_ft3681.ko source module.
+
+config CANOE_OPLUS_BSP_TP_FT3683G
+	tristate "oplus_bsp_tp_ft3683g.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_ft3683g.ko source module.
+
+config CANOE_OPLUS_BSP_TP_FT8057P
+	tristate "oplus_bsp_tp_ft8057p.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_ft8057p.ko source module.
+
+config CANOE_OPLUS_BSP_TP_GOODIX_COMNON
+	tristate "oplus_bsp_tp_goodix_comnon.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_goodix_comnon.ko source module.
+
+config CANOE_OPLUS_BSP_TP_GT9916
+	tristate "oplus_bsp_tp_gt9916.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_gt9916.ko source module.
+
+config CANOE_OPLUS_BSP_TP_GT9966
+	tristate "oplus_bsp_tp_gt9966.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_gt9966.ko source module.
+
+config CANOE_OPLUS_BSP_TP_ILITEK7807S
+	tristate "oplus_bsp_tp_ilitek7807s.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_ilitek7807s.ko source module.
+
+config CANOE_OPLUS_BSP_TP_ILITEK_COMMON
+	tristate "oplus_bsp_tp_ilitek_common.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_ilitek_common.ko source module.
+
+config CANOE_OPLUS_BSP_TP_NOVATEK_COMMON
+	tristate "oplus_bsp_tp_novatek_common.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_novatek_common.ko source module.
+
+config CANOE_OPLUS_BSP_TP_NT36528_NOFLASH
+	tristate "oplus_bsp_tp_nt36528_noflash.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_nt36528_noflash.ko source module.
+
+config CANOE_OPLUS_BSP_TP_NT36532_NOFLASH
+	tristate "oplus_bsp_tp_nt36532_noflash.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_nt36532_noflash.ko source module.
+
+config CANOE_OPLUS_BSP_TP_NT36536_NOFLASH
+	tristate "oplus_bsp_tp_nt36536_noflash.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_nt36536_noflash.ko source module.
+
+config CANOE_OPLUS_BSP_TP_NT36672C_NOFLASH
+	tristate "oplus_bsp_tp_nt36672c_noflash.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_nt36672c_noflash.ko source module.
+
+config CANOE_OPLUS_BSP_TP_SYNA_COMMON
+	tristate "oplus_bsp_tp_syna_common.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_syna_common.ko source module.
+
+config CANOE_OPLUS_BSP_TP_TCM_S3908
+	tristate "oplus_bsp_tp_tcm_S3908.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_tcm_S3908.ko source module.
+
+config CANOE_OPLUS_BSP_TP_TCM_S3910
+	tristate "oplus_bsp_tp_tcm_S3910.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_tcm_S3910.ko source module.
+
+config CANOE_OPLUS_BSP_TP_TD4377_NOFLASH
+	tristate "oplus_bsp_tp_td4377_noflash.ko"
+	help
+	  Build the Canoe oplus_bsp_tp_td4377_noflash.ko source module.
+
+endmenu

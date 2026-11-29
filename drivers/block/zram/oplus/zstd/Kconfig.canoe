@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/block/zram/oplus/zstd"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_ZSTDN
+	tristate "oplus_bsp_zstdn.ko"
+	help
+	  Build the Canoe oplus_bsp_zstdn.ko source module.
+
+endmenu

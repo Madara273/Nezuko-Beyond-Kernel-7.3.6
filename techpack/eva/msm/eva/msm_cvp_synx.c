@@ -161,7 +161,7 @@ static int cvp_cancel_synx_impl(struct msm_cvp_inst *inst,
 		h_synx = fc->synx[i];
 		if (h_synx) {
 			rc = synx_signal(ssid, h_synx, synx_state);
-			dprintk(CVP_SYNX, "Cancel synx %d session %llx\n",
+			dprintk(CVP_SYNX, "Cancel synx %d session %pK\n",
 					h_synx, inst);
 			if (rc)
 				dprintk(CVP_ERR,

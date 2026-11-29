@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
-#KDIR := $(TOP)/kernel_platform/soc-repo
-LINUXINCLUDE    += -I$(SYNC_FENCE_ROOT)sync_fence/include/
-include $(SYNC_FENCE_ROOT)/config/kalamammdrivers.conf
-LINUXINCLUDE += -include $(SYNC_FENCE_ROOT)/config/kalamammdriversconf.h
+canoe_sync_fence_cflags := -I$(srctree)/techpack/mm/sync_fence -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-I$(srctree)/techpack/mm/sync_fence/include -I$(srctree)/techpack/mm/config -I$(srctree)/techpack/mm/hw_fence/include -I$(srctree)/techpack/mm/msm_ext_display/include -I$(srctree)/techpack/mm/hfi_core/inc
 
-ifdef CONFIG_QCOM_SPEC_SYNC
-obj-m += sync_fence.o
-
+obj-$(CONFIG_CANOE_SYNC_FENCE) += sync_fence.o
 sync_fence-y := src/qcom_sync_file.o
-
-CDEFINES += -DBUILD_TIMESTAMP=\"$(shell date -u +'%Y-%m-%dT%H:%M:%SZ')\"
-endif
-EXTRA_CFLAGS += -Wformat-extra-args -Wstrict-prototypes -Wformat-insufficient-args \
-		-Wformat-invalid-specifier -Wformat-zero-length -Wnonnull
+CFLAGS_src/qcom_sync_file.o += $(canoe_sync_fence_cflags) -I$(srctree)/techpack/mm/sync_fence/src

@@ -342,8 +342,8 @@ audio_modules.register(
     path = ASOC_CODECS_PATH,
     config_option = "CONFIG_SND_SOC_MSM_HDMI_CODEC_RX",
     srcs = ["msm_hdmi_codec_rx.c"],
-    deps = ["//vendor/qcom/opensource/mm-drivers/msm_ext_display:%b_msm_ext_display",
-            "//vendor/qcom/opensource/mm-drivers/msm_ext_display:msm_ext_display_headers",
+    deps = ["//techpack/mm/msm_ext_display:%b_msm_ext_display",
+            "//techpack/mm/msm_ext_display:msm_ext_display_headers",
 	   ],
 )
 audio_modules.register(
@@ -703,6 +703,6 @@ audio_modules.register(
     srcs = [
         "oplus_typec_switch_i2c.c",
     ],
-    deps = ["//vendor/oplus/kernel/charger/bazel:oplus_chg_v2_headers"],
+    deps = ["//drivers/power/oplus/bazel:oplus_chg_v2_headers"],
 )
 #endif /* OPLUS_ARCH_EXTENDS */

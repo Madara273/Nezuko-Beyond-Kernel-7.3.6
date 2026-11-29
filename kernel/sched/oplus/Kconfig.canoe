@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "kernel/sched/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_CPUFREQ_BOUNCING
+	tristate "cpufreq_bouncing.ko"
+	help
+	  Build the Canoe cpufreq_bouncing.ko source module.
+
+config CANOE_HORAE_SHELL_TEMP
+	tristate "horae_shell_temp.ko"
+	help
+	  Build the Canoe horae_shell_temp.ko source module.
+
+config CANOE_OPLUS_BSP_AFS_CONFIG
+	tristate "oplus_bsp_afs_config.ko"
+	help
+	  Build the Canoe oplus_bsp_afs_config.ko source module.
+
+config CANOE_OPLUS_BSP_FRAME_BOOST
+	tristate "oplus_bsp_frame_boost.ko"
+	help
+	  Build the Canoe oplus_bsp_frame_boost.ko source module.
+
+config CANOE_OPLUS_BSP_GAME_OPT
+	tristate "oplus_bsp_game_opt.ko"
+	help
+	  Build the Canoe oplus_bsp_game_opt.ko source module.
+
+config CANOE_OPLUS_BSP_GEAS_CPU
+	tristate "oplus_bsp_geas_cpu.ko"
+	help
+	  Build the Canoe oplus_bsp_geas_cpu.ko source module.
+
+config CANOE_OPLUS_BSP_GEAS_SYSTEM
+	tristate "oplus_bsp_geas_system.ko"
+	help
+	  Build the Canoe oplus_bsp_geas_system.ko source module.
+
+config CANOE_OPLUS_BSP_MIDAS
+	tristate "oplus_bsp_midas.ko"
+	help
+	  Build the Canoe oplus_bsp_midas.ko source module.
+
+config CANOE_OPLUS_BSP_SCHED_ASSIST
+	tristate "oplus_bsp_sched_assist.ko"
+	help
+	  Build the Canoe oplus_bsp_sched_assist.ko source module.
+
+config CANOE_OPLUS_BSP_SCHED_EXT
+	tristate "oplus_bsp_sched_ext.ko"
+	help
+	  Build the Canoe oplus_bsp_sched_ext.ko source module.
+
+config CANOE_OPLUS_BSP_SCHEDINFO
+	tristate "oplus_bsp_schedinfo.ko"
+	help
+	  Build the Canoe oplus_bsp_schedinfo.ko source module.
+
+config CANOE_OPLUS_BSP_TASK_CPUSTATS
+	tristate "oplus_bsp_task_cpustats.ko"
+	help
+	  Build the Canoe oplus_bsp_task_cpustats.ko source module.
+
+config CANOE_OPLUS_BSP_TASK_LOAD
+	tristate "oplus_bsp_task_load.ko"
+	help
+	  Build the Canoe oplus_bsp_task_load.ko source module.
+
+config CANOE_OPLUS_BSP_TASK_OVERLOAD
+	tristate "oplus_bsp_task_overload.ko"
+	help
+	  Build the Canoe oplus_bsp_task_overload.ko source module.
+
+config CANOE_OPLUS_BSP_TASK_SCHED
+	tristate "oplus_bsp_task_sched.ko"
+	help
+	  Build the Canoe oplus_bsp_task_sched.ko source module.
+
+config CANOE_OPLUS_BSP_WAKER_IDENTIFY
+	tristate "oplus_bsp_waker_identify.ko"
+	help
+	  Build the Canoe oplus_bsp_waker_identify.ko source module.
+
+config CANOE_OPLUS_FREQQOS_MONITOR
+	tristate "oplus_freqqos_monitor.ko"
+	help
+	  Build the Canoe oplus_freqqos_monitor.ko source module.
+
+config CANOE_OSML_MONITOR
+	tristate "osml_monitor.ko"
+	help
+	  Build the Canoe osml_monitor.ko source module.
+
+config CANOE_UA_CPU_IOCTL
+	tristate "ua_cpu_ioctl.ko"
+	help
+	  Build the Canoe ua_cpu_ioctl.ko source module.
+
+config OPLUS_FEATURE_POWERMODEL
+	bool "Oplus task power model accounting"
+	depends on CANOE_OPLUS_BSP_SCHED_ASSIST
+
+endmenu

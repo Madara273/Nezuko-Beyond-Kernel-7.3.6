@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/mm/msm_ext_display"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_EXT_DISPLAY
+	tristate "msm_ext_display.ko"
+	help
+	  Build the Canoe msm_ext_display.ko source module.
+
+endmenu

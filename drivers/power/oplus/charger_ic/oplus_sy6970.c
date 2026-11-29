@@ -38,7 +38,7 @@
 #include "../oplus_vooc.h"
 #include "../oplus_short.h"
 #include "../oplus_adapter.h"
-#include "../charger_ic/oplus_short_ic.h"
+#include "oplus_short_ic.h"
 #include "../gauge_ic/oplus_bq27541.h"
 // #include "../oplus_chg_module.h"
 #include "../oplus_chg_ops_manager.h"

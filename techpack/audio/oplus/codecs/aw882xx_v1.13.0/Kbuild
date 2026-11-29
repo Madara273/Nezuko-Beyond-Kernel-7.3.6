@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+canoe_snd_soc_aw882xx_cflags := -I$(srctree)/techpack/audio/oplus/bazel -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
+	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \
+	-I$(srctree)/drivers/power/oplus/v2/ufcs/include -I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include \
+	-I$(srctree)/security/oplus/common/bsp/drivers/include -I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include \
+	-I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include -I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc \
+	-I$(srctree)/techpack/audio/asoc/codecs -I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi \
+	-I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke -I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc \
+	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) \
+	-DOPLUS_ARCH_EXTENDS -DOPLUS_FEATURE_SPEAKER_MUTE -DCONFIG_SND_SOC_CANOE -DCONFIG_SND_SOC_MSM_QDSP6V2_INTF -DCONFIG_MSM_QDSP6_SSR \
+	-DCONFIG_DIGITAL_CDC_RSC_MGR -DCONFIG_SOUNDWIRE_MSTR_CTRL -DCONFIG_SWRM_VER_2P0 -DCONFIG_BOLERO_VER_2P85 -DCONFIG_WCD9XXX_CODEC_CORE_V2 \
+	-DCONFIG_MSM_CDC_PINCTRL -DCONFIG_SND_SOC_WCD_IRQ -DCONFIG_SND_SOC_WCD9XXX_V2 -DCONFIG_SND_SOC_WCD_MBHC_ADC -DCONFIG_LPASS_BT_SWR \
+	-DCONFIG_AUDIO_BTFM_PROXY -DCONFIG_MSM_EXT_DISPLAY -DCONFIG_SND_SOC_QMP -DCONFIG_SND_SOC_WSA885X_I2C -DCONFIG_SND_SOC_SIMPLE_AMP \
+	-DOPLUS_FEATURE_RINGTONE_HAPTIC -DCONFIG_OPLUS_FEATURE_MM_FEEDBACK -DCONFIG_SPF_CORE -DCONFIG_AUDIO_PKT_ION -DCONFIG_MSM_QDSP6_NOTIFIER \
+	-DCONFIG_MSM_ADSP_LOADER -DCONFIG_AUDIO_PRM -DCONFIG_MSM_QDSP6_PDR -DCONFIG_MSM_QDSP6_GPR_RPMSG -DCONFIG_AUDIO_PKT \
+	-DCONFIG_PINCTRL_LPI -DCONFIG_SOUNDWIRE -DCONFIG_SND_EVENT -DCONFIG_SND_SOC_WCD_MBHC -DCONFIG_SND_SOC_SDCA_REGISTERS \
+	-DCONFIG_SND_SOC_SWR_DMIC -DCONFIG_SND_SWR_HAPTICS -DCONFIG_SND_SOC_MSM_STUB -DCONFIG_SND_SOC_MSM_HDMI_CODEC_RX -DCONFIG_SND_SOC_LPASS_CDC \
+	-DCONFIG_LPASS_CDC_WSA_MACRO -DCONFIG_LPASS_CDC_WSA2_MACRO -DCONFIG_LPASS_CDC_VA_MACRO -DCONFIG_LPASS_CDC_RX_MACRO -DCONFIG_LPASS_CDC_TX_MACRO \
+	-DCONFIG_SND_SOC_WSA883X -DCONFIG_SND_SOC_WSA884X -DCONFIG_SND_SOC_WCD938X -DCONFIG_SND_SOC_WCD938X_SLAVE -DCONFIG_SND_SOC_WCD939X \
+	-DCONFIG_SND_SOC_WCD939X_SLAVE -DCONFIG_SND_SOC_WCD9378 -DCONFIG_SND_SOC_WCD9378_SLAVE -DCONFIG_AUDIO_EXTEND_DRV -DCONFIG_SND_SOC_TFA98XX \
+	-DCONFIG_SND_SOC_AW882XX -DCONFIG_AUDIO_DAEMON_KERNEL_QCOM -DCONFIG_AUDIO_NETLINK_KERNEL -DCONFIG_OPLUS_TYPEC_SWITCH_I2C -Werror \
+	-Wno-date-time -Wno-visibility -Wno-incompatible-pointer-types
+
+obj-$(CONFIG_CANOE_SND_SOC_AW882XX) += snd-soc-aw882xx.o
+snd-soc-aw882xx-y := aw882xx.o aw882xx_bin_parse.o aw882xx_calib.o aw882xx_device.o aw882xx_dsp.o \
+	aw882xx_init.o aw882xx_monitor.o aw882xx_spin.o
+CFLAGS_aw882xx.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0
+CFLAGS_aw882xx_bin_parse.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0
+CFLAGS_aw882xx_calib.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0
+CFLAGS_aw882xx_device.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0
+CFLAGS_aw882xx_dsp.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0
+CFLAGS_aw882xx_init.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0
+CFLAGS_aw882xx_monitor.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0
+CFLAGS_aw882xx_spin.o += $(canoe_snd_soc_aw882xx_cflags) -I$(srctree)/techpack/audio/oplus/codecs/aw882xx_v1.13.0

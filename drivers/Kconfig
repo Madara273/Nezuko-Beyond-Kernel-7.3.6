@@ -249,3 +249,5 @@ source "drivers/dpll/Kconfig"
 endmenu
 
 source "drivers/eom/Kconfig"
+
+source "drivers/Kconfig.canoe"

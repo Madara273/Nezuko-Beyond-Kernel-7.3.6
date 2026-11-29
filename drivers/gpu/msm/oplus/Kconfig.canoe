@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/gpu/msm/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_SYNC_FENCE
+	tristate "oplus_sync_fence.ko"
+	help
+	  Build the Canoe oplus_sync_fence.ko source module.
+
+endmenu

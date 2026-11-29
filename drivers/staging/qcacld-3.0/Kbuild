@@ -43,7 +43,8 @@ else ifneq ($(LINUX_BUILD_TOP),)
 endif
 endif
 
-include $(WLAN_ROOT)/configs/$(CONFIG_QCA_CLD_WLAN_PROFILE)_defconfig
+WLAN_PROFILE_CONFIG ?= $(WLAN_ROOT)/configs/$(CONFIG_QCA_CLD_WLAN_PROFILE)_defconfig
+include $(WLAN_PROFILE_CONFIG)
 
 # add configurations in WLAN_CFG_OVERRIDE
 $(foreach cfg, $(WLAN_CFG_OVERRIDE), \
@@ -420,7 +421,7 @@ HDD_OBJS += $(HDD_SRC_DIR)/wlan_hdd_sysfs_dp_aggregation.o
 ifeq ($(CONFIG_DP_SWLM), y)
 HDD_OBJS += $(HDD_SRC_DIR)/wlan_hdd_sysfs_swlm.o
 endif
-ifeq ($(CONFIG_WLAN_DUMP_IN_PROGRESS), y)
+ifeq ($(CONFIG_CONFIG_WLAN_DUMP_IN_PROGRESS), y)
 HDD_OBJS += $(HDD_SRC_DIR)/wlan_hdd_sysfs_dump_in_progress.o
 endif
 ifeq ($(CONFIG_FEATURE_SET), y)
@@ -1292,7 +1293,7 @@ FTM_OBJS := $(FTM_DISP_SRC)/wlan_ftm_init_deinit.o \
 	    $(FTM_CORE_SRC)/wlan_ftm_svc.o \
 	    $(TARGET_IF_FTM_SRC)/target_if_ftm.o
 
-ifeq ($(QCA_WIFI_FTM_NL80211), y)
+ifeq ($(CONFIG_QCA_WIFI_FTM_NL80211), y)
 FTM_OBJS += $(OS_IF_FTM_SRC)/wlan_cfg80211_ftm.o
 endif
 
@@ -1497,6 +1498,10 @@ IPA_OBJS :=	$(IPA_DIR)/dispatcher/src/wlan_ipa_ucfg_api.o \
 		$(IPA_DIR)/core/src/wlan_ipa_core.o \
 		$(IPA_DIR)/core/src/wlan_ipa_stats.o \
 		$(IPA_DIR)/core/src/wlan_ipa_rm.o
+endif
+
+ifeq ($(CONFIG_IPA_OPT_WIFI_DP_LOGGING), y)
+IPA_OBJS += $(IPA_DIR)/core/src/wlan_ipa_logging.o
 endif
 
 $(call add-wlan-objs,ipa,$(IPA_OBJS))
@@ -1757,6 +1762,15 @@ MGMT_RX_SRNG_DIR := components/mgmt_rx_srng
 MGMT_RX_SRNG_INC := -I$(WLAN_ROOT)/$(MGMT_RX_SRNG_DIR)/core/inc \
 		    -I$(WLAN_ROOT)/$(MGMT_RX_SRNG_DIR)/dispatcher/inc \
 		    -I$(WLAN_ROOT)/components/target_if/mgmt_rx_srng/inc
+
+ifeq ($(CONFIG_FEATURE_MGMT_RX_OVER_SRNG), y)
+MGMT_RX_SRNG_OBJS := $(MGMT_RX_SRNG_DIR)/core/src/wlan_mgmt_rx_srng.o \
+		$(MGMT_RX_SRNG_DIR)/dispatcher/src/wlan_mgmt_rx_srng_ucfg_api.o \
+		$(MGMT_RX_SRNG_DIR)/dispatcher/src/wlan_mgmt_rx_srng_tgt_api.o \
+		components/target_if/mgmt_rx_srng/src/target_if_mgmt_rx_srng.o
+endif
+
+$(call add-wlan-objs,mgmt_rx_srng,$(MGMT_RX_SRNG_OBJS))
 
 ########## FTM TIME SYNC ##########
 

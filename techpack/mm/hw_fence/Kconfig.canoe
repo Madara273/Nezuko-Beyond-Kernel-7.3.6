@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/mm/hw_fence"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_HW_FENCE
+	tristate "msm_hw_fence.ko"
+	help
+	  Build the Canoe msm_hw_fence.ko source module.
+
+endmenu

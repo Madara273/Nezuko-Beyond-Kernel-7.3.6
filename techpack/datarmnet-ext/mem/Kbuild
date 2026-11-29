@@ -1,7 +1,4 @@
-obj-m += rmnet_mem.o
-
-ccflags-y := $(call cc-option,-Wno-misleading-indentation)
-        rmnet_mem-y := \
-        rmnet_mem_main.o \
-        rmnet_mem_nl.o \
-	rmnet_mem_pool.o
+# SPDX-License-Identifier: GPL-2.0-only
+obj-$(CONFIG_RMNET_MEM) += rmnet_mem.o
+rmnet_mem-y := rmnet_mem_main.o rmnet_mem_nl.o rmnet_mem_pool.o
+ccflags-y += -I$(src)/include/uapi/linux

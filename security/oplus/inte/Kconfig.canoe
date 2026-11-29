@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "security/oplus/inte"
+	depends on ARCH_CANOE
+
+config CANOE_INTE
+	tristate "inte.ko"
+	help
+	  Build the Canoe inte.ko source module.
+
+endmenu

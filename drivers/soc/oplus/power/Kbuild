@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += standby_netlink/
+
+obj-y += power_hook/
+
+obj-y += rpmh/

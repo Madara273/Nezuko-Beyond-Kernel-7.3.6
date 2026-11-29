@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += common/
+
+obj-y += inte/
+
+obj-y += secureguard/

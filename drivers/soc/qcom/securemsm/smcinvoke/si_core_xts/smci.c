@@ -1150,7 +1150,7 @@ static void mem_object_release(void *private)
 	 * memory release to userspace to compensate for the leaked memory. Interestingly,
 	 * it has a made up story behind to justify the wrong change, see comments in
 	 * 'process_tzcb_req' this patch:
-	 * https://review-android.quicinc.com/c/platform/vendor/qcom/opensource/securemsm-kernel/+/4382238.
+	 * https://review-android.quicinc.com/c/platform/drivers/soc/qcom/securemsm/+/4382238.
 	 * I WISH I COULD HAVE REVERTED THIS.
 	 */
 

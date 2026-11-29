@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/android/oplus_hans"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_SYS_HANS
+	tristate "oplus_sys_hans.ko"
+	help
+	  Build the Canoe oplus_sys_hans.ko source module.
+
+endmenu

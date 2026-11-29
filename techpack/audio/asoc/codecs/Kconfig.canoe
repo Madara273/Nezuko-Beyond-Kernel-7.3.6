@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/asoc/codecs"
+	depends on ARCH_CANOE
+
+config SND_SOC_MSM_HDMI_CODEC_RX
+	tristate "hdmi_dlkm.ko"
+	help
+	  Build the Canoe hdmi_dlkm.ko source module.
+
+config LPASS_BT_SWR
+	tristate "lpass_bt_swr_dlkm.ko"
+	help
+	  Build the Canoe lpass_bt_swr_dlkm.ko source module.
+
+config CANOE_MBHC_DLKM
+	tristate "mbhc_dlkm.ko"
+	help
+	  Build the Canoe mbhc_dlkm.ko source module.
+
+config SND_SOC_SDCA_REGISTERS
+	tristate "sdca_registers_dlkm.ko"
+	help
+	  Build the Canoe sdca_registers_dlkm.ko source module.
+
+config SND_SOC_MSM_STUB
+	tristate "stub_dlkm.ko"
+	help
+	  Build the Canoe stub_dlkm.ko source module.
+
+config SND_SOC_SWR_DMIC
+	tristate "swr_dmic_dlkm.ko"
+	help
+	  Build the Canoe swr_dmic_dlkm.ko source module.
+
+config SND_SWR_HAPTICS
+	tristate "swr_haptics_dlkm.ko"
+	help
+	  Build the Canoe swr_haptics_dlkm.ko source module.
+
+config SND_SOC_WCD9XXX_V2
+	tristate "wcd9xxx_dlkm.ko"
+	help
+	  Build the Canoe wcd9xxx_dlkm.ko source module.
+
+config CANOE_WCD_CORE_DLKM
+	tristate "wcd_core_dlkm.ko"
+	help
+	  Build the Canoe wcd_core_dlkm.ko source module.
+
+config SND_SOC_WSA881X_ANALOG
+	tristate "wsa881x_analog_dlkm.ko"
+	help
+	  Build the Canoe wsa881x_analog_dlkm.ko source module.
+
+endmenu

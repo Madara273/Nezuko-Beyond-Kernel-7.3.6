@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += oplus_consumer_ir/
+
+obj-y += qcom/
+
+obj-y += pseudo-sensor/

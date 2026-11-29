@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/power/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_CFG
+	tristate "oplus_cfg.ko"
+	help
+	  Build the Canoe oplus_cfg.ko source module.
+
+config CANOE_OPLUS_CHG_V2
+	tristate "oplus_chg_v2.ko"
+	help
+	  Build the Canoe oplus_chg_v2.ko source module.
+
+config CANOE_TEST_KIT
+	tristate "test-kit.ko"
+	help
+	  Build the Canoe test-kit.ko source module.
+
+config CANOE_UFCS_CLASS
+	tristate "ufcs_class.ko"
+	help
+	  Build the Canoe ufcs_class.ko source module.
+
+endmenu

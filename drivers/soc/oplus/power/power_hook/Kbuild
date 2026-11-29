@@ -1,22 +1,21 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Copyright (C) 2018-2020 Oplus. All rights reserved.
 
-MODULE = oplus_power_hook
+canoe_oplus_power_hook_cflags := -I$(srctree)/drivers/soc/oplus/power/power_hook -I$(srctree)/drivers/soc/oplus/power/power_hook/alarmtimer_hook -I$(srctree)/drivers/soc/oplus/power/power_hook/irq_wakeup_hook -I$(srctree)/drivers/soc/oplus/power/power_hook/netlink_hook -I$(srctree)/drivers/soc/oplus/power/power_hook/utils \
+	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include \
+	-I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include -I$(srctree)/drivers/power/oplus/v2/ufcs/include \
+	-I$(srctree)/drivers/ufs/oplus/include -I$(srctree)/techpack/camera/oplus/camera_extension/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8806/include -I$(srctree)/techpack/camera/oplus/camera_extension/cam_sensor_module/cam_tof/cam_tof8801/include -I$(srctree)/security/oplus/common/bsp/drivers/include \
+	-I$(srctree)/drivers/soc/oplus/power/rpmh/include -I$(srctree)/drivers/soc/oplus/system/include -I$(srctree)/drivers/net/wireless/oplus/wonder/include -I$(srctree)/drivers/soc/oplus/dfr/include -I$(srctree)/drivers/soc/oplus/dfr/soc/oplus/dfr/include \
+	-I$(srctree)/drivers/soc/oplus/dft/include -I$(srctree)/drivers/soc/oplus/dft/bazel/include -I$(srctree)/mm/oplus/zstd_o/include -I$(srctree)/drivers/bluetooth/qcom/include -I$(srctree)/drivers/bluetooth/qcom/btfmcodec/include \
+	-I$(srctree)/drivers/input/touchscreen/oplus/oplus_touchscreen_v2 -I$(srctree)/drivers/input/touchscreen/oplus_hbp/hbp/hbp -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/asoc -I$(srctree)/techpack/audio/asoc/codecs \
+	-I$(srctree)/techpack/audio/dsp -I$(srctree)/drivers/soc/qcom/securemsm/include -I$(srctree)/drivers/soc/qcom/securemsm/include/linux -I$(srctree)/drivers/soc/qcom/securemsm/include/uapi -I$(srctree)/drivers/soc/qcom/securemsm/smcinvoke \
+	-I$(srctree)/techpack/dataipa/drivers/platform/msm/include -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa -I$(srctree)/techpack/dataipa/drivers/platform/msm/ipa/ipa_v3 -I$(srctree)/drivers/net/wireless/qualcomm/wlan-platform/inc -I$(srctree)/drivers/soc/qcom \
+	-I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree) -DOPLUS_FEATURE_POWER_HOOK \
+	-DCONFIG_OPLUS_FEATURE_IRQ_WAKEUP_HOOK -DCONFIG_OPLUS_FEATURE_ALARMTIMER_HOOK -DCONFIG_OPLUS_FEATURE_NETLINK_HOOK
 
-$(MODULE)-objs := \
-	powerhook_main.o \
-	utils/oplus_power_hook_utils.o
-
-ifeq ($(CONFIG_OPLUS_FEATURE_IRQ_WAKEUP_HOOK), m)
-$(MODULE)-objs += irq_wakeup_hook/oplus_irq_wakeup_hook.o
-endif
-
-ifeq ($(CONFIG_OPLUS_FEATURE_ALARMTIMER_HOOK), m)
-$(MODULE)-objs += alarmtimer_hook/oplus_alarmtimer_hook.o
-endif
-
-ifeq ($(CONFIG_OPLUS_FEATURE_NETLINK_HOOK), m)
-$(MODULE)-objs += netlink_hook/oplus_netlink_hook.o
-endif
-
-obj-$(CONFIG_OPLUS_FEATURE_POWER_HOOK) += $(MODULE).o
+obj-$(CONFIG_CANOE_OPLUS_POWER_HOOK) += oplus_power_hook.o
+oplus_power_hook-y := alarmtimer_hook/oplus_alarmtimer_hook.o irq_wakeup_hook/oplus_irq_wakeup_hook.o netlink_hook/oplus_netlink_hook.o powerhook_main.o utils/oplus_power_hook_utils.o
+CFLAGS_alarmtimer_hook/oplus_alarmtimer_hook.o += $(canoe_oplus_power_hook_cflags) -I$(srctree)/drivers/soc/oplus/power/power_hook/alarmtimer_hook
+CFLAGS_irq_wakeup_hook/oplus_irq_wakeup_hook.o += $(canoe_oplus_power_hook_cflags) -I$(srctree)/drivers/soc/oplus/power/power_hook/irq_wakeup_hook
+CFLAGS_netlink_hook/oplus_netlink_hook.o += $(canoe_oplus_power_hook_cflags) -I$(srctree)/drivers/soc/oplus/power/power_hook/netlink_hook
+CFLAGS_powerhook_main.o += $(canoe_oplus_power_hook_cflags) -I$(srctree)/drivers/soc/oplus/power/power_hook
+CFLAGS_utils/oplus_power_hook_utils.o += $(canoe_oplus_power_hook_cflags) -I$(srctree)/drivers/soc/oplus/power/power_hook/utils

@@ -41,7 +41,7 @@
 #endif
 
 #ifdef __KERNEL__
-#include <generated/autoconf.h>
+#include <linux/kconfig.h>
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
 #include <linux/stdarg.h>
 #else

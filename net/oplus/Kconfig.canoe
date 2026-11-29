@@ -1,0 +1,156 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "net/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_EX_GPIO
+	tristate "oplus_bsp_ex_gpio.ko"
+	help
+	  Build the Canoe oplus_bsp_ex_gpio.ko source module.
+
+config CANOE_OPLUS_ICC_MCU
+	tristate "oplus_icc_mcu.ko"
+	help
+	  Build the Canoe oplus_icc_mcu.ko source module.
+
+config CANOE_OPLUS_NETWORK_702_SATELLITE
+	tristate "oplus_network_702_satellite.ko"
+	help
+	  Build the Canoe oplus_network_702_satellite.ko source module.
+
+config CANOE_OPLUS_NETWORK_APP_MONITOR
+	tristate "oplus_network_app_monitor.ko"
+	help
+	  Build the Canoe oplus_network_app_monitor.ko source module.
+
+config CANOE_OPLUS_NETWORK_DATA_MODULE
+	tristate "oplus_network_data_module.ko"
+	help
+	  Build the Canoe oplus_network_data_module.ko source module.
+
+config CANOE_OPLUS_NETWORK_DNS_CACHE
+	tristate "oplus_network_dns_cache.ko"
+	help
+	  Build the Canoe oplus_network_dns_cache.ko source module.
+
+config CANOE_OPLUS_NETWORK_DNS_HOOK
+	tristate "oplus_network_dns_hook.ko"
+	help
+	  Build the Canoe oplus_network_dns_hook.ko source module.
+
+config CANOE_OPLUS_NETWORK_DNS_OPTIMIZER
+	tristate "oplus_network_dns_optimizer.ko"
+	help
+	  Build the Canoe oplus_network_dns_optimizer.ko source module.
+
+config CANOE_OPLUS_NETWORK_ESIM
+	tristate "oplus_network_esim.ko"
+	help
+	  Build the Canoe oplus_network_esim.ko source module.
+
+config CANOE_OPLUS_NETWORK_FAST_BWE
+	tristate "oplus_network_fast_bwe.ko"
+	help
+	  Build the Canoe oplus_network_fast_bwe.ko source module.
+
+config CANOE_OPLUS_NETWORK_GAME_FIRST
+	tristate "oplus_network_game_first.ko"
+	help
+	  Build the Canoe oplus_network_game_first.ko source module.
+
+config CANOE_OPLUS_NETWORK_KERNEL_STATE_MONITOR
+	tristate "oplus_network_kernel_state_monitor.ko"
+	help
+	  Build the Canoe oplus_network_kernel_state_monitor.ko source module.
+
+config CANOE_OPLUS_NETWORK_LINKPOWER_MODULE
+	tristate "oplus_network_linkpower_module.ko"
+	help
+	  Build the Canoe oplus_network_linkpower_module.ko source module.
+
+config CANOE_OPLUS_NETWORK_OEM_QMI
+	tristate "oplus_network_oem_qmi.ko"
+	help
+	  Build the Canoe oplus_network_oem_qmi.ko source module.
+
+config CANOE_OPLUS_NETWORK_QR_SCAN
+	tristate "oplus_network_qr_scan.ko"
+	help
+	  Build the Canoe oplus_network_qr_scan.ko source module.
+
+config CANOE_OPLUS_NETWORK_RF_CABLE_MONITOR
+	tristate "oplus_network_rf_cable_monitor.ko"
+	help
+	  Build the Canoe oplus_network_rf_cable_monitor.ko source module.
+
+config CANOE_OPLUS_NETWORK_SATELLITE
+	tristate "oplus_network_satellite.ko"
+	help
+	  Build the Canoe oplus_network_satellite.ko source module.
+
+config CANOE_OPLUS_NETWORK_SATELLITE_HL7603
+	tristate "oplus_network_satellite_hl7603.ko"
+	help
+	  Build the Canoe oplus_network_satellite_hl7603.ko source module.
+
+config CANOE_OPLUS_NETWORK_SATELLITE_RPC
+	tristate "oplus_network_satellite_rpc.ko"
+	help
+	  Build the Canoe oplus_network_satellite_rpc.ko source module.
+
+config CANOE_OPLUS_NETWORK_SATELLITE_RSMC
+	tristate "oplus_network_satellite_rsmc.ko"
+	help
+	  Build the Canoe oplus_network_satellite_rsmc.ko source module.
+
+config CANOE_OPLUS_NETWORK_SCHED
+	tristate "oplus_network_sched.ko"
+	help
+	  Build the Canoe oplus_network_sched.ko source module.
+
+config CANOE_OPLUS_NETWORK_SCORE
+	tristate "oplus_network_score.ko"
+	help
+	  Build the Canoe oplus_network_score.ko source module.
+
+config CANOE_OPLUS_NETWORK_SIM_DETECT
+	tristate "oplus_network_sim_detect.ko"
+	help
+	  Build the Canoe oplus_network_sim_detect.ko source module.
+
+config CANOE_OPLUS_NETWORK_SK_PREDICT
+	tristate "oplus_network_sk_predict.ko"
+	help
+	  Build the Canoe oplus_network_sk_predict.ko source module.
+
+config CANOE_OPLUS_NETWORK_SNAPSHOT
+	tristate "oplus_network_snapshot.ko"
+	help
+	  Build the Canoe oplus_network_snapshot.ko source module.
+
+config CANOE_OPLUS_NETWORK_STATS_CALC
+	tristate "oplus_network_stats_calc.ko"
+	help
+	  Build the Canoe oplus_network_stats_calc.ko source module.
+
+config CANOE_OPLUS_NETWORK_TCPDUMP_ENHANCE
+	tristate "oplus_network_tcpdump_enhance.ko"
+	help
+	  Build the Canoe oplus_network_tcpdump_enhance.ko source module.
+
+config CANOE_OPLUS_NETWORK_TUNING
+	tristate "oplus_network_tuning.ko"
+	help
+	  Build the Canoe oplus_network_tuning.ko source module.
+
+config CANOE_OPLUS_NETWORK_VIP_TASK
+	tristate "oplus_network_vip_task.ko"
+	help
+	  Build the Canoe oplus_network_vip_task.ko source module.
+
+config CANOE_OPLUS_NETWORK_VNET
+	tristate "oplus_network_vnet.ko"
+	help
+	  Build the Canoe oplus_network_vnet.ko source module.
+
+endmenu

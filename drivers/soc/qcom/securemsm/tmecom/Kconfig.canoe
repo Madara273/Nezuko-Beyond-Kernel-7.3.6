@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/qcom/securemsm/tmecom"
+	depends on ARCH_CANOE
+
+config CANOE_TMECOM_INTF_DLKM
+	tristate "tmecom-intf_dlkm.ko"
+	help
+	  Build the Canoe tmecom-intf_dlkm.ko source module.
+
+endmenu

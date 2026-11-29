@@ -71,7 +71,7 @@ AUDIO_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/wcd938x_dlkm.ko \
 endif
 #ifdef OPLUS_ARCH_EXTENDS
 #add for oplus audio extends driver
--include $(TOP)/vendor/qcom/opensource/audio-kernel/oplus/oplus_audio_kernel_modules.mk
+-include $(TOP)/techpack/audio/oplus/oplus_audio_kernel_modules.mk
 #endif /* OPLUS_ARCH_EXTENDS */
 endif
 else

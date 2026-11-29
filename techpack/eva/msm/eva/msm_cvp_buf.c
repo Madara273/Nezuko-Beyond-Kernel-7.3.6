@@ -51,7 +51,7 @@ int print_smem(u32 tag, const char *str, struct msm_cvp_inst *inst,
 		return 0;
 
 	if (!inst || !smem) {
-		dprintk(CVP_ERR, "Invalid inst 0x%llx or smem 0x%llx\n",
+		dprintk(CVP_ERR, "Invalid inst 0x%pK or smem 0x%pK\n",
 				inst, smem);
 		return -EINVAL;
 	}
@@ -63,7 +63,7 @@ int print_smem(u32 tag, const char *str, struct msm_cvp_inst *inst,
 
 		if (!atomic_read(&smem->refcount)) {
 			dprintk(tag,
-				"UNUSED mapping %s: 0x%llx size %d iova %#x\n",
+				"UNUSED mapping %s: 0x%pK size %d iova %#x\n",
 				str, smem->dma_buf, smem->size, smem->device_addr);
 
 			dprintk(tag,
@@ -71,7 +71,7 @@ int print_smem(u32 tag, const char *str, struct msm_cvp_inst *inst,
 				 name, smem->buf_idx, smem->fd, smem->cached);
 		} else {
 			dprintk(tag,
-				"%s: %x : 0x%llx size %d flags %#x iova %#x\n",
+				"%s: %x : 0x%pK size %d flags %#x iova %#x\n",
 				str, inst->sess_id, smem->dma_buf,
 				smem->size, smem->flags, smem->device_addr);
 
@@ -95,7 +95,7 @@ int print_smem_no_instance(u32 tag, const char *str,
 		return 0;
 
 	if (!smem) {
-		dprintk(CVP_ERR, "Invalid smem 0x%llx\n", smem);
+		dprintk(CVP_ERR, "Invalid smem 0x%pK\n", smem);
 		return -EINVAL;
 	}
 
@@ -106,7 +106,7 @@ int print_smem_no_instance(u32 tag, const char *str,
 
 		if (!atomic_read(&smem->refcount)) {
 			dprintk(tag,
-				"UNUSED mapping %s: 0x%llx size %d iova %#x\n",
+				"UNUSED mapping %s: 0x%pK size %d iova %#x\n",
 				str, smem->dma_buf, smem->size, smem->device_addr);
 
 			dprintk(tag,
@@ -114,7 +114,7 @@ int print_smem_no_instance(u32 tag, const char *str,
 				 name, smem->buf_idx, smem->fd, smem->cached);
 		} else {
 			dprintk(tag,
-				"%s: 0x%llx size %d flags %#x iova %#x\n",
+				"%s: 0x%pK size %d flags %#x iova %#x\n",
 				str, smem->dma_buf, smem->size,
 				smem->flags, smem->device_addr);
 
@@ -138,7 +138,7 @@ int print_smem_dsp(u32 tag, const char *str, struct cvp_dsp_trace_session *dsp_t
 		return 0;
 
 	if (!dsp_trace_sess || !smem) {
-		dprintk(CVP_ERR, "Invalid dsp_trace_sess 0x%llx or smem 0x%llx\n",
+		dprintk(CVP_ERR, "Invalid dsp_trace_sess 0x%pK or smem 0x%pK\n",
 				dsp_trace_sess, smem);
 		return -EINVAL;
 	}
@@ -150,12 +150,12 @@ int print_smem_dsp(u32 tag, const char *str, struct cvp_dsp_trace_session *dsp_t
 
 		if (!atomic_read(&smem->refcount))
 			dprintk(tag,
-				" UNUSED mapping %s: 0x%llx session id %#x size %d iova %#x cached %d pkt_type %s buf_idx %#x fd %d\n",
+				" UNUSED mapping %s: 0x%pK session id %#x size %d iova %#x cached %d pkt_type %s buf_idx %#x fd %d\n",
 				str, smem->dma_buf, dsp_trace_sess->session_id, smem->size,
 				smem->device_addr, smem->cached, name, smem->buf_idx, smem->fd);
 		else
 			dprintk(tag,
-				"%s: session id %x: 0x%llx size %d flags %#x iova %#x cached %d ref %d pkt_type %s buf_idx %#x fd %d\n",
+				"%s: session id %x: 0x%pK size %d flags %#x iova %#x cached %d ref %d pkt_type %s buf_idx %#x fd %d\n",
 				str, dsp_trace_sess->session_id, smem->dma_buf, smem->size, smem->flags, smem->device_addr,
 				smem->cached, atomic_read(&smem->refcount), name, smem->buf_idx, smem->fd);
 	}
@@ -170,7 +170,7 @@ static void print_internal_buffer(u32 tag, const char *str,
 
 	if (cbuf->smem->dma_buf) {
 		dprintk(tag,
-		"%s: %x : fd %d off %d 0x%llx %s size %d iova %#x\n",
+		"%s: %x : fd %d off %d 0x%pK %s size %d iova %#x\n",
 		str, inst->sess_id, cbuf->fd,
 		cbuf->offset, cbuf->smem->dma_buf, cbuf->smem->dma_buf->name,
 		cbuf->size, cbuf->smem->device_addr);
@@ -287,7 +287,7 @@ void print_persist_buffer_info(u32 tag, const char *str, u32 buffer_size,
 			str, buffer_size, atomic_read(&inst->persist_usage),
 			inst->prop.session_name, inst->sess_id);
 	else {
-		dprintk(tag, "Feature: %s :{Persist 1 %lu Persist 2 %lu Persist 3 %lu}",
+		dprintk(tag, "Feature: %s :{Persist 1 %u Persist 2 %u Persist 3 %u}",
 			get_feature_name_from_type(persist_pkt->nCVKernelType),
 			persist_pkt->nPersist1Buffer.size, persist_pkt->nPersist2Buffer.size,
 			persist_pkt->nPersist3Buffer.size);
@@ -373,7 +373,7 @@ int msm_cvp_map_buf_wncc(struct msm_cvp_inst *inst,
 	smem->pkt_type = 0;
 	smem->buf_idx = 0;
 	smem->fd = buf->fd;
-	dprintk(CVP_MEM, "%s: dma_buf = %llx", __func__, dma_buf);
+	dprintk(CVP_MEM, "%s: dma_buf = %pK", __func__, dma_buf);
 	rc = msm_cvp_map_smem(inst, smem, "map wncc");
 	if (rc) {
 		dprintk(CVP_ERR, "%s: map failed", __func__);
@@ -442,7 +442,7 @@ exit:
 	if (smem->device_addr) {
 		rc = msm_cvp_unmap_smem(inst, smem, "unmap wncc");
 		if (rc)
-			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 				__func__, smem, rc);
 		else
 			msm_cvp_smem_put_dma_buf(smem->dma_buf);
@@ -530,7 +530,7 @@ int msm_cvp_unmap_buf_wncc(struct msm_cvp_inst *inst,
 	if (cbuf->smem->device_addr) {
 		rc = msm_cvp_unmap_smem(inst, cbuf->smem, "unmap wncc");
 		if (rc)
-			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 				__func__, cbuf->smem, rc);
 		else
 			msm_cvp_smem_put_dma_buf(cbuf->smem->dma_buf);
@@ -1110,7 +1110,7 @@ static int msm_cvp_proc_oob_wncc(struct msm_cvp_inst* inst,
 		}
 		if (dmabuf->size < wncc_metadata_bufs[i].size) {
 			dprintk(CVP_ERR,
-				"%s: wncc_metadata_bufs[%d] size %d is more than dma buf size %d",
+				"%s: wncc_metadata_bufs[%d] size %d is more than dma buf size %zu",
 				__func__, i, wncc_metadata_bufs[i].size, dmabuf->size);
 			dma_buf_put(dmabuf);
 			rc = -EINVAL;
@@ -1190,7 +1190,7 @@ void msm_cvp_cache_operations(struct msm_cvp_smem *smem, u32 type,
 	}
 
 	dprintk(CVP_MEM,
-		"%s: cache operation enabled for dma_buf: %llx, cache_op: %d, offset: %d, size: %d\n",
+		"%s: cache operation enabled for dma_buf: %pK, cache_op: %d, offset: %d, size: %d\n",
 		__func__, smem->dma_buf, cache_op, offset, size);
 	msm_cvp_smem_cache_operations(smem->dma_buf, cache_op, offset, size);
 }
@@ -1281,7 +1281,7 @@ static void msm_cvp_free_unused_mapping(struct msm_cvp_inst *inst)
 			rb_erase(&smem->node, &inst->dma_cache.rbtree);
 			rc = msm_cvp_unmap_smem(inst, smem, "unmap cpu cache");
 			if (rc)
-				dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+				dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 					__func__, smem, rc);
 			else {
 				msm_cvp_smem_put_dma_buf(smem->dma_buf);
@@ -1348,7 +1348,7 @@ static int msm_cvp_session_add_smem(struct msm_cvp_inst *inst,
 				inst->dma_cache.nr--;
 				rc = msm_cvp_unmap_smem(inst, smem2, "unmap cpu");
 				if (rc)
-					dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+					dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 						__func__, smem2, rc);
 				else {
 					msm_cvp_smem_put_dma_buf(smem2->dma_buf);
@@ -1366,7 +1366,7 @@ static int msm_cvp_session_add_smem(struct msm_cvp_inst *inst,
 		dprintk(CVP_MEM,
 			"%s: reached limit, fallback to buf mapping list\n", __func__);
 		dprintk(CVP_MEM,
-			"%s: fd %d, dma_buf %#llx, smem->refcount %d\n",
+			"%s: fd %d, dma_buf %pK, smem->refcount %d\n",
 			__func__, smem->fd, smem->dma_buf, atomic_read(&smem->refcount));
 		mutex_unlock(&inst->dma_cache.lock);
 		return -ENOMEM;
@@ -1375,7 +1375,7 @@ exit:
 	atomic_inc(&smem->refcount);
 	mutex_unlock(&inst->dma_cache.lock);
 	dprintk(CVP_MEM, "%s: Added entry %d into cache\n", __func__, index);
-	dprintk(CVP_MEM, "%s: fd %d, dma_buf %#llx, smem->refcount %d\n",
+	dprintk(CVP_MEM, "%s: fd %d, dma_buf %pK, smem->refcount %d\n",
 		__func__, smem->fd, smem->dma_buf, atomic_read(&smem->refcount));
 
 	if (inst->dma_cache.nr == MAX_DMABUF_NUMS ||
@@ -1449,7 +1449,7 @@ static struct msm_cvp_smem *msm_cvp_session_get_smem(struct msm_cvp_inst *inst,
 			goto exit;
 		if (!IS_CVP_BUF_VALID(buf, smem)) {
 			dprintk(CVP_ERR,
-				"%s: invalid buf %d %d fd %d dma 0x%llx %s %d type %#x\n",
+				"%s: invalid buf %d %d fd %d dma 0x%pK %s %zu type %#x\n",
 				__func__, buf->offset, buf->size, buf->fd,
 				dma_buf, dma_buf->name, dma_buf->size, pkt_type);
 			goto exit2;
@@ -1476,7 +1476,7 @@ static struct msm_cvp_smem *msm_cvp_session_get_smem(struct msm_cvp_inst *inst,
 exit2:
 	rc = msm_cvp_unmap_smem(inst, smem, "unmap cpu");
 	if (rc)
-		dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+		dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 			__func__, smem, rc);
 	else {
 		msm_cvp_smem_put_dma_buf(dma_buf);
@@ -1525,7 +1525,7 @@ static int msm_cvp_unmap_user_persist_buf(struct msm_cvp_inst *inst,
 			if (atomic_dec_and_test(&smem->refcount)) {
 				*iova = smem->device_addr;
 				dprintk(CVP_MEM,
-					"Unmap persist fd %d, dma_buf %#llx iova %#x\n",
+					"Unmap persist fd %d, dma_buf %pK iova %#x\n",
 					pbuf->fd, smem->dma_buf, *iova);
 				list_del(&pbuf->list);
 
@@ -1551,7 +1551,7 @@ static int msm_cvp_unmap_user_persist_buf(struct msm_cvp_inst *inst,
 					rc = msm_cvp_unmap_smem(inst, smem, "unmap user persist");
 					if (rc)
 						dprintk(CVP_ERR,
-						"%s: Fail to unmap smem 0x%x error %d\n",
+						"%s: Fail to unmap smem 0x%pK error %d\n",
 						__func__, smem, rc);
 					else
 						msm_cvp_smem_put_dma_buf(smem->dma_buf);
@@ -1565,7 +1565,7 @@ static int msm_cvp_unmap_user_persist_buf(struct msm_cvp_inst *inst,
 				goto exit;
 			}
 			dprintk(CVP_INFO, "%s - pbuf in use, smem refcount: %d",
-					__func__, pbuf->smem->refcount);
+					__func__, atomic_read(&pbuf->smem->refcount));
 			ret = -EAGAIN;
 			goto exit;
 		}
@@ -1638,7 +1638,7 @@ static int msm_cvp_map_user_persist_buf(struct msm_cvp_inst *inst,
 					pbuf->size, inst, NULL);
 			atomic_inc(&pbuf->smem->refcount);
 			dprintk(CVP_MEM,
-				"map persist Reuse fd %d, dma_buf %#llx\n",
+				"map persist Reuse fd %d, dma_buf %pK\n",
 				pbuf->fd, pbuf->smem->dma_buf);
 			mutex_unlock(&inst->persistbufs.lock);
 			dma_buf_put(dma_buf);
@@ -1819,7 +1819,7 @@ static void msm_cvp_unmap_frame_buf(struct msm_cvp_inst *inst,
 				if (smem && atomic_dec_and_test(&smem->refcount)) {
 					rc = msm_cvp_unmap_smem(inst, smem, "unmap cpu");
 					if (rc)
-						dprintk(CVP_ERR, "%s:unmap smem 0x%x,error %d\n",
+						dprintk(CVP_ERR, "%s:unmap smem 0x%pK,error %d\n",
 							__func__, smem, rc);
 					else
 						msm_cvp_smem_put_dma_buf(smem->dma_buf);
@@ -2056,7 +2056,7 @@ int msm_cvp_map_frame(struct msm_cvp_inst *inst,
 	}
 
 	dprintk(CVP_CMD, "%s:   "
-		"pkt_type %08x sess_id %08x trans_id %u ktid %llu\n",
+		"pkt_type %08x sess_id %08x trans_id %llu ktid %llu\n",
 		__func__, cmd_hdr->header.packet_type,
 		cmd_hdr->header.session_id,
 		cmd_hdr->header.client_data.transaction_id,
@@ -2174,7 +2174,7 @@ int msm_cvp_session_deinit_buffers(struct msm_cvp_inst *inst)
 					rc = msm_cvp_unmap_smem(inst, smem,
 						"unmap persist");
 					if (rc)
-						dprintk(CVP_ERR, "%s: unmap smem 0x%x,error %d\n",
+						dprintk(CVP_ERR, "%s: unmap smem 0x%pK,error %d\n",
 							__func__, smem, rc);
 					else
 						msm_cvp_smem_put_dma_buf(cbuf->smem->dma_buf);
@@ -2216,7 +2216,7 @@ int msm_cvp_session_deinit_buffers(struct msm_cvp_inst *inst)
 		rb_erase(&smem->node, &inst->dma_cache.rbtree);
 		rc = msm_cvp_unmap_smem(inst, smem, "unmap cpu cache");
 		if (rc)
-			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%x, error %d\n",
+			dprintk(CVP_ERR, "%s: Fail to unmap smem 0x%pK, error %d\n",
 				__func__, smem, rc);
 		else {
 			msm_cvp_smem_put_dma_buf(smem->dma_buf);
@@ -2277,13 +2277,13 @@ void msm_cvp_print_dsp_buf_info(struct cvp_internal_buf *buf,
 
 		if (!atomic_read(&smem->refcount))
 			dprintk(tag,
-				" UNUSED mapping %s of PD %#x: 0x%llx size %d iova %#x cached %d pkt_type %s buf_idx %#x fd %d\n",
+				" UNUSED mapping %s of PD %#x: 0x%pK size %d iova %#x cached %d pkt_type %s buf_idx %#x fd %d\n",
 				"PD mapping", frpc_node->handle, smem->dma_buf,
 				smem->size, smem->device_addr, smem->cached,
 				name, smem->buf_idx, smem->fd);
 		else
 			dprintk(tag,
-				"%s: PD  %#x: 0x%llx size %d flags %#x iova %#x cached %d ref %d pkt_type %s buf_idx %#x fd %d\n",
+				"%s: PD  %#x: 0x%pK size %d flags %#x iova %#x cached %d ref %d pkt_type %s buf_idx %#x fd %d\n",
 				"PD mapping", frpc_node->handle, smem->dma_buf,
 				smem->size, smem->flags, smem->device_addr,
 				smem->cached, atomic_read(&smem->refcount),
@@ -2426,13 +2426,13 @@ void msm_cvp_print_frpc_bufs(struct cvp_dsp_fastrpc_driver_entry *frpc_node, u32
 
 				if (!atomic_read(&smem->refcount))
 					dprintk(tag,
-						" UNUSED mapping %s of PD %#x: 0x%llx size %d iova %#x cached %d pkt_type %s buf_idx %#x fd %d\n",
+						" UNUSED mapping %s of PD %pK: 0x%x size %d iova %#x cached %d pkt_type %s buf_idx %#x fd %d\n",
 						"PD mapping", smem->dma_buf, frpc_node->handle,
 						smem->size, smem->device_addr, smem->cached,
 						name, smem->buf_idx, smem->fd);
 				else
 					dprintk(tag,
-						"%s: PD %#x: 0x%llx size %d flags %#x iova %#x cached %d ref %d pkt_type %s buf_idx %#x fd %d\n",
+						"%s: PD %pK: 0x%x size %d flags %#x iova %#x cached %d ref %d pkt_type %s buf_idx %#x fd %d\n",
 						"PD mapping", smem->dma_buf, frpc_node->handle,
 						smem->size, smem->flags, smem->device_addr,
 						smem->cached, atomic_read(&smem->refcount),

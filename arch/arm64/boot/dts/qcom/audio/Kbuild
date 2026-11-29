@@ -78,3 +78,8 @@ endif
  always-y    := $(dtb-y) $(dtbo-y)
  subdir-y    := $(dts-dirs)
  clean-files    := *.dtb *.dtbo
+
+# Native Kbuild records both base trees and overlays in dtbs-list.
+dtb-y += $(dtbo-y)
+$(obj)/%.dtbo: $(src)/%.dts $(DTC) FORCE
+	$(call if_changed_dep,dtc)

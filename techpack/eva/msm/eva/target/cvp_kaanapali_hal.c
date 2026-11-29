@@ -184,7 +184,7 @@ static void __enter_video_ctl_noc_lpi(struct iris_hfi_device *device)
 	if (count == max_count) {
 		dprintk(
 		    CVP_WARN,
-		    "%s, CVP_VIDEO_CTL NOC not in qaccept status %x %x %x\n",
+		    "%s, CVP_VIDEO_CTL NOC not in qaccept status %x\n",
 		    __func__, lpi_status);
 
 		/* Added for debug info purpose, not part of HPG */

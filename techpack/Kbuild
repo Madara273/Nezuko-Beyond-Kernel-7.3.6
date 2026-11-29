@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += audio/
+
+obj-y += datarmnet-ext/
+
+obj-y += mm/
+
+obj-y += display/
+
+obj-y += mmrm/
+
+obj-y += eva/
+
+obj-y += datarmnet/
+
+obj-y += dataipa/
+
+obj-y += camera/
+
+obj-y += video/

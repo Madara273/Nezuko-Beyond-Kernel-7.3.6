@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/dft/common/feedback"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_DFT_KERNEL_FB
+	tristate "oplus_bsp_dft_kernel_fb.ko"
+	help
+	  Build the Canoe oplus_bsp_dft_kernel_fb.ko source module.
+
+endmenu

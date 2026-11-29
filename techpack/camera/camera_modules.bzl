@@ -52,35 +52,35 @@ def _define_module(target, variant):
 
     if target == "pineapple":
         deps.extend([
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/synx-kernel:{}_modules".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:smcinvoke_kernel_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:smmu_proxy_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smmu_proxy_dlkm".format(tv),
-            "//vendor/qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv),
+            "//drivers/soc/qcom/synx:synx_headers",
+            "//drivers/soc/qcom/synx:{}_modules".format(tv),
+            "//drivers/soc/qcom/securemsm:smcinvoke_kernel_headers",
+            "//drivers/soc/qcom/securemsm:smmu_proxy_headers",
+            "//drivers/soc/qcom/securemsm:{}_smcinvoke_dlkm".format(tv),
+            "//drivers/soc/qcom/securemsm:{}_smmu_proxy_dlkm".format(tv),
+            "//techpack/mmrm:{}_mmrm_driver".format(tv),
         ])
     if target == "sun":
         deps.extend([
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/synx-kernel:{}_modules".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:smcinvoke_kernel_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:smmu_proxy_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smmu_proxy_dlkm".format(tv),
-            "//vendor/qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv),
+            "//drivers/soc/qcom/synx:synx_headers",
+            "//drivers/soc/qcom/synx:{}_modules".format(tv),
+            "//drivers/soc/qcom/securemsm:smcinvoke_kernel_headers",
+            "//drivers/soc/qcom/securemsm:smmu_proxy_headers",
+            "//drivers/soc/qcom/securemsm:{}_smcinvoke_dlkm".format(tv),
+            "//drivers/soc/qcom/securemsm:{}_smmu_proxy_dlkm".format(tv),
+            "//techpack/mmrm:{}_mmrm_driver".format(tv),
         ])
     if target == "canoe":
         deps.extend([
-           "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/synx-kernel:{}_modules".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:smcinvoke_kernel_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:smmu_proxy_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smmu_proxy_dlkm".format(tv),
-			"//vendor/qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv),
-            "//vendor/oplus/kernel/dft/bazel:oplus_bsp_dft_kernel_fb",
-            "//vendor/oplus/kernel/dft/bazel:oplus_bsp_dft_olc",
+           "//drivers/soc/qcom/synx:synx_headers",
+            "//drivers/soc/qcom/synx:{}_modules".format(tv),
+            "//drivers/soc/qcom/securemsm:smcinvoke_kernel_headers",
+            "//drivers/soc/qcom/securemsm:smmu_proxy_headers",
+            "//drivers/soc/qcom/securemsm:{}_smcinvoke_dlkm".format(tv),
+            "//drivers/soc/qcom/securemsm:{}_smmu_proxy_dlkm".format(tv),
+			"//techpack/mmrm:{}_mmrm_driver".format(tv),
+            "//drivers/soc/oplus/dft/bazel:oplus_bsp_dft_kernel_fb",
+            "//drivers/soc/oplus/dft/bazel:oplus_bsp_dft_olc",
         ])
     ddk_module(
         name = "{}_camera".format(tv),

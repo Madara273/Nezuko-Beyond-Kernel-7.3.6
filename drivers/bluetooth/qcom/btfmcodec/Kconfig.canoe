@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/bluetooth/qcom/btfmcodec"
+	depends on ARCH_CANOE
+
+config BTFM_CODEC
+	tristate "btfmcodec.ko"
+	help
+	  Build the Canoe btfmcodec.ko source module.
+
+endmenu

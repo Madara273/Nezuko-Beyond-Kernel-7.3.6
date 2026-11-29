@@ -82,3 +82,5 @@ obj-$(CONFIG_NET_HANDSHAKE)	+= handshake/
 obj-$(CONFIG_NET_APF)		+= apf/
 
 obj-y += qmsgq/
+
+obj-y += oplus/

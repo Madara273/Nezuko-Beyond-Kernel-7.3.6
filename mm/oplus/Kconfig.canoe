@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "mm/oplus"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_BSP_DYNAMIC_READAHEAD
+	tristate "oplus_bsp_dynamic_readahead.ko"
+	help
+	  Build the Canoe oplus_bsp_dynamic_readahead.ko source module.
+
+config CANOE_OPLUS_BSP_KSHRINK_SLABD
+	tristate "oplus_bsp_kshrink_slabd.ko"
+	help
+	  Build the Canoe oplus_bsp_kshrink_slabd.ko source module.
+
+config CANOE_OPLUS_BSP_KSWAPD_OPT
+	tristate "oplus_bsp_kswapd_opt.ko"
+	help
+	  Build the Canoe oplus_bsp_kswapd_opt.ko source module.
+
+config CANOE_OPLUS_BSP_MEMLEAK_DETECT
+	tristate "oplus_bsp_memleak_detect.ko"
+	help
+	  Build the Canoe oplus_bsp_memleak_detect.ko source module.
+
+config CANOE_OPLUS_BSP_MGLRU_OPT
+	tristate "oplus_bsp_mglru_opt.ko"
+	help
+	  Build the Canoe oplus_bsp_mglru_opt.ko source module.
+
+config CANOE_OPLUS_BSP_MM_OSVELTE
+	tristate "oplus_bsp_mm_osvelte.ko"
+	help
+	  Build the Canoe oplus_bsp_mm_osvelte.ko source module.
+
+config CANOE_OPLUS_BSP_PCPPAGES_OPT
+	tristate "oplus_bsp_pcppages_opt.ko"
+	help
+	  Build the Canoe oplus_bsp_pcppages_opt.ko source module.
+
+config CANOE_OPLUS_BSP_PROACTIVE_COMPACT
+	tristate "oplus_bsp_proactive_compact.ko"
+	help
+	  Build the Canoe oplus_bsp_proactive_compact.ko source module.
+
+config CANOE_OPLUS_BSP_SIGKILL_DIAGNOSIS
+	tristate "oplus_bsp_sigkill_diagnosis.ko"
+	help
+	  Build the Canoe oplus_bsp_sigkill_diagnosis.ko source module.
+
+config CANOE_OPLUS_BSP_UXMEM_OPT
+	tristate "oplus_bsp_uxmem_opt.ko"
+	help
+	  Build the Canoe oplus_bsp_uxmem_opt.ko source module.
+
+config CANOE_OPLUS_BSP_ZRAM_OPT
+	tristate "oplus_bsp_zram_opt.ko"
+	help
+	  Build the Canoe oplus_bsp_zram_opt.ko source module.
+
+config CANOE_OPLUS_BSP_ZSTDN_O
+	tristate "oplus_bsp_zstdn_o.ko"
+	help
+	  Build the Canoe oplus_bsp_zstdn_o.ko source module.
+
+endmenu

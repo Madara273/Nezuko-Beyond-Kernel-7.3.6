@@ -54,10 +54,10 @@
 #include "../oplus_vooc.h"
 #include "../oplus_short.h"
 #include "../oplus_adapter.h"
-#include "../charger_ic/oplus_short_ic.h"
-#include "../charger_ic/op_charge.h"
+#include "oplus_short_ic.h"
+#include "op_charge.h"
 #include "../gauge_ic/oplus_bq27541.h"
-#include "../charger_ic/oplus_sy697x.h"
+#include "oplus_sy697x.h"
 #ifdef OPLUS_FEATURE_CHG_BASIC
 #include <linux/sched/clock.h>
 #include <linux/cpufreq.h>

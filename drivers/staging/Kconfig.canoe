@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "Canoe WLAN hardware profiles"
+	depends on ARCH_CANOE && CFG80211
+
+config QCA_CLD3_KIWI_V2
+	tristate "Canoe kiwi-v2 WLAN driver"
+	select QCA_CLD_WLAN
+
+config QCA_CLD3_PEACH_V2
+	tristate "Canoe peach-v2 WLAN driver"
+	select QCA_CLD_WLAN
+
+config QCA_CLD3_WCN7750
+	tristate "Canoe wcn7750 WLAN driver"
+	select QCA_CLD_WLAN
+
+config OPLUS_FEATURE_WIFI_MAC
+	bool "OPLUS_FEATURE_WIFI_MAC"
+
+config OPLUS_FEATURE_WIFI_DCS_SWITCH
+	bool "OPLUS_FEATURE_WIFI_DCS_SWITCH"
+
+config OPLUS_FEATURE_WIFI_FTM
+	bool "OPLUS_FEATURE_WIFI_FTM"
+
+config OPLUS_FEATURE_WIFI_BDF
+	bool "OPLUS_FEATURE_WIFI_BDF"
+
+config OPLUS_BUG_STABILITY
+	bool "OPLUS_BUG_STABILITY"
+
+config OPLUS_FEATURE_SOFTAP_DCS_SWITCH
+	bool "OPLUS_FEATURE_SOFTAP_DCS_SWITCH"
+
+config OPLUS_FEATURE_WIFI_VENDOR_FT
+	bool "OPLUS_FEATURE_WIFI_VENDOR_FT"
+
+config OPLUS_FEATURE_CONN_POWER_MONITOR
+	bool "OPLUS_FEATURE_CONN_POWER_MONITOR"
+
+endmenu

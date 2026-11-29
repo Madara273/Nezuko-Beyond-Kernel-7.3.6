@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/ipc"
+	depends on ARCH_CANOE
+
+config AUDIO_PKT
+	tristate "audio_pkt_dlkm.ko"
+	help
+	  Build the Canoe audio_pkt_dlkm.ko source module.
+
+config MSM_QDSP6_GPR_RPMSG
+	tristate "gpr_dlkm.ko"
+	help
+	  Build the Canoe gpr_dlkm.ko source module.
+
+endmenu

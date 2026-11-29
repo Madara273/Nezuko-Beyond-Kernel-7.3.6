@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/video"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_VIDEO
+	tristate "msm_video.ko"
+	help
+	  Build the Canoe msm_video.ko source module.
+
+config CANOE_VIDEO
+	tristate "video.ko"
+	help
+	  Build the Canoe video.ko source module.
+
+endmenu

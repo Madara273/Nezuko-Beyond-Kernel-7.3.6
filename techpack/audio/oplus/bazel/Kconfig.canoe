@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/bazel"
+	depends on ARCH_CANOE
+
+config CANOE_FSA4480_I2C
+	tristate "fsa4480-i2c.ko"
+	help
+	  Build the Canoe fsa4480-i2c.ko source module.
+
+config CANOE_SND_AUDIO_EXTEND
+	tristate "snd-audio-extend.ko"
+	help
+	  Build the Canoe snd-audio-extend.ko source module.
+
+config CANOE_SND_HAL_FEEDBACK
+	tristate "snd-hal-feedback.ko"
+	help
+	  Build the Canoe snd-hal-feedback.ko source module.
+
+config CANOE_SND_SOC_AW87XXX
+	tristate "snd-soc-aw87xxx.ko"
+	help
+	  Build the Canoe snd-soc-aw87xxx.ko source module.
+
+config CANOE_SND_SOC_AW882XX
+	tristate "snd-soc-aw882xx.ko"
+	help
+	  Build the Canoe snd-soc-aw882xx.ko source module.
+
+config CANOE_SND_SOC_TFA98XX
+	tristate "snd-soc-tfa98xx.ko"
+	help
+	  Build the Canoe snd-soc-tfa98xx.ko source module.
+
+config CANOE_SND_SOC_TYPEC_SWITCH
+	tristate "snd-soc-typec-switch.ko"
+	help
+	  Build the Canoe snd-soc-typec-switch.ko source module.
+
+config CANOE_SND_SPEAKER_MANAGER
+	tristate "snd-speaker_manager.ko"
+	help
+	  Build the Canoe snd-speaker_manager.ko source module.
+
+endmenu

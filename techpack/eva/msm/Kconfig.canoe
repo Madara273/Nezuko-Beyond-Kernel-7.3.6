@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/eva/msm"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_EVA
+	tristate "msm-eva.ko"
+	help
+	  Build the Canoe msm-eva.ko source module.
+
+endmenu

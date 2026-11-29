@@ -30,7 +30,7 @@
 #if LINUX_VERSION_CODE < KERNEL_VERSION(2, 6, 33)
 #include <linux/autoconf.h>
 #else
-#include <generated/autoconf.h>
+#include <linux/kconfig.h>
 #endif
 #endif
 #include <linux/slab.h>

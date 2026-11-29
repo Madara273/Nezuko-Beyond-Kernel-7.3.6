@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/mmrm/driver/src"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_MMRM
+	tristate "msm-mmrm.ko"
+	help
+	  Build the Canoe msm-mmrm.ko source module.
+
+endmenu

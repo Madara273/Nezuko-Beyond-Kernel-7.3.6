@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/datarmnet"
+	depends on ARCH_CANOE
+
+config CANOE_RMNET_CORE
+	tristate "rmnet_core.ko"
+	help
+	  Build the Canoe rmnet_core.ko source module.
+
+config CANOE_RMNET_CTL
+	tristate "rmnet_ctl.ko"
+	help
+	  Build the Canoe rmnet_ctl.ko source module.
+
+endmenu

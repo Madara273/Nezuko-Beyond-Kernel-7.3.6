@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/nfc/nxp"
+	depends on ARCH_CANOE
+
+config CANOE_NXP_NCI
+	tristate "nxp-nci.ko"
+	help
+	  Build the Canoe nxp-nci.ko source module.
+
+endmenu

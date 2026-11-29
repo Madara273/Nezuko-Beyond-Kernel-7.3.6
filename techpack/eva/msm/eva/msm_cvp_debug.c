@@ -313,7 +313,7 @@ static ssize_t session_info_read(struct file *file, char __user *buf,
 	len = simple_read_from_buffer(buf, count, ppos,
 			dbuf, cur - dbuf);
 
-	dprintk(CVP_DBG, "%s: len %d\n", __func__, len);
+	dprintk(CVP_DBG, "%s: len %zd\n", __func__, len);
 
 	if (len == 0) {
 		mutex_lock(&core->lock);

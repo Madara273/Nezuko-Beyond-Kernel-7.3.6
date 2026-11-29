@@ -28,8 +28,8 @@ def define_wlan(target, variant):
         kernel_build = kernel_build,
         deps = deps + [
             ":include_headers",
-            "//vendor/qcom/opensource/datarmnet:{}_rmnet_core".format(kernel_build_variant),
-            "//vendor/qcom/opensource/datarmnet:rmnet_core_headers",
+            "//techpack/datarmnet:{}_rmnet_core".format(kernel_build_variant),
+            "//techpack/datarmnet:rmnet_core_headers",
         ],
         copts = ["-Wno-misleading-indentation"],
     )

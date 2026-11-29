@@ -23,7 +23,7 @@ def define_oplus_local_modules():
             "//kernel_device_modules-{}/drivers/misc/mediatek/boot_common:mtk_boot_common".format(kernel_version),
         ]
         kmsg_wb_ko_deps = [
-            "//vendor/oplus/kernel/boot:oplus_bsp_dfr_phoenix",
+            "//drivers/soc/oplus/system:oplus_bsp_dfr_phoenix",
             "//kernel_device_modules-{}/drivers/soc/oplus/boot:oplus_bsp_boot_projectinfo".format(kernel_version),
         ]
 

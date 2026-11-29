@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y += touchpanel_notify/
+
+obj-y += synaptics_hbp/
+
+obj-y += oplus_touchscreen_v2/
+
+obj-y += kernelFwUpdate/

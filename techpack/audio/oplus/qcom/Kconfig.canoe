@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/qcom"
+	depends on ARCH_CANOE
+
+config AUDIO_EXTEND_DRV
+	tristate "oplus_audio_extend.ko"
+	help
+	  Build the Canoe oplus_audio_extend.ko source module.
+
+endmenu

@@ -1,1 +1,1 @@
-../../../../../../kernel_platform/common/drivers/ufs/core/ufs_trace.h
+../../../core/ufs_trace.h

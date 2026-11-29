@@ -29,6 +29,6 @@ def define_oplus_task_load_local_modules():
             "qcom": ["CONFIG_OPLUS_SYSTEM_KERNEL_QCOM","CONFIG_SCHED_WALT"],
         },
         copts = copts,
-        ko_deps = ["//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+        ko_deps = ["//kernel/sched/oplus:oplus_bsp_sched_assist",
             "//soc-repo:{}/kernel/sched/walt/sched-walt".format(kernel_build_variant)],
     )

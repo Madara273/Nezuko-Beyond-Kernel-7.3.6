@@ -22,8 +22,8 @@
 
 /* ======   Dependency   ====== */
 #include <linux/types.h>
-#include "../include/zstd_errors.h"
-#include "../include/zstd_lib.h"
+#include "zstd_errors.h"
+#include "zstd_lib.h"
 
 /* ======   Helper Functions   ====== */
 /**

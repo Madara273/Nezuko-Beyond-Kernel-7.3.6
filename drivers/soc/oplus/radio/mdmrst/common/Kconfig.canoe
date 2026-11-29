@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/radio/mdmrst/common"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_MDMRST
+	tristate "oplus_mdmrst.ko"
+	help
+	  Build the Canoe oplus_mdmrst.ko source module.
+
+endmenu

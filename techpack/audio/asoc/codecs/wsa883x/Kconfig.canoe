@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/asoc/codecs/wsa883x"
+	depends on ARCH_CANOE
+
+config CANOE_WSA883X_DLKM
+	tristate "wsa883x_dlkm.ko"
+	help
+	  Build the Canoe wsa883x_dlkm.ko source module.
+
+endmenu

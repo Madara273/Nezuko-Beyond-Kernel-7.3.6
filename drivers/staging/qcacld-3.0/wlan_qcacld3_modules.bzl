@@ -2709,11 +2709,11 @@ def _define_module_for_target_variant_chipset(target, variant, chipset):
 
     if chipset == "qca6750" or chipset == "wcn7750" or chipset == "wcn6450":
         deps += [
-            "//vendor/qcom/opensource/wlan/platform:{}_icnss2".format(tv),
+            "//drivers/net/wireless/qualcomm/wlan-platform:{}_icnss2".format(tv),
         ]
     elif target != "sa510m":
         deps += [
-            "//vendor/qcom/opensource/wlan/platform:{}_cnss2".format(tv),
+            "//drivers/net/wireless/qualcomm/wlan-platform:{}_cnss2".format(tv),
         ]
     else:
         deps += [
@@ -2721,10 +2721,10 @@ def _define_module_for_target_variant_chipset(target, variant, chipset):
         ]
     if target != "sa510m":
         deps = deps + [
-            "//vendor/qcom/opensource/wlan/platform:{}_cnss_prealloc".format(tv),
-            "//vendor/qcom/opensource/wlan/platform:{}_cnss_utils".format(tv),
-            "//vendor/qcom/opensource/wlan/platform:{}_cnss_nl".format(tv),
-            "//vendor/qcom/opensource/wlan/platform:wlan-platform-headers",
+            "//drivers/net/wireless/qualcomm/wlan-platform:{}_cnss_prealloc".format(tv),
+            "//drivers/net/wireless/qualcomm/wlan-platform:{}_cnss_utils".format(tv),
+            "//drivers/net/wireless/qualcomm/wlan-platform:{}_cnss_nl".format(tv),
+            "//drivers/net/wireless/qualcomm/wlan-platform:wlan-platform-headers",
         ]
     else:
         deps = deps + [
@@ -2741,8 +2741,8 @@ def _define_module_for_target_variant_chipset(target, variant, chipset):
         ]
     elif target != "x1e80100" and target != "anorak" and target != "neo-la" and target != "seraph" and target != "autogvm" and target != "autoghgvm" and target != "hamoa" and target != "alor-le":
         deps = deps + [
-            "//vendor/qcom/opensource/dataipa:include_headers",
-            "//vendor/qcom/opensource/dataipa:{}_{}_ipam".format(target, variant),
+            "//techpack/dataipa:include_headers",
+            "//techpack/dataipa:{}_{}_ipam".format(target, variant),
         ]
 
     if target == "sdxkova":

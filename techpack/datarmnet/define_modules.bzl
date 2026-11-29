@@ -66,8 +66,8 @@ def define_modules(target, variant):
         },
         kernel_build = kernel_build,
         deps = deps_ctl + [
-            "//vendor/qcom/opensource/dataipa:{}_ipam".format(kernel_build_variant),
-            "//vendor/qcom/opensource/dataipa:include_headers",
+            "//techpack/dataipa:{}_ipam".format(kernel_build_variant),
+            "//techpack/dataipa:include_headers",
         ],
     )
 
@@ -100,10 +100,10 @@ def define_modules(target, variant):
         deps = deps_core + [
             ":rmnet_core_headers",
             ":{}_rmnet_ctl".format(kernel_build_variant),
-            "//vendor/qcom/opensource/dataipa:{}_ipam".format(kernel_build_variant),
-            "//vendor/qcom/opensource/datarmnet-ext/mem:{}_rmnet_mem".format(kernel_build_variant),
-            "//vendor/qcom/opensource/dataipa:include_headers",
-            "//vendor/qcom/opensource/datarmnet-ext/mem:rmnet_mem_headers",
+            "//techpack/dataipa:{}_ipam".format(kernel_build_variant),
+            "//techpack/datarmnet-ext/mem:{}_rmnet_mem".format(kernel_build_variant),
+            "//techpack/dataipa:include_headers",
+            "//techpack/datarmnet-ext/mem:rmnet_mem_headers",
         ],
     )
 

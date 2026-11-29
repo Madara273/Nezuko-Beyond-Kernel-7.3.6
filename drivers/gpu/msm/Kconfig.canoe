@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/gpu/msm"
+	depends on ARCH_CANOE
+
+config CANOE_MSM_KGSL
+	tristate "msm_kgsl.ko"
+	help
+	  Build the Canoe msm_kgsl.ko source module.
+
+endmenu

@@ -1,1 +1,1 @@
-../../../opensource/eva-kernel/eva_kernel_product.mk
+../../../../../techpack/eva/eva_kernel_product.mk

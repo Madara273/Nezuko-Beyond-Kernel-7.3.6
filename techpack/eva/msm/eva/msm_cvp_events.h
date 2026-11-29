@@ -113,7 +113,7 @@ TRACE_EVENT(tracing_eva_frame_from_sw,
 		__entry->transaction_id = transaction_id;
 		__entry->ktid = ktid;
 	),
-	TP_printk("AON_TIMESTAMP: %llu %s session_id = 0x%08x stream_id = 0x%08x packet_id = 0x%08x command_name = %s transaction_id = 0x%016llx ktid = %llu",
+	TP_printk("AON_TIMESTAMP: %llu %s session_id = 0x%08x stream_id = 0x%08x packet_id = 0x%08x command_name = %s transaction_id = 0x%016x ktid = %llu",
 		__entry->aon_cycles, __get_str(trace_name),
 		__entry->session_id, __entry->stream_id,
 		__entry->packet_id, __get_str(trace_command_name),

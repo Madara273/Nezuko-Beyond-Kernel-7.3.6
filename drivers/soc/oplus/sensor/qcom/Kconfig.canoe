@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "drivers/soc/oplus/sensor/qcom"
+	depends on ARCH_CANOE
+
+config CANOE_OPLUS_SENSOR_DEVICEINFO
+	tristate "oplus_sensor_deviceinfo.ko"
+	help
+	  Build the Canoe oplus_sensor_deviceinfo.ko source module.
+
+config CANOE_OPLUS_SENSOR_FEEDBACK
+	tristate "oplus_sensor_feedback.ko"
+	help
+	  Build the Canoe oplus_sensor_feedback.ko source module.
+
+config CANOE_OPLUS_SENSOR_INTERACT
+	tristate "oplus_sensor_interact.ko"
+	help
+	  Build the Canoe oplus_sensor_interact.ko source module.
+
+endmenu

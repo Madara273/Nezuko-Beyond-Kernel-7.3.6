@@ -1,1 +1,1 @@
-../../../opensource/mm-drivers/mm_driver_board.mk
+../../../../../techpack/mm/mm_driver_board.mk

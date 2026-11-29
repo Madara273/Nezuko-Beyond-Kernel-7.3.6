@@ -9,14 +9,14 @@ def define_oplus_sched_info_local_modules():
     kernel_version = oplus_ddk_get_kernel_version()
 
     if bazel_support_platform == "qcom" :
-        ko_deps = ["//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist",
+        ko_deps = ["//kernel/sched/oplus:oplus_bsp_sched_assist",
                     "//soc-repo:{}/kernel/sched/walt/sched-walt".format(kernel_build_variant)]
         copts = ["-DCONFIG_SCHED_WALT"]
         kconfig = None
         defconfig = None
         ddk_config = "//soc-repo:{}_config".format(kernel_build_variant)
     else :
-        ko_deps = ["//vendor/oplus/kernel/cpu:oplus_bsp_sched_assist"
+        ko_deps = ["//kernel/sched/oplus:oplus_bsp_sched_assist"
         ]
         copts = []
         kconfig = "sched/Kconfig"

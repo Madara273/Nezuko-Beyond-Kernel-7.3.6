@@ -1,1 +1,1 @@
-../../../opensource/synx-kernel/synx_kernel_board.mk
+../../../../../drivers/soc/qcom/synx/synx_kernel_board.mk

@@ -1,1 +1,1 @@
-../../../../../../../kernel_platform/common/drivers/ufs/core/ufshcd-priv.h
+../../../../core/ufshcd-priv.h

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "techpack/audio/oplus/qcom/oplus_typec_switch_i2c"
+	depends on ARCH_CANOE
+
+config OPLUS_TYPEC_SWITCH_I2C
+	tristate "oplus_typec_switch_i2c.ko"
+	help
+	  Build the Canoe oplus_typec_switch_i2c.ko source module.
+
+endmenu
