@@ -7,3 +7,7 @@
 
 source "drivers/bus/mhi/host/Kconfig"
 source "drivers/bus/mhi/ep/Kconfig"
+
+source "drivers/bus/mhi/controllers/Kconfig"
+
+source "drivers/bus/mhi/devices/Kconfig"

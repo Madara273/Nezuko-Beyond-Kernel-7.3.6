@@ -70,7 +70,6 @@ obj-$(CONFIG_CLK_QORIQ)			+= clk-qoriq.o
 obj-$(CONFIG_COMMON_CLK_RK808)		+= clk-rk808.o
 obj-$(CONFIG_COMMON_CLK_HI655X)		+= clk-hi655x.o
 obj-$(CONFIG_COMMON_CLK_S2MPS11)	+= clk-s2mps11.o
-obj-$(CONFIG_COMMON_CLK_SCMI)           += clk-scmi.o
 obj-$(CONFIG_COMMON_CLK_SCPI)           += clk-scpi.o
 obj-$(CONFIG_COMMON_CLK_SI5341)		+= clk-si5341.o
 obj-$(CONFIG_COMMON_CLK_SI5351)		+= clk-si5351.o
@@ -148,3 +147,48 @@ endif
 obj-y					+= xilinx/
 obj-$(CONFIG_ARCH_ZYNQ)			+= zynq/
 obj-$(CONFIG_COMMON_CLK_ZYNQMP)         += zynqmp/
+
+obj-y += actions/
+
+obj-y += analogbits/
+
+obj-y += bcm/
+
+obj-y += imgtec/
+
+obj-y += imx/
+
+obj-y += ingenic/
+
+obj-y += mediatek/
+
+obj-y += microchip/
+
+obj-y += mstar/
+
+obj-y += mvebu/
+
+obj-y += ralink/
+
+obj-y += renesas/
+
+obj-y += socfpga/
+
+obj-y += sophgo/
+
+obj-y += sprd/
+
+obj-y += starfive/
+
+obj-y += sunxi-ng/
+
+obj-y += ti/
+
+obj-y += versatile/
+
+obj-y += xilinx/
+
+# Qualcomm platform modules
+obj-$(CONFIG_COMMON_CLK_SCMI) += clk-scmi.o
+
+CFLAGS_clk-scmi.o += -I$(srctree)/. -I$(srctree)/drivers/devfreq -I$(srctree)/drivers/pinctrl -I$(srctree)/drivers/ufs/core -I$(srctree)/drivers/ufs/host -I$(srctree)/drivers/usb/dwc3 -I$(srctree)/drivers/usb/gadget -I$(srctree)/drivers/usb/gadget/function -I$(srctree)/drivers/usb/host -I$(srctree)/drivers/dma -I$(srctree)/drivers/extcon -I$(srctree)/drivers/pci -I$(srctree)/drivers/pci/controller/dwc -I$(srctree)/drivers/thermal -I$(srctree)/drivers/ufs -I$(srctree)/drivers/usb -I$(srctree)/sound/usb -I$(srctree)/block -I$(srctree)/drivers/md -I$(srctree)/arch/arm64/kvm/hyp/include -I$(srctree)/arch/arm64/kvm/hyp/include/module

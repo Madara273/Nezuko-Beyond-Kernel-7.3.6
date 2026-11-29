@@ -2,6 +2,7 @@
 /*
  * Copyright (c) 2015, The Linux Foundation. All rights reserved.
  * Copyright (c) 2022 Linaro Ltd
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  * Author: Krzysztof Kozlowski <krzk@kernel.org> based on previous work of Kumar Gala.
  */
 #ifndef _DT_BINDINGS_ARM_QCOM_IDS_H
@@ -235,13 +236,13 @@
 #define QCOM_ID_SA8540P			461
 #define QCOM_ID_QCM4290			469
 #define QCOM_ID_QCS4290			470
-#define QCOM_ID_SM7325			475
 #define QCOM_ID_SM8450_2		480
 #define QCOM_ID_SM8450_3		482
+#define QCOM_ID_MONACO			486
 #define QCOM_ID_SC7280			487
 #define QCOM_ID_SC7180P			495
 #define QCOM_ID_QCM6490			497
-#define QCOM_ID_SM7325P			499
+#define QCOM_ID_QCS6490			498
 #define QCOM_ID_IPQ5000			503
 #define QCOM_ID_IPQ0509			504
 #define QCOM_ID_IPQ0518			505
@@ -251,6 +252,7 @@
 #define QCOM_ID_IPQ9554			512
 #define QCOM_ID_IPQ9570			513
 #define QCOM_ID_IPQ9574			514
+#define QCOM_ID_KHAJE			518
 #define QCOM_ID_SM8550			519
 #define QCOM_ID_IPQ5016			520
 #define QCOM_ID_IPQ9510			521
@@ -264,21 +266,42 @@
 #define QCOM_ID_QDU1000			545
 #define QCOM_ID_X1E80100		555
 #define QCOM_ID_SM8650			557
+#define QCOM_ID_KHAJEP			561
+#define QCOM_ID_KHAJEQ			562
 #define QCOM_ID_SM4450			568
+#define QCOM_ID_QCS5430			575
+#define QCOM_ID_QCM5430			576
+#define QCOM_ID_KHAJEG			585
+#define QCOM_ID_KHAJEIOT		586
 #define QCOM_ID_QDU1010			587
 #define QCOM_ID_QRU1032			588
 #define QCOM_ID_QRU1052			589
 #define QCOM_ID_QRU1062			590
 #define QCOM_ID_IPQ5332			592
 #define QCOM_ID_IPQ5322			593
+#define QCOM_ID_PINEAPPLE		557
+#define QCOM_ID_PINEAPPLEP		577
 #define QCOM_ID_IPQ5312			594
 #define QCOM_ID_IPQ5302			595
 #define QCOM_ID_QCS8550			603
 #define QCOM_ID_QCM8550			604
+#define QCOM_ID_SUN				618
+#define QCOM_ID_SUNP			639
 #define QCOM_ID_IPQ5300			624
+#define QCOM_ID_X1P42100		635
 #define QCOM_ID_IPQ5321			650
-#define QCOM_ID_QCS8300			674
-#define QCOM_ID_QCS8275			675
+#define QCOM_ID_CANOE			660
+#define QCOM_ID_CANOEP			661
+#define QCOM_ID_VIENNA			669
+#define QCOM_ID_VIENNAP			670
+#define QCOM_ID_ALOR			685
+#define QCOM_ID_ALORP			727
+#define QCOM_ID_ALOR_INTERPOSER		704
+#define QCOM_ID_WHALE			722
+#define QCOM_ID_WHALEP			723
+#define QCOM_ID_CHORA			724
+#define QCOM_ID_PIKACHU			736
+#define QCOM_ID_CANOEPSG		743
 
 /*
  * The board type and revision information, used by Qualcomm bootloaders and

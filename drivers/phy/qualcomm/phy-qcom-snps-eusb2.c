@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * Copyright (c) 2023, Linaro Limited
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #include <linux/bitfield.h>
@@ -364,6 +364,38 @@ static const struct phy_ops snps_eusb2_hsphy_ops = {
 	.owner		= THIS_MODULE,
 };
 
+static int snps_eusb2_hsphy_runtime_suspend(struct device *dev)
+{
+	struct snps_eusb2_hsphy *phy = dev_get_drvdata(dev);
+
+	dev_dbg(dev, "Suspending snps_eusb2_hsphy\n");
+
+	clk_disable_unprepare(phy->ref_clk);
+
+	return 0;
+}
+
+static int snps_eusb2_hsphy_runtime_resume(struct device *dev)
+{
+	struct snps_eusb2_hsphy *phy = dev_get_drvdata(dev);
+	int ret;
+
+	dev_dbg(dev, "Resuming snps_eusb2_hsphy\n");
+
+	ret = clk_prepare_enable(phy->ref_clk);
+	if (ret) {
+		dev_err(dev, "failed to enable ref clock, %d\n", ret);
+		return ret;
+	}
+
+	return 0;
+}
+
+static const struct dev_pm_ops snps_eusb2_hsphy_pm_ops = {
+	SET_RUNTIME_PM_OPS(snps_eusb2_hsphy_runtime_suspend,
+			   snps_eusb2_hsphy_runtime_resume, NULL)
+};
+
 static int snps_eusb2_hsphy_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
@@ -413,6 +445,7 @@ static int snps_eusb2_hsphy_probe(struct platform_device *pdev)
 
 	dev_set_drvdata(dev, phy);
 	phy_set_drvdata(generic_phy, phy);
+	pm_runtime_enable(dev);
 
 	phy_provider = devm_of_phy_provider_register(dev, of_phy_simple_xlate);
 	if (IS_ERR(phy_provider))
@@ -430,7 +463,8 @@ MODULE_DEVICE_TABLE(of, snps_eusb2_hsphy_of_match_table);
 static struct platform_driver snps_eusb2_hsphy_driver = {
 	.probe		= snps_eusb2_hsphy_probe,
 	.driver = {
-		.name	= "snps-eusb2-hsphy",
+		.name	= "qcom-snps-eusb2-hsphy",
+		.pm	= &snps_eusb2_hsphy_pm_ops,
 		.of_match_table = snps_eusb2_hsphy_of_match_table,
 	},
 };
