@@ -254,3 +254,6 @@ CFLAGS_zstd_o/decompress/zstd_decompress_block.o += $(canoe_oplus_bsp_zstdn_o_cf
 CFLAGS_zstd_o/xxhash.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o
 CFLAGS_zstd_o/zstd_compress_module.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o
 CFLAGS_zstd_o/zstd_decompress_module.o += $(canoe_oplus_bsp_zstdn_o_cflags) -I$(srctree)/mm/oplus/zstd_o
+
+obj-$(CONFIG_CANOE_OPLUS_BSP_FILE_READ_RECORD) += oplus_bsp_file_read_record.o
+oplus_bsp_file_read_record-y := file_read_record/file_read_record.o
