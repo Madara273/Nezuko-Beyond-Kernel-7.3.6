@@ -82,3 +82,44 @@ config RPMSG_VIRTIO
 	select VIRTIO
 
 endmenu
+
+config RPMSG_QCOM_GLINK_SPSS
+	tristate "QTI SPSS Glink driver"
+	select RPMSG_QCOM_GLINK_NATIVE
+	depends on MAILBOX
+	depends on QCOM_SMEM
+	help
+	  Say y here to enable support for the GLINK SPSS communication driver,
+	  which provides support for using the GLINK communication protocol
+	  over SMEM. This protocol maps the smem and then shares the mapped
+	  region with the remote proc by writing the smem descriptor location
+	  and size into shared registers.
+
+config QCOM_GLINK_PKT
+	tristate "Enable device interface for GLINK packet channels"
+	depends on RPMSG_QCOM_GLINK_SMEM || RPMSG_QCOM_GLINK_SLATECOM
+	help
+	  G-link packet driver provides the interface for the userspace
+	  clients to communicate over G-Link via device nodes.
+	  This enable the userspace clients to read and write to
+	  some glink packets channel.
+
+config RPMSG_QCOM_GLINK_CMA
+        tristate "Qualcomm Technologies, Inc. CMA Glink driver"
+        select RPMSG_QCOM_GLINK
+        depends on MAILBOX
+        help
+          Say y here to enable support for the GLINK CMA communication driver.
+          This provides support for using the GLINK communication protocol over
+          share CMA region and IPC signaling. Enables communication channels
+          to remote processors.
+
+config MSM_RPM_SMD
+	tristate "RPM driver using SMD protocol"
+	select RPMSG
+	help
+	  RPM is the dedicated hardware engine for managing shared SoC
+	  resources. This config adds driver support for using SMD as a
+	  transport layer communication with RPM hardware. It also selects
+	  the MSM_MPM config that programs the MPM module to monitor interrupts
+	  during sleep modes.
