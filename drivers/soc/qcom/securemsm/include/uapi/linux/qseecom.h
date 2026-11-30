@@ -7,7 +7,6 @@
 #ifndef _QSEECOM_H_
 #define _QSEECOM_H_
 
-#pragma message("Warning: This header file will be deprecated in future")
 
 #include <linux/types.h>
 #include <linux/ioctl.h>
