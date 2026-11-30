@@ -17,6 +17,7 @@
 #include "libufdt.h"
 
 #include "ufdt_node_pool.h"
+#include "ufdt_overlay_internal.h"
 #include "ufdt_prop_dict.h"
 
 struct ufdt *ufdt_construct(void *fdtp, struct ufdt_node_pool *pool) {
@@ -334,7 +335,7 @@ static void set_phandle_table_entry(struct ufdt_node *node,
   return;
 }
 
-int phandle_table_entry_cmp(const void *pa, const void *pb) {
+static int phandle_table_entry_cmp(const void *pa, const void *pb) {
   uint32_t ph_a = ((const struct ufdt_phandle_table_entry *)pa)->phandle;
   uint32_t ph_b = ((const struct ufdt_phandle_table_entry *)pb)->phandle;
   if (ph_a < ph_b)

@@ -260,9 +260,14 @@ endef
 core-$(CONFIG_GH_ARM64_DRV) += arch/arm64/gunyah/
 
 ifeq ($(CONFIG_ARCH_CANOE),y)
+ifndef KBUILD_MIXED_TREE
+all: canoe-dt-images
+endif
+
 PHONY += canoe-dt-images dtb dtb.img dtbo.img
 canoe-dt-images: dtbs
 	$(Q)$(MAKE) $(build)=$(boot) $(boot)/canoe-dt-images
 
 dtb dtb.img dtbo.img: canoe-dt-images
+	@:
 endif

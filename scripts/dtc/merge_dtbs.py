@@ -346,6 +346,8 @@ class InnerMergedDeviceTree(DeviceTreeInfo):
 				cmd = ['fdtoverlay']
 			else:
 				cmd = ['fdtoverlaymerge']
+			if logging.getLogger().isEnabledFor(logging.DEBUG):
+				cmd.append('-v')
 			cmd.extend(['-i', self.base])
 			cmd.extend([tp.filename for tp in self.techpacks])
 			cmd.extend(['-o', out_file])
@@ -547,7 +549,7 @@ def main():
 			if dt.merged_dt_try_add(techpack):
 				did_add = True
 		if not did_add:
-			logging.warning('Could not apply {} to any devicetrees'.format(techpack))
+			logging.debug('Skipping %s: no matching device tree IDs', techpack)
 
 	final_inner_merged_dts = '\n'.join(list(str(mdt.merged_devicetrees) for mdt in merged_devicetrees))
 	logging.info('Final Inner Merged Devicetrees: \n{}'.format(final_inner_merged_dts))
