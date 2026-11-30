@@ -58,9 +58,18 @@ include $(srctree)/drivers/firmware/efi/libstub/Makefile.zboot
 
 ifeq ($(CONFIG_ARCH_CANOE),y)
 targets += canoe-dt-images dtb dtb.img dtbo.img
-quiet_cmd_canoe_dt_images = DTIMG   $(obj)/dtb.img $(obj)/dtbo.img
+canoe-dt-images := $(addprefix $(obj)/,dtb dtb.img dtbo.img)
+canoe-dt-missing := $(filter-out $(wildcard $(canoe-dt-images)),$(canoe-dt-images))
+canoe-dt-inputs := $(shell cat $(obj)/dts/qcom/dtbs-list 2>/dev/null)
+canoe-dt-scripts := $(addprefix $(srctree)/scripts/dtc/,canoe_images.py merge_dtbs.py mkdtboimg.py)
+canoe-dt-tools := $(addprefix $(objtree)/scripts/dtc/,fdtget fdtput fdtoverlay fdtoverlaymerge ufdt_apply_overlay)
+
+quiet_cmd_canoe_dt_images = DTMERGE $(obj)/dts/qcom
       cmd_canoe_dt_images = $(PYTHON3) $(srctree)/scripts/dtc/canoe_images.py --output $(obj) --tools $(objtree)/scripts/dtc && touch $@
 
-$(obj)/canoe-dt-images: $(obj)/dts/dtbs-list FORCE
-	$(call cmd,canoe_dt_images)
+# One merge produces all three outputs. Rebuild if any output was removed.
+$(obj)/canoe-dt-images: $(obj)/dts/qcom/dtbs-list \
+		$(obj)/dts/qcom/platform/oplus/dtbs-list $(canoe-dt-inputs) \
+		$(canoe-dt-scripts) $(canoe-dt-tools) FORCE
+	$(if $(canoe-dt-missing),$(call cmd_and_savecmd,canoe_dt_images),$(call if_changed,canoe_dt_images))
 endif

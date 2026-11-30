@@ -67,7 +67,7 @@ static const struct fdt_property **_ufdt_prop_dict_find_index(
   return _ufdt_prop_dict_find_index_by_name(dict, name);
 }
 
-int _ufdt_prop_dict_construct_int(struct ufdt_prop_dict *dict, void *fdtp,
+static int _ufdt_prop_dict_construct_int(struct ufdt_prop_dict *dict, void *fdtp,
                                   int size) {
   const size_t entry_size = sizeof(const struct fdt_property *);
   const struct fdt_property **props =
