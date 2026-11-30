@@ -3,3 +3,7 @@ Image
 Image.gz
 vmlinuz*
 image.fit
+dtb
+dtb.img
+dtbo.img
+canoe-dt-images

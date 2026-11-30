@@ -23,7 +23,7 @@
 
 #include "util.h"
 
-int apply_overlay_files(const char *out_filename, const char *base_filename,
+static int apply_overlay_files(const char *out_filename, const char *base_filename,
                         const char *overlay_filename) {
   int ret = 1;
   char *base_buf = NULL;

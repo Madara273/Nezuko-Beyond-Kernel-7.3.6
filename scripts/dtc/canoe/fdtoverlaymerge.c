@@ -102,7 +102,7 @@ reload_all_blobs:
 			(unsigned long)blob_len, fdt_totalsize(blob));
 		goto out_err;
 	}
-	ret = 0;
+	ret = -1;
 
 	/* read and keep track of the overlay blobs */
 	total_len = extra_blob_len;
@@ -127,18 +127,21 @@ reload_all_blobs:
 		do {
 			int fdto_nospace;
 
-			fprintf(stderr, "Merging overlay blob %s\n", argv[i]);
+			if (verbose)
+				fprintf(stderr, "Merging overlay blob %s\n", argv[i]);
 			ret = fdt_overlay_merge(blob, ovblob[i], &fdto_nospace);
 			if (ret && ret == -FDT_ERR_NOSPACE) {
 				if (fdto_nospace) {
 					extra_ov_len[i] += 512;
-					fprintf(stderr, "Reloading overlay blob %s\n", argv[i]);
+					if (verbose)
+						fprintf(stderr, "Reloading overlay blob %s\n", argv[i]);
 					ret = reload_blob(argv[i], &ovblob[i], extra_ov_len[i]);
 					if (!ret)
 						continue;
 				} else {
 					extra_blob_len += 512;
-					fprintf(stderr, "Reloading all blobs\n");
+					if (verbose)
+						fprintf(stderr, "Reloading all blobs\n");
 					goto reload_all_blobs;
 				}
 			}
