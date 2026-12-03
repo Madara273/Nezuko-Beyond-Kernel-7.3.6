@@ -16,6 +16,23 @@ config MQ_IOSCHED_KYBER
 	  synchronous writes, it will self-tune queue depths to achieve that
 	  goal.
 
+config MQ_IOSCHED_SAKURA
+	bool "sakura flash I/O scheduler"
+	depends on 64BIT
+	help
+	  A flash-oriented blk-mq scheduler with bounded read preference,
+	  deadline aging and adaptive background write concurrency. Pure
+	  read or write workloads are not subject to adaptive dispatch limits.
+	  Includes I/O priority classes and per-device sysfs controls.
+
+config MQ_IOSCHED_SAKURA_DEFAULT
+	bool "Use sakura as the default I/O scheduler"
+	depends on MQ_IOSCHED_SAKURA
+	help
+	  Select sakura initially on non-zoned devices using the default
+	  scheduler policy. Other built-in schedulers remain available for
+	  runtime selection.
+
 config IOSCHED_BFQ
 	tristate "BFQ I/O scheduler"
 	select BLK_ICQ
