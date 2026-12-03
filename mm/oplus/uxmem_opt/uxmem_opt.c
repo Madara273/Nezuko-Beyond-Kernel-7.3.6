@@ -499,6 +499,9 @@ static void __nocfi prep_new_page_dup(struct page *page, unsigned int order, gfp
 							unsigned int alloc_flags)
 {
 	post_alloc_hook_dup(page, order, gfp_flags);
+	/* Newer post_alloc_hook() callers must initialize the reference. */
+	if (!page_count(page))
+		set_page_refcounted(page);
 
 	if (order && (gfp_flags & __GFP_COMP))
 		prep_compound_page_dup(page, order);
