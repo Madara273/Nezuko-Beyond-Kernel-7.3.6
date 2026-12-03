@@ -9,6 +9,13 @@ config SCHED_WALT
 	used to guide task placement as well as task frequency requirements
 	for cpufreq governors.
 
+config CPU_FREQ_GOV_MIDPOINT
+	tristate "Midpoint CPU frequency governor"
+	depends on CPU_FREQ
+	help
+	  Request a CPU frequency near 1.7 GHz, subject to policy limits
+	  and the frequencies supported by the hardware.
+
 config SCHED_WALT_DEBUG
 	tristate "WALT debug module"
 	depends on SCHED_WALT
