@@ -745,7 +745,15 @@ void elevator_set_default(struct request_queue *q)
 	 * have multiple queues or mq-deadline is not available, default
 	 * to "none".
 	 */
-	ctx.type = elevator_find_get(ctx.name);
+#ifdef CONFIG_MQ_IOSCHED_SAKURA_DEFAULT
+	if (!blk_queue_is_zoned(q)) {
+		ctx.type = elevator_find_get("sakura");
+		if (ctx.type)
+			ctx.name = "sakura";
+	}
+#endif
+	if (!ctx.type)
+		ctx.type = elevator_find_get(ctx.name);
 	if (!ctx.type)
 		return;
 

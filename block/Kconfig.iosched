@@ -44,4 +44,21 @@ config BFQ_CGROUP_DEBUG
 	Enable some debugging help. Currently it exports additional stat
 	files in a cgroup which can be useful for debugging.
 
+config MQ_IOSCHED_SAKURA
+	bool "Sakura flash I/O scheduler"
+	depends on 64BIT
+	help
+	  A flash-oriented blk-mq scheduler with bounded read preference,
+	  deadline aging and adaptive background write concurrency. Pure
+	  read or write workloads are not subject to adaptive dispatch limits.
+	  Includes I/O priority classes and per-device sysfs controls.
+
+config MQ_IOSCHED_SAKURA_DEFAULT
+	bool "Use Sakura as the default I/O scheduler"
+	depends on MQ_IOSCHED_SAKURA
+	help
+	  Select Sakura initially on non-zoned devices that use a single
+	  hardware queue or shared driver tags. Other block queues keep
+	  their existing default scheduler selection.
+
 endmenu
