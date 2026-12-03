@@ -561,6 +561,10 @@ static inline bool elv_support_iosched(struct request_queue *q)
  */
 static struct elevator_type *elevator_get_default(struct request_queue *q)
 {
+#ifdef CONFIG_MQ_IOSCHED_SAKURA_DEFAULT
+	struct elevator_type *e;
+#endif
+
 	if (q->tag_set->flags & BLK_MQ_F_NO_SCHED_BY_DEFAULT)
 		return NULL;
 
@@ -568,6 +572,13 @@ static struct elevator_type *elevator_get_default(struct request_queue *q)
 	    !blk_mq_is_shared_tags(q->tag_set->flags))
 		return NULL;
 
+#ifdef CONFIG_MQ_IOSCHED_SAKURA_DEFAULT
+	if (!blk_queue_is_zoned(q)) {
+		e = elevator_find_get("sakura");
+		if (e)
+			return e;
+	}
+#endif
 	return elevator_find_get("mq-deadline");
 }
 
