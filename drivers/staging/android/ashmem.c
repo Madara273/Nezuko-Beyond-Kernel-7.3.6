@@ -11,6 +11,8 @@
 #define pr_fmt(fmt) "ashmem: " fmt
 
 #include <linux/init.h>
+#include <linux/dcache.h>
+#include <linux/memfd.h>
 #include <linux/export.h>
 #include <linux/file.h>
 #include <linux/fs.h>
@@ -892,6 +894,83 @@ static long ashmem_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	}
 
 	return ret;
+}
+
+/* Match the memfd compatibility ioctls of the Rust ashmem driver. */
+long ashmem_memfd_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
+{
+	unsigned long ino = file_inode(file)->i_ino;
+	long seals;
+
+#ifdef CONFIG_COMPAT
+	switch (cmd) {
+	case COMPAT_ASHMEM_SET_SIZE:
+		cmd = ASHMEM_SET_SIZE;
+		break;
+	case COMPAT_ASHMEM_SET_PROT_MASK:
+		cmd = ASHMEM_SET_PROT_MASK;
+		break;
+	case COMPAT_ASHMEM_GET_FILE_ID:
+		return put_user((compat_ulong_t)ino,
+				(compat_ulong_t __user *)compat_ptr(arg));
+	}
+#endif
+
+	switch (cmd) {
+	case ASHMEM_GET_NAME: {
+		struct name_snapshot snapshot;
+		const unsigned char *name;
+		size_t len;
+		char buffer[ASHMEM_NAME_LEN];
+
+		take_dentry_name_snapshot(&snapshot, file->f_path.dentry);
+		name = snapshot.name.name;
+		len = snapshot.name.len;
+		if (len >= 6 && !memcmp(name, "memfd:", 6)) {
+			name += 6;
+			len -= 6;
+		}
+		len = min_t(size_t, len, sizeof(buffer) - 1);
+		memcpy(buffer, name, len);
+		buffer[len] = '\0';
+		release_dentry_name_snapshot(&snapshot);
+
+		return copy_to_user((void __user *)arg, buffer, len + 1) ?
+			-EFAULT : 0;
+	}
+	case ASHMEM_GET_SIZE:
+		return i_size_read(file_inode(file));
+	case ASHMEM_SET_PROT_MASK:
+		seals = memfd_fcntl(file, F_GET_SEALS, 0);
+		if (seals < 0)
+			return seals;
+		if (seals & (F_SEAL_WRITE | F_SEAL_FUTURE_WRITE))
+			return arg & PROT_WRITE ? -EINVAL : 0;
+		if (!(arg & PROT_WRITE))
+			return memfd_fcntl(file, F_ADD_SEALS, F_SEAL_FUTURE_WRITE);
+		return 0;
+	case ASHMEM_GET_PROT_MASK:
+		seals = memfd_fcntl(file, F_GET_SEALS, 0);
+		if (seals < 0)
+			return seals;
+		return PROT_READ | PROT_EXEC |
+			(seals & (F_SEAL_WRITE | F_SEAL_FUTURE_WRITE) ? 0 : PROT_WRITE);
+	case ASHMEM_GET_FILE_ID:
+		return put_user(ino, (unsigned long __user *)arg);
+	case ASHMEM_PIN:
+		return ASHMEM_NOT_PURGED;
+	case ASHMEM_UNPIN:
+		return 0;
+	case ASHMEM_GET_PIN_STATUS:
+		return ASHMEM_IS_PINNED;
+	case ASHMEM_PURGE_ALL_CACHES:
+		return capable(CAP_SYS_ADMIN) ? 0 : -EPERM;
+	case ASHMEM_SET_NAME:
+	case ASHMEM_SET_SIZE:
+		return -EINVAL;
+	default:
+		return -ENOTTY;
+	}
 }
 
 /* support of 32bit userspace on 64bit platforms */
