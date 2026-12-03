@@ -3941,26 +3941,34 @@ static struct platform_driver arm_smmu_driver = {
 static int __init arm_smmu_init(void)
 {
 	int ret;
-	ktime_t cur;
+	ktime_t cur = ktime_get();
 
-	cur = ktime_get();
 	ret = platform_driver_register(&qsmmuv500_tbu_driver);
 	if (ret)
 		return ret;
 
 	ret = platform_driver_register(&arm_smmu_driver);
-	if (ret) {
-		platform_driver_unregister(&qsmmuv500_tbu_driver);
-		return ret;
-	}
+	if (ret)
+		goto unregister_tbu;
+
+	ret = arm_smmu_impl_module_init();
+	if (ret)
+		goto unregister_smmu;
 
 	trace_smmu_init(ktime_us_delta(ktime_get(), cur));
+	return 0;
+
+unregister_smmu:
+	platform_driver_unregister(&arm_smmu_driver);
+unregister_tbu:
+	platform_driver_unregister(&qsmmuv500_tbu_driver);
 	return ret;
 }
 subsys_initcall(arm_smmu_init);
 
 static void __exit arm_smmu_exit(void)
 {
+	arm_smmu_impl_module_exit();
 	platform_driver_unregister(&arm_smmu_driver);
 	platform_driver_unregister(&qsmmuv500_tbu_driver);
 }

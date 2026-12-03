@@ -1254,7 +1254,9 @@ static int qcom_smem_probe(struct platform_device *pdev)
 		smem->item_count = qcom_smem_get_item_count(smem);
 		break;
 	case SMEM_GLOBAL_HEAP_VERSION:
-		qcom_smem_map_global(smem, size);
+		ret = qcom_smem_map_global(smem, size);
+		if (ret < 0)
+			goto release;
 		smem->item_count = SMEM_ITEM_COUNT;
 		break;
 	default:
@@ -1279,6 +1281,8 @@ static int qcom_smem_probe(struct platform_device *pdev)
 	return 0;
 
 release:
+	if (smem->hwlock)
+		hwspin_lock_free(smem->hwlock);
 	kfree(smem);
 	return ret;
 }
@@ -1338,7 +1342,7 @@ MODULE_DEVICE_TABLE(of, qcom_smem_of_match);
 
 static struct platform_driver qcom_smem_driver = {
 	.probe = qcom_smem_probe,
-	.remove_new = qcom_smem_remove,
+	.remove = qcom_smem_remove,
 	.driver  = {
 		.name = "qcom-smem",
 		.of_match_table = qcom_smem_of_match,

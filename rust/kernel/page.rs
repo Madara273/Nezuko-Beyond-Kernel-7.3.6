@@ -30,6 +30,24 @@ pub const fn page_align(addr: usize) -> usize {
     (addr + (PAGE_SIZE - 1)) & PAGE_MASK
 }
 
+/// Round down the given number to the nearest multiple of [`PAGE_SIZE`].
+#[inline(always)]
+pub const fn page_align_down(addr: usize) -> usize {
+    addr & PAGE_MASK
+}
+
+/// Extract the offset within the page from the full address.
+#[inline(always)]
+pub const fn offset_in_page(addr: usize) -> usize {
+    addr & !PAGE_MASK
+}
+
+/// Returns whether or not the given address falls on a page boundary.
+#[inline(always)]
+pub const fn is_page_aligned(addr: usize) -> bool {
+    offset_in_page(addr) == 0
+}
+
 /// A pointer to a page that owns the page allocation.
 ///
 /// # Invariants
@@ -71,6 +89,7 @@ impl Page {
     /// let page = Page::alloc_page(GFP_KERNEL | __GFP_ZERO)?;
     /// # Ok(()) }
     /// ```
+    #[inline]
     pub fn alloc_page(flags: Flags) -> Result<Self, AllocError> {
         // SAFETY: Depending on the value of `gfp_flags`, this call may sleep. Other than that, it
         // is always safe to call this method.
@@ -259,6 +278,7 @@ impl Page {
 }
 
 impl Drop for Page {
+    #[inline]
     fn drop(&mut self) {
         // SAFETY: By the type invariants, we have ownership of the page and can free it.
         unsafe { bindings::__free_pages(self.page.as_ptr(), 0) };

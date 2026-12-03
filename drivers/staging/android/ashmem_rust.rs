@@ -20,9 +20,10 @@ use kernel::{
     c_str,
     error::Result,
     ffi::c_int,
+    fs::file::Offset,
     fs::{File, LocalFile},
     ioctl::_IOC_SIZE,
-    miscdevice::{loff_t, IovIter, Kiocb, MiscDevice, MiscDeviceOptions, MiscDeviceRegistration},
+    miscdevice::{IovIter, Kiocb, MiscDevice, MiscDeviceOptions, MiscDeviceRegistration},
     mm::virt::{flags as vma_flags, VmaNew},
     page::{page_align, PAGE_MASK, PAGE_SIZE},
     page_size_compat::__page_align,
@@ -49,7 +50,7 @@ const PROT_MASK: usize = PROT_EXEC | PROT_READ | PROT_WRITE;
 mod ashmem_shrinker;
 
 mod ashmem_range;
-use ashmem_range::{Area, AshmemGuard, NewRange, ASHMEM_MUTEX, LRU_COUNT};
+use ashmem_range::{Area, AshmemGuard, NewRange, ASHMEM_MUTEX};
 
 mod shmem;
 use shmem::ShmemFile;
@@ -88,14 +89,14 @@ fn compat_writer(compat_user_ptr: u32, size: usize) -> UserSliceWriter {
 
 module! {
     type: AshmemModule,
-    name: "ashmem_rust",
+    name: "ashmem",
     author: "Alice Ryhl",
     description: "Anonymous Shared Memory Subsystem",
     license: "GPL",
 }
 
 struct AshmemModule {
-    _misc: Pin<KBox<MiscDeviceRegistration<Ashmem>>>,
+    _misc: Pin<KBox<MiscDeviceRegistration<AshmemMisc>>>,
     _toggle_unpin: Pin<KBox<MiscDeviceRegistration<AshmemToggleMisc<AshmemToggleShrinker>>>>,
     _toggle_read: Pin<KBox<MiscDeviceRegistration<AshmemToggleMisc<AshmemToggleRead>>>>,
     _toggle_exec: Pin<KBox<MiscDeviceRegistration<AshmemToggleMisc<AshmemToggleExec>>>>,
@@ -115,9 +116,12 @@ impl kernel::Module for AshmemModule {
         ashmem_range::set_shrinker_enabled(true)?;
 
         let ashmem_miscdevice_registration = KBox::pin_init(
-            MiscDeviceRegistration::register(MiscDeviceOptions {
-                name: c_str!("ashmem"),
-            }),
+            MiscDeviceRegistration::register(
+                MiscDeviceOptions {
+                    name: c_str!("ashmem"),
+                },
+                AshmemMisc,
+            ),
             GFP_KERNEL,
         )?;
         let ashmem_miscdevice_ptr = ashmem_miscdevice_registration.as_raw();
@@ -151,11 +155,13 @@ struct AshmemInner {
     area: Area,
 }
 
-#[vtable]
-impl MiscDevice for Ashmem {
-    type Ptr = Pin<KBox<Self>>;
+struct AshmemMisc;
 
-    fn open(_: &File, _: &MiscDeviceRegistration<Ashmem>) -> Result<Pin<KBox<Self>>> {
+#[vtable]
+impl MiscDevice for AshmemMisc {
+    type File = Pin<KBox<Ashmem>>;
+
+    fn open(_: &File, _: &MiscDeviceRegistration<Self>) -> Result<Self::File> {
         KBox::try_pin_init(
             try_pin_init! {
                 Ashmem {
@@ -217,7 +223,7 @@ impl MiscDevice for Ashmem {
         Ok(())
     }
 
-    fn llseek(me: Pin<&Ashmem>, file: &LocalFile, offset: loff_t, whence: c_int) -> Result<loff_t> {
+    fn llseek(me: Pin<&Ashmem>, file: &LocalFile, offset: Offset, whence: c_int) -> Result<Offset> {
         let asma_file = {
             let asma = me.inner.lock();
             if asma.size == 0 {
@@ -238,7 +244,7 @@ impl MiscDevice for Ashmem {
         Ok(ret)
     }
 
-    fn read_iter(mut kiocb: Kiocb<'_, Self::Ptr>, iov: &mut IovIter) -> Result<usize> {
+    fn read_iter(mut kiocb: Kiocb<'_, Self::File>, iov: &mut IovIter) -> Result<usize> {
         let me = kiocb.private_data();
         let asma_file = {
             let asma = me.inner.lock();
@@ -272,6 +278,8 @@ impl MiscDevice for Ashmem {
             bindings::ASHMEM_GET_PROT_MASK => me.get_prot_mask(),
             bindings::ASHMEM_GET_FILE_ID => me.get_file_id(UserSlice::new(arg, size).writer()),
             ASHMEM_PIN | ASHMEM_UNPIN | ASHMEM_GET_PIN_STATUS => {
+                // ASHMEM_GET_PIN_STATUS is _IO(), so _IOC_SIZE(cmd) is 0.
+                let size = core::mem::size_of::<bindings::ashmem_pin>();
                 me.pin_unpin(cmd, UserSlice::new(arg, size).reader())
             }
             bindings::ASHMEM_PURGE_ALL_CACHES => me.purge_all_caches(),
@@ -450,6 +458,14 @@ impl Ashmem {
         if max_size < len_plus_offset {
             return Err(EINVAL);
         }
+        if len == 0 {
+            return match cmd {
+                ASHMEM_PIN => Ok(bindings::ASHMEM_NOT_PURGED as isize),
+                ASHMEM_UNPIN => Ok(0),
+                ASHMEM_GET_PIN_STATUS => Ok(bindings::ASHMEM_IS_PINNED as isize),
+                _ => unreachable!(),
+            };
+        }
 
         let pgstart = offset / PAGE_SIZE;
         let pgend = pgstart + (len / PAGE_SIZE) - 1;
@@ -485,10 +501,11 @@ impl Ashmem {
             return Err(EPERM);
         }
         let mut guard = AshmemGuard(ASHMEM_MUTEX.lock());
-        let total_num_pages = LRU_COUNT.load(Ordering::Relaxed);
-        let _num_freed = guard.free_lru(usize::MAX);
+        let total_num_pages = guard.lru_count();
+        let _num_freed = guard.free_lru(None);
         // ASHMEM_PURGE_ALL_CACHES returns the total number of pages even if we stopped early.
-        Ok(isize::try_from(total_num_pages).unwrap_or(isize::MAX))
+        // Cap at `c_int::MAX` since `vfs_ioctl` truncates the return value to `c_int`.
+        Ok(u128::min(total_num_pages, c_int::MAX as u128) as isize)
     }
 }
 
@@ -556,10 +573,8 @@ fn ashmem_memfd_ioctl_inner(file: &File, cmd: u32, arg: usize) -> Result<isize> 
     use kernel::bindings::{F_ADD_SEALS, F_GET_SEALS, F_SEAL_FUTURE_WRITE, F_SEAL_WRITE};
     const WRITE_SEALS_MASK: usize = (F_SEAL_WRITE | F_SEAL_FUTURE_WRITE) as usize;
 
-    /// # Safety
-    /// The file must be a memfd file.
-    unsafe fn get_seals(file: &File) -> Result<usize> {
-        // SAFETY: This is a memfd file.
+    fn get_seals(file: &File) -> Result<usize> {
+        // SAFETY: This is a valid file.
         let seals: isize = unsafe { bindings::memfd_fcntl(file.as_ptr(), F_GET_SEALS, 0) };
         if seals < 0 {
             return Err(Error::from_errno(seals as i32));
@@ -570,27 +585,20 @@ fn ashmem_memfd_ioctl_inner(file: &File, cmd: u32, arg: usize) -> Result<isize> 
     let size = _IOC_SIZE(cmd);
     match cmd {
         bindings::ASHMEM_GET_NAME => {
-            let file_ptr = file.as_ptr();
-            // SAFETY: It's safe to access a file's dentry.
-            let dentry = unsafe { (*file_ptr).f_path.dentry };
-            // SAFETY: memfd stores the supplied name at this location. A default value is stored
-            // when no name is supplied, so this is always a valid string.
-            let full_name = unsafe {
-                core::slice::from_raw_parts(
-                    (*dentry).d_name.name,
-                    (*dentry).d_name.__bindgen_anon_1.__bindgen_anon_1.len as usize,
-                )
-            };
+            kernel::stack_pin_init! {
+                let full_name = shmem::DentryNameSnapshot::new(file)
+            }
 
-            let name = full_name.strip_prefix(b"memfd:").unwrap_or(full_name);
-            let max = usize::min(name.len(), ASHMEM_NAME_LEN);
+            let name = full_name.strip_prefix(b"memfd:").unwrap_or(&full_name);
+            let len = usize::min(name.len(), ASHMEM_NAME_LEN - 1);
 
             let mut local_name = [0u8; ASHMEM_NAME_LEN];
-            local_name[..max].copy_from_slice(&name[..max]);
-            local_name[ASHMEM_NAME_LEN - 1] = 0;
+            local_name[..len].copy_from_slice(&name[..len]);
 
             let mut writer = UserSlice::new(arg, size).writer();
-            writer.write_slice(&local_name)?;
+            // Include `local_name[len]` for NUL-terminator.
+            writer.write_slice(&local_name[..=len])?;
+
             Ok(0)
         }
         bindings::ASHMEM_GET_SIZE => {
@@ -602,8 +610,7 @@ fn ashmem_memfd_ioctl_inner(file: &File, cmd: u32, arg: usize) -> Result<isize> 
             Ok(size as isize)
         }
         bindings::ASHMEM_SET_PROT_MASK => {
-            // SAFETY: This is a memfd file.
-            let seals = unsafe { get_seals(file) }?;
+            let seals = get_seals(file)?;
             let mut prot = arg;
 
             // The memfd compat layer does not support unsetting these.
@@ -618,7 +625,7 @@ fn ashmem_memfd_ioctl_inner(file: &File, cmd: u32, arg: usize) -> Result<isize> 
             }
 
             if is_writable && !should_be_writable {
-                // SAFETY: This is a memfd file.
+                // SAFETY: This is a valid file.
                 let ret = unsafe {
                     bindings::memfd_fcntl(file.as_ptr(), F_ADD_SEALS, F_SEAL_FUTURE_WRITE)
                 };
@@ -629,8 +636,7 @@ fn ashmem_memfd_ioctl_inner(file: &File, cmd: u32, arg: usize) -> Result<isize> 
             Ok(0)
         }
         bindings::ASHMEM_GET_PROT_MASK => {
-            // SAFETY: This is a memfd file.
-            let seals = unsafe { get_seals(file) }?;
+            let seals = get_seals(file)?;
 
             let mut prot = PROT_READ | PROT_EXEC;
             if seals & WRITE_SEALS_MASK == 0 {
@@ -691,7 +697,7 @@ unsafe extern "C" fn is_ashmem_file(file: *mut bindings::file) -> bool {
 /// The caller must ensure that `file` references a valid file for the duration of 'a.
 unsafe fn get_ashmem_area<'a>(file: *mut bindings::file) -> Result<&'a Ashmem, Error> {
     // SAFETY: Caller ensures that file is valid, so this should be safe.
-    if unsafe { is_ashmem_file(file) } {
+    if unsafe { !is_ashmem_file(file) } {
         return Err(EINVAL);
     }
 
@@ -700,7 +706,7 @@ unsafe fn get_ashmem_area<'a>(file: *mut bindings::file) -> Result<&'a Ashmem, E
     let private = unsafe { (*file).private_data };
     // SAFETY: Since this is an ashmem file, we know the type of the struct and can reference it
     // safely.
-    let ashmem = unsafe { <<Ashmem as MiscDevice>::Ptr as ForeignOwnable>::borrow(private) };
+    let ashmem = unsafe { <<AshmemMisc as MiscDevice>::File as ForeignOwnable>::borrow(private) };
     Ok(ashmem.get_ref())
 }
 

@@ -154,7 +154,10 @@ static bool pkvm_guest_iommu_alloc_domain(struct pkvm_hyp_vcpu *hyp_vcpu, u64 *e
 	guest_domain = hyp_alloc(sizeof(*guest_domain));
 	if (!guest_domain) {
 		BUG_ON(hyp_alloc_errno() != -ENOMEM);
-		req = pkvm_hyp_req_reserve(hyp_vcpu, REQ_MEM_DEST_HYP_ALLOC);
+		req = pkvm_hyp_req_reserve(hyp_vcpu, KVM_HYP_REQ_TYPE_MEM);
+		if (!req)
+			return false;
+		req->mem.dest = REQ_MEM_DEST_HYP_ALLOC;
 		req->mem.nr_pages = hyp_alloc_missing_donations();
 		req->mem.sz_alloc = PAGE_SIZE;
 		pkvm_pviommu_hyp_req(exit_code);
@@ -331,10 +334,13 @@ static bool pkvm_guest_iommu_map(struct pkvm_hyp_vcpu *hyp_vcpu, u64 *exit_code)
 		size -= mapped;
 	}
 
+	kvm_iommu_iotlb_sync_map(domain, iova - total_mapped, total_mapped);
 	smccc_set_retval(vcpu, smccc_ret, total_mapped, 0, 0);
 	return true;
 out_host_request:
 	*exit_code = ARM_EXCEPTION_HYP_REQ;
+	if (total_mapped)
+		kvm_iommu_iotlb_sync_map(domain, iova - total_mapped, total_mapped);
 	smccc_set_retval(vcpu, SMCCC_RET_SUCCESS, total_mapped, 0, 0);
 	return false;
 }
@@ -391,6 +397,11 @@ bool kvm_handle_pviommu_hvc(struct kvm_vcpu *vcpu, u64 *exit_code)
 	u64 iommu_op = smccc_get_arg1(vcpu);
 	struct pkvm_hyp_vcpu *hyp_vcpu = container_of(vcpu, struct pkvm_hyp_vcpu, vcpu);
 	struct pkvm_hyp_vm *vm = pkvm_hyp_vcpu_to_hyp_vm(hyp_vcpu);
+
+	if (list_empty(&vm->pviommus)) {
+		smccc_set_retval(vcpu, SMCCC_RET_NOT_SUPPORTED, 0, 0, 0);
+		return true;
+	}
 
 	/*
 	 * Eagerly fill the vm iommu pool to avoid deadlocks from donation path while

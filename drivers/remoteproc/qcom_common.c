@@ -179,6 +179,7 @@ static int qcom_add_minidump_segments(struct rproc *rproc, struct minidump_subsy
 	struct minidump_region __iomem *ptr;
 	struct minidump_region region;
 	int seg_cnt, i;
+	int ret = 0;
 	dma_addr_t da;
 	size_t size;
 	char *name;
@@ -206,36 +207,28 @@ static int qcom_add_minidump_segments(struct rproc *rproc, struct minidump_subsy
 		memcpy_fromio(&region, ptr + i, sizeof(region));
 
 		dev_err(&rproc->dev, "dump_segments list seg_cnt(%d)_(%d)\n", seg_cnt, i);
-		dev_err(&rproc->dev, "                                  region.name=%s, region.address(0x%llx), region.size(%d)\n", name, le64_to_cpu(region.address), le32_to_cpu(region.size));
+		dev_err(&rproc->dev, "                                  region.name=%.*s, region.address(0x%llx), region.size(%llu)\n", MAX_REGION_NAME_LENGTH, region.name, le64_to_cpu(region.address), le64_to_cpu(region.size));
 		dev_err(&rproc->dev, "                                  region.valid=0x%x(MINIDUMP_REGION_VALID=0x%x)\n", region.valid, MINIDUMP_REGION_VALID);
 
 		if (le32_to_cpu(region.valid) == MINIDUMP_REGION_VALID) {
 			name = kstrndup(region.name, MAX_REGION_NAME_LENGTH - 1, GFP_KERNEL);
 			if (!name) {
-				iounmap(ptr);
-				return -ENOMEM;
-			}
-			da = le64_to_cpu(region.address);
-			size = le32_to_cpu(region.size);
-/*
-			if (le32_to_cpu(subsystem->encryption_status) != MINIDUMP_SS_ENCR_DONE) {
-
-				dev_err(&rproc->dev, "qcom_add_minidump_segments: for %s, (le32_to_cpu(subsystem->encryption_status) != MINIDUMP_SS_ENCR_DONE) break, seg_cnt(%d)_(%d)\n", rproc->name, seg_cnt, i);
-
-				if (!i && len < MAX_REGION_NAME_LENGTH &&
-				    !strcmp(name, dbg_buf_name))
-					rproc_coredump_add_custom_segment(rproc, da, size, dumpfn,
-									  name);
+				ret = -ENOMEM;
 				break;
 			}
-			*/
-			dev_err(&rproc->dev, "qcom_add_minidump_segments: for %s, do rproc_coredump_add_custom_segment(%s), seg_cnt(%d)_(%d)\n", rproc->name, name, seg_cnt, i);
-			rproc_coredump_add_custom_segment(rproc, da, size, dumpfn, name);
+			da = le64_to_cpu(region.address);
+			size = le64_to_cpu(region.size);
+			ret = rproc_coredump_add_custom_segment(rproc, da, size, dumpfn,
+								name);
+			if (ret) {
+				kfree(name);
+				break;
+			}
 		}
 	}
 
 	iounmap(ptr);
-	return 0;
+	return ret;
 }
 
 static void qcom_rproc_minidump(struct rproc *rproc, struct device *md_dev)

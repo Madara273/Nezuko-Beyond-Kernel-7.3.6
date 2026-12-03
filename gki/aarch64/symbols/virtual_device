@@ -81,6 +81,7 @@
   __devres_alloc_node
   devres_free
   _dev_warn
+  disable_delayed_work_sync
   dma_buf_export
   dma_fence_context_alloc
   dma_fence_init
@@ -456,6 +457,8 @@
   trace_handle_return
   trace_raw_output_prep
   __trace_trigger_soft_disabled
+  __traceiter_android_vh_override_exec_folio_order
+  __tracepoint_android_vh_override_exec_folio_order
   unregister_netdev
   unregister_netdevice_notifier
   unregister_netdevice_queue
@@ -1037,6 +1040,7 @@
 # required by snd-aloop.ko
   devm_kfree
   devm_kstrdup
+  hrtimer_try_to_cancel
   snd_card_ref
   snd_card_rw_proc_new
   snd_ctl_boolean_mono_info
@@ -1059,6 +1063,7 @@
   strpbrk
 
 # required by system_heap.ko
+  dma_buf_put
   dma_heap_add
   dma_heap_get_dev
   dma_heap_get_name
@@ -1221,6 +1226,7 @@
   __tracepoint_dma_fence_emit
   video_firmware_drivers_only
   vmemdup_user
+  ww_mutex_lock
   ww_mutex_lock_interruptible
   ww_mutex_unlock
 
@@ -1514,3 +1520,9 @@
 # preserved by --additions-only
   down_write
   up_write
+
+# required by pkvm_iommu_temp.ko
+  __pkvm_load_el2_module
+  kvm_iommu_init_hyp
+  kvm_iommu_register_driver
+

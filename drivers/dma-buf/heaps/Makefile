@@ -32,3 +32,4 @@ CFLAGS_qcom_system_movable_heap.o += -I$(srctree)/drivers/dma-buf/heaps -I$(srct
 CFLAGS_deferred-free-helper.o += -I$(srctree)/drivers/dma-buf/heaps -I$(srctree)/. -I$(srctree)/drivers/devfreq -I$(srctree)/drivers/pinctrl -I$(srctree)/drivers/ufs/core -I$(srctree)/drivers/ufs/host -I$(srctree)/drivers/usb/dwc3 -I$(srctree)/drivers/usb/gadget -I$(srctree)/drivers/usb/gadget/function -I$(srctree)/drivers/usb/host -I$(srctree)/drivers/dma -I$(srctree)/drivers/extcon -I$(srctree)/drivers/pci -I$(srctree)/drivers/pci/controller/dwc -I$(srctree)/drivers/thermal -I$(srctree)/drivers/ufs -I$(srctree)/drivers/usb -I$(srctree)/sound/usb -I$(srctree)/block -I$(srctree)/drivers/md -I$(srctree)/arch/arm64/kvm/hyp/include -I$(srctree)/arch/arm64/kvm/hyp/include/module
 
 obj-y += aizerofs/
+obj-$(CONFIG_DMABUF_HEAPS_TEGRA_VPR_INIT) += tegra-vpr-init.o
