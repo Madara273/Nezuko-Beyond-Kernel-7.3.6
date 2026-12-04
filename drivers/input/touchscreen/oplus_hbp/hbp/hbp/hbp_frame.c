@@ -31,6 +31,9 @@ static struct list_head *frame_create(unsigned int buf_size)
 {
 	struct frame_list *frame;
 
+	if (buf_size < sizeof(struct frame_buf))
+		return NULL;
+
 	frame = (struct frame_list *)kzalloc(sizeof(struct frame_list), GFP_KERNEL);
 	if (!frame) {
 		return NULL;
@@ -44,6 +47,7 @@ static struct list_head *frame_create(unsigned int buf_size)
 	}
 
 	frame->buf_size = buf_size;
+	/* Preserve the legacy userspace framing, including its tail padding. */
 	frame->data_size = buf_size - sizeof(struct frame_buf) + 1;
 	frame->cunsumed = true;
 
