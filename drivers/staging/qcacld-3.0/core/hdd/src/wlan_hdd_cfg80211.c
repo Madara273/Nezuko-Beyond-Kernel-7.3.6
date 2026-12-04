@@ -33514,6 +33514,11 @@ static int __wlan_hdd_cfg80211_set_mon_ch(struct wiphy *wiphy,
 	status = wma_injection_channel_change_begin(
 			adapter->deflink->vdev_id,
 			chandef->chan->center_freq);
+	if (status == QDF_STATUS_E_ALREADY) {
+		qdf_mem_free(req);
+		adapter->monitor_mode_vdev_up_in_progress = false;
+		return 0;
+	}
 	if (QDF_IS_STATUS_ERROR(status)) {
 		hdd_warn("failed to quiesce monitor injection: %d", status);
 		qdf_mem_free(req);

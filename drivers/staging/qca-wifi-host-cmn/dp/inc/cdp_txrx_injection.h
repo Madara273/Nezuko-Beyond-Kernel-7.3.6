@@ -50,6 +50,7 @@ static inline bool cdp_nbuf_is_injection(qdf_nbuf_t nbuf)
 struct wlan_objmgr_psoc;
 struct wlan_objmgr_pdev;
 struct wlan_objmgr_vdev;
+struct vdev_start_response;
 struct reg_tpc_power_info;
 
 #ifdef FEATURE_FRAME_INJECTION_SUPPORT
@@ -114,6 +115,12 @@ bool wma_injection_tx_begin(qdf_nbuf_t nbuf,
 			    struct cdp_injection_tx_guard *guard);
 void wma_injection_tx_end(struct cdp_injection_tx_guard *guard);
 void wma_injection_peer_map_notify(uint8_t vdev_id);
+bool wma_injection_vdev_start_complete(struct wlan_objmgr_psoc *psoc,
+				      const struct vdev_start_response *rsp);
+bool wma_injection_vdev_stop_complete(struct wlan_objmgr_psoc *psoc,
+				     uint8_t vdev_id);
+bool wma_injection_vdev_delete_complete(struct wlan_objmgr_psoc *psoc,
+				       uint8_t vdev_id);
 
 struct cdp_soc_t;
 #ifdef QCA_MONITOR_PKT_SUPPORT
