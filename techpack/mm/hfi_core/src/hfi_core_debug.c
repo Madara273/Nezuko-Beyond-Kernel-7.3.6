@@ -1363,9 +1363,12 @@ static int hfi_core_dbg_listener(void *data)
 	}
 	dbg_data = (struct hfi_core_dbg_data *)drv_data->debug_info.data;
 
-	while (1) {
-		wait_event(dbg_data->wait_queue,
-			atomic_read(&dbg_data->signaled_clients_mask) != 0);
+	while (!kthread_should_stop()) {
+		wait_event_idle(dbg_data->wait_queue,
+			atomic_read(&dbg_data->signaled_clients_mask) != 0 ||
+			kthread_should_stop());
+		if (kthread_should_stop())
+			break;
 		mask = atomic_xchg(&dbg_data->signaled_clients_mask, 0);
 		HFI_CORE_DBG_H("mask: %u\n", mask);
 		if (!mask)
