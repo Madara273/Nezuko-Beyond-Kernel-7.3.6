@@ -3158,13 +3158,17 @@ static int __init zram_init(void)
 		num_devices--;
 	}
 
-	ret = zram_init_compress_queue();
-	if (ret)
-		goto out_error;
+	if (IS_ENABLED(CONFIG_QTI_PAGE_COMPRESSION_ENGINE)) {
+		ret = zram_init_compress_queue();
+		if (ret)
+			goto out_error;
 
-	comp_thread = kthread_run(zram_qpace_comp, NULL, "zram_comp");
-	if (!comp_thread)
-		goto delete_comp_queue;
+		comp_thread = kthread_run(zram_qpace_comp, NULL, "zram_comp");
+		if (IS_ERR(comp_thread)) {
+			ret = PTR_ERR(comp_thread);
+			goto delete_comp_queue;
+		}
+	}
 
 #ifdef CONFIG_HYBRIDSWAP
 	ret = hybridswap_pre_init();
@@ -3175,9 +3179,11 @@ static int __init zram_init(void)
 	return 0;
 
 destroy_comp_thread:
-	kthread_stop(comp_thread);
+	if (IS_ENABLED(CONFIG_QTI_PAGE_COMPRESSION_ENGINE))
+		kthread_stop(comp_thread);
 delete_comp_queue:
-	zram_delete_compress_queue(DESCRIPTORS_PER_RING - 1);
+	if (IS_ENABLED(CONFIG_QTI_PAGE_COMPRESSION_ENGINE))
+		zram_delete_compress_queue(DESCRIPTORS_PER_RING - 1);
 out_error:
 	destroy_devices();
 	return ret;
