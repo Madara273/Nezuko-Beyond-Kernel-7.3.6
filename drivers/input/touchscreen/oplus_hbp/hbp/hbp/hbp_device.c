@@ -1020,13 +1020,13 @@ static int hbp_queue_config(unsigned int buf_size, struct frame_queue *queue)
 	int ret = 0;
 	int data_size = 0;
 
+	if (buf_size < sizeof(struct frame_buf) ||
+	    buf_size > PAGE_SIZE + sizeof(struct frame_buf) - 1)
+		return -EINVAL;
+
+	/* Keep the existing userspace header size and payload calculation. */
 	data_size = buf_size - sizeof(struct frame_buf) + 1;
 	hbp_info("queue config size buf:%d data:%d\n", buf_size, data_size);
-
-	if (data_size > PAGE_SIZE) {
-        hbp_err("data_size exceed PAGE_SIZE");
-        return -EINVAL;
-     }
 
 	if (data_size > 0 && (data_size > queue->data_size)) {
 		queue->data_size = data_size;
