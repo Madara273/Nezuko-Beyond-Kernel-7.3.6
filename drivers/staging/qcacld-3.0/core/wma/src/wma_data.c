@@ -117,6 +117,7 @@
 #define WMA_INJECTION_DP_INFLIGHT_MAX 32
 #define WMA_INJECTION_QUEUE_LIMIT 256
 #define WMA_INJECTION_TIMEOUT (2 * HZ)
+#define WMA_INJECTION_RETRY_DELAY msecs_to_jiffies(20)
 
 static unsigned int wma_injection_dp_inflight_limit =
 	WMA_INJECTION_DP_INFLIGHT_DEFAULT;
@@ -139,8 +140,9 @@ struct wma_injection_slot {
 
 /* WMA owns skb->cb while queued; reset it before handing the skb to QDF/DP. */
 struct wma_injection_cb {
-	struct cdp_tx_injection_params params;
 	uint64_t generation;
+	unsigned long queued_at;
+	struct cdp_tx_injection_params params;
 	uint8_t monitor_vdev_id;
 };
 
@@ -154,11 +156,12 @@ static atomic64_t injection_completed = ATOMIC64_INIT(0);
 static atomic64_t injection_completion_failed = ATOMIC64_INIT(0);
 static atomic64_t injection_completion_unknown = ATOMIC64_INIT(0);
 static atomic64_t injection_timed_out = ATOMIC64_INIT(0);
+static atomic64_t injection_retried = ATOMIC64_INIT(0);
 
 static int wma_injection_stats_get(char *buffer, const struct kernel_param *kp)
 {
 	return scnprintf(buffer, PAGE_SIZE,
-		"accepted=%lld submitted=%lld data=%lld eapol=%lld control=%lld send_failed=%lld completed=%lld completion_failed=%lld completion_unknown=%lld timed_out=%lld\n",
+		"accepted=%lld submitted=%lld data=%lld eapol=%lld control=%lld send_failed=%lld completed=%lld completion_failed=%lld completion_unknown=%lld timed_out=%lld retried=%lld\n",
 		atomic64_read(&injection_accepted),
 		atomic64_read(&injection_submitted),
 		atomic64_read(&injection_data_submitted),
@@ -168,7 +171,8 @@ static int wma_injection_stats_get(char *buffer, const struct kernel_param *kp)
 		atomic64_read(&injection_completed),
 		atomic64_read(&injection_completion_failed),
 		atomic64_read(&injection_completion_unknown),
-		atomic64_read(&injection_timed_out));
+		atomic64_read(&injection_timed_out),
+		atomic64_read(&injection_retried));
 }
 
 static const struct kernel_param_ops wma_injection_stats_ops = {
@@ -225,6 +229,7 @@ static struct {
 	struct mutex lifecycle_lock;
 	qdf_nbuf_queue_t pending;
 	struct work_struct work;
+	struct delayed_work retry_work;
 	struct delayed_work reaper;
 	wait_queue_head_t refill_wait;
 	wait_queue_head_t idle_wait;
@@ -2099,7 +2104,9 @@ static void wma_injection_refill(bool allow_setup)
 					    monitor_vdev_id, &cb.params,
 					    cb.generation, allow_setup);
 		if (QDF_IS_STATUS_ERROR(status)) {
-			if (!allow_setup && status == QDF_STATUS_E_AGAIN) {
+			if ((status == QDF_STATUS_E_AGAIN ||
+			     status == QDF_STATUS_E_BUSY) &&
+			    time_before(jiffies, cb.queued_at + WMA_INJECTION_TIMEOUT)) {
 				spin_lock_irqsave(&wma_injection_ctx.lock, flags);
 				if (wma_injection_ctx.active) {
 					memcpy(nbuf->cb, &cb, sizeof(cb));
@@ -2107,6 +2114,7 @@ static void wma_injection_refill(bool allow_setup)
 						&wma_injection_ctx.pending, nbuf);
 					nbuf = NULL;
 					defer_to_worker = true;
+					atomic64_inc(&injection_retried);
 				}
 				spin_unlock_irqrestore(&wma_injection_ctx.lock,
 						       flags);
@@ -2130,13 +2138,23 @@ static void wma_injection_refill(bool allow_setup)
 		      wma_injection_ctx.in_flight <
 					wma_injection_inflight_limit();
 	spin_unlock_irqrestore(&wma_injection_ctx.lock, flags);
-	if (defer_to_worker || kick_worker)
+	if (defer_to_worker) {
+		mod_delayed_work(system_highpri_wq, &wma_injection_ctx.retry_work,
+				 WMA_INJECTION_RETRY_DELAY);
+		return;
+	}
+	if (kick_worker)
 		wma_injection_queue_work();
 }
 
 static void wma_injection_work(struct work_struct *work)
 {
 	wma_injection_refill(true);
+}
+
+static void wma_injection_retry_work(struct work_struct *work)
+{
+	wma_injection_queue_work();
 }
 
 static void wma_injection_reaper(struct work_struct *work)
@@ -2194,6 +2212,7 @@ QDF_STATUS wma_injection_tx(qdf_nbuf_t nbuf, uint8_t monitor_vdev_id,
 {
 	struct wma_injection_cb cb = {
 		.params = *params,
+		.queued_at = jiffies,
 		.monitor_vdev_id = monitor_vdev_id,
 	};
 	unsigned long flags;
@@ -2678,6 +2697,7 @@ static void wma_injection_init(tp_wma_handle wma)
 	init_waitqueue_head(&wma_injection_ctx.idle_wait);
 	init_waitqueue_head(&wma_injection_ctx.peer_map_wait);
 	INIT_WORK(&wma_injection_ctx.work, wma_injection_work);
+	INIT_DELAYED_WORK(&wma_injection_ctx.retry_work, wma_injection_retry_work);
 	INIT_DELAYED_WORK(&wma_injection_ctx.reaper, wma_injection_reaper);
 	wma_injection_ctx.wma = wma;
 	wma_injection_ctx.active = true;
@@ -2699,6 +2719,7 @@ static void wma_injection_deinit(tp_wma_handle wma)
 	spin_unlock_irqrestore(&wma_injection_ctx.lock, flags);
 	wma_injection_power_init(NULL);
 	cancel_delayed_work_sync(&wma_injection_ctx.reaper);
+	cancel_delayed_work_sync(&wma_injection_ctx.retry_work);
 	cancel_work_sync(&wma_injection_ctx.work);
 	mutex_lock(&wma_injection_ctx.lifecycle_lock);
 	if (!wma_injection_wait_for_refill()) {
