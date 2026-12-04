@@ -833,7 +833,6 @@ static struct ctl_table oplus_net_hook_sysctl_table[] = {
 		.mode = 0644,
 		.proc_handler = proc_dointvec,
 	},
-	{}
 };
 
 static int oplus_dns_hook_sysctl_init(void)
@@ -868,7 +867,12 @@ static int __init oplus_dns_hook_init(void)
 		LOGK(1, "oplus_dns_hook_init netfilter register successfully.");
 	}
 
-	oplus_dns_hook_sysctl_init();
+	ret = oplus_dns_hook_sysctl_init();
+	if (ret) {
+		nf_unregister_net_hooks(&init_net, oplus_dns_hook_netfilter_ops,
+					ARRAY_SIZE(oplus_dns_hook_netfilter_ops));
+		oplus_dns_hook_netlink_exit();
+	}
 	return ret;
 }
 

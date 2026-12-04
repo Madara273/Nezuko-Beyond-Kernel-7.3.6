@@ -31,7 +31,7 @@ extern void statistics_monitor_apps_rtt_via_uid(int if_index, int rtt, struct so
 extern int apps_monitor_netlink_send_to_user(int msg_type, char *payload, int payload_len);
 extern int app_monitor_dl_ctl_msg_handle(struct nlattr *nla);
 extern int app_monitor_dl_report_msg_handle(struct nlattr *nla);
-extern void oplus_app_power_monitor_init(void);
+extern int oplus_app_power_monitor_init(void);
 extern void oplus_app_power_monitor_fini(void);
 extern void oplus_app_monitor_update_app_info(struct sock *sk, const struct sk_buff *skb, int send, int retrans);
 
@@ -239,7 +239,6 @@ static struct ctl_table apps_monitor_sysctl_table[] = {
 		.mode		= 0644,
 		.proc_handler	= proc_dointvec,
 	},
-	{ }
 };
 
 static void set_monitor_apps_param_default(void)
@@ -737,11 +736,6 @@ static void apps_monitor_timer_function(struct timer_list *t)
 		  jiffies + rrt_period_report_timer * TIMER_EXPIRES);
 }
 
-static int is_need_period_timer(void)
-{
-	return rrt_period_report_enable;
-}
-
 static void apps_monitor_timer_init(void)
 {
 	timer_setup(&apps_monitor_timer, apps_monitor_timer_function, 0);
@@ -751,7 +745,7 @@ static void apps_monitor_timer_init(void)
 
 static void apps_monitor_timer_del(void)
 {
-	del_timer(&apps_monitor_timer);
+	timer_shutdown_sync(&apps_monitor_timer);
 }
 
 static int get_static_index(struct sk_buff *skb)
@@ -959,8 +953,6 @@ static int __init oplus_apps_monitor_init(void)
 		printk("oplus_apps_monitor: oplus_apps_monitor_init module init netlink successfully.\n");
 	}
 
-	ret |= apps_monitor_sysctl_init();
-
 	ret = nf_register_net_hooks(&init_net, apps_monitor_netfilter_ops, ARRAY_SIZE(apps_monitor_netfilter_ops));
 	if (ret < 0) {
 		printk("[apps_monitor]:netfilter register failed, ret=%d\n", ret);
@@ -970,30 +962,39 @@ static int __init oplus_apps_monitor_init(void)
 		printk("[apps_monitor]:netfilter register successfully.\n");
 	}
 
-	if (is_need_period_timer()) {
-		apps_monitor_timer_init();
-	}
+	apps_monitor_timer_init();
 
-	oplus_app_power_monitor_init();
+	ret = oplus_app_power_monitor_init();
+	if (ret)
+		goto err_runtime;
+
+	ret = apps_monitor_sysctl_init();
+	if (!ret)
+		return 0;
+
+err_runtime:
+	nf_unregister_net_hooks(&init_net, apps_monitor_netfilter_ops,
+				ARRAY_SIZE(apps_monitor_netfilter_ops));
+	apps_monitor_netlink_exit();
+	apps_monitor_timer_del();
+	oplus_app_power_monitor_fini();
 	return ret;
 }
 
 static void __exit oplus_apps_monitor_fini(void)
 {
-	clear_apps_rtt_record(ALL_IF_INDEX);
-	clear_dev_rtt_record();
-	apps_monitor_netlink_exit();
-
-	if (is_need_period_timer()) {
-		apps_monitor_timer_del();
-	}
-
 	if (apps_monitor_table_hrd) {
 		unregister_net_sysctl_table(apps_monitor_table_hrd);
+		apps_monitor_table_hrd = NULL;
 	}
 
-	nf_unregister_net_hooks(&init_net, apps_monitor_netfilter_ops, ARRAY_SIZE(apps_monitor_netfilter_ops));
+	nf_unregister_net_hooks(&init_net, apps_monitor_netfilter_ops,
+				ARRAY_SIZE(apps_monitor_netfilter_ops));
+	apps_monitor_netlink_exit();
+	apps_monitor_timer_del();
 	oplus_app_power_monitor_fini();
+	clear_apps_rtt_record(ALL_IF_INDEX);
+	clear_dev_rtt_record();
 }
 
 module_init(oplus_apps_monitor_init);

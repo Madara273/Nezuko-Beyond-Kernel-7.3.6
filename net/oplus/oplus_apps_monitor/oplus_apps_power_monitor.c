@@ -11,7 +11,7 @@
 
 extern int app_monitor_dl_ctl_msg_handle(struct nlattr *nla);
 extern int app_monitor_dl_report_msg_handle(struct nlattr *nla);
-extern void oplus_app_power_monitor_init(void);
+extern int oplus_app_power_monitor_init(void);
 extern void oplus_app_power_monitor_fini(void);
 
 #define TOP_APP_NUM					5
@@ -1258,7 +1258,6 @@ static struct ctl_table app_power_monitor_sysctl_table[] = {
 		.mode = 0644,
 		.proc_handler = proc_app_set_push_alarm_period,
 	},
-	{ }
 };
 
 static int  oplus_app_power_monitor_sysctl_init(void)
@@ -1268,12 +1267,11 @@ static int  oplus_app_power_monitor_sysctl_init(void)
 	return app_power_monitor_table_hrd == NULL ? -ENOMEM : 0;
 }
 
-void oplus_app_power_monitor_init(void)
+int oplus_app_power_monitor_init(void)
 {
 	int i;
 
 	report_timer_init();
-	oplus_app_power_monitor_sysctl_init();
 	rwlock_init(&app_power_monitor_lock);
 	write_lock_bh(&app_power_monitor_lock);
 	app_monitor_enable = 0;
@@ -1292,15 +1290,15 @@ void oplus_app_power_monitor_init(void)
 
 	write_unlock_bh(&app_power_monitor_lock);
 	printk("[app_monitor]:oplus_app_power_monitor_init\n");
-	return;
+	return oplus_app_power_monitor_sysctl_init();
 }
 
 void oplus_app_power_monitor_fini(void)
 {
-	report_timer_del();
-	oplus_app_monitor_stop();
-
 	if (app_power_monitor_table_hrd) {
 		unregister_net_sysctl_table(app_power_monitor_table_hrd);
+		app_power_monitor_table_hrd = NULL;
 	}
+	report_timer_del();
+	oplus_app_monitor_stop();
 }
