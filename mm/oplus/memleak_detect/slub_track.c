@@ -6,6 +6,7 @@
 
 #ifndef _SLUB_TRACK_
 #define _SLUB_TRACK_
+#include <linux/oplus_procfs.h>
 #include <linux/sort.h>
 #include <linux/jhash.h>
 #include <linux/version.h>
@@ -2744,7 +2745,7 @@ static int __init memleak_detect_init(void)
 {
 	int ret;
 
-	oplus_mem_dir = proc_mkdir("oplus_mem", NULL);
+	oplus_mem_dir = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	if (!oplus_mem_dir)
 		memleak_detect_dir = proc_mkdir("oplus_mem/memleak_detect", NULL);
 	else

@@ -3,6 +3,7 @@
  * Copyright (C) 2018-2020 Oplus. All rights reserved.
  */
 
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <linux/types.h>
 #include <linux/errno.h>
@@ -214,7 +215,7 @@ static int __init memory_monitor_init(void)
 {
 	struct proc_dir_entry *root_dir_entry, *pentry;
 
-	root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	pentry = proc_create((root_dir_entry ?
 				"memory_monitor" : "oplus_mem/memory_monitor"),
 			S_IRUGO|S_IWUGO, root_dir_entry, &memory_monitor_fops);

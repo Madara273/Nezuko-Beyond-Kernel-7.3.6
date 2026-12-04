@@ -8,6 +8,7 @@
 
 #define pr_fmt(fmt) KBUILD_MODNAME ": %s: %d: " fmt, __func__, __LINE__
 
+#include <linux/oplus_procfs.h>
 #include <linux/types.h>
 #include <linux/module.h>
 #include <linux/printk.h>
@@ -150,7 +151,7 @@ static int __init sigkill_diagnosis_init(void)
 	}
 	spin_lock_init(&g_sigkill_records->lock);
 
-	root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	g_sigkill_reason_entry = proc_create((root_dir_entry ?
 		"sigkill_reason" : "oplus_mem/sigkill_reason"),
 		0444, root_dir_entry, &proc_sigkill_reason_ops);

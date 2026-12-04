@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
+obj-$(CONFIG_PROC_FS) += procfs.o
+
 canoe_oplus_bsp_dynamic_readahead_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
 	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \
 	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/mm/oplus/memleak_detect -I$(srctree)/mm/oplus/mglru_opt -I$(srctree)/drivers/dma-buf/heaps/mm_boost_pool -I$(srctree)/mm/oplus/mm_osvelte \
