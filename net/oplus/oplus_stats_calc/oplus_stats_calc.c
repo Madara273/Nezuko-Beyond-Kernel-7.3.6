@@ -427,7 +427,6 @@ static struct ctl_table oplus_net_hook_sysctl_table[] = {
 		.mode       = 0644,
 		.proc_handler   = proc_dointvec,
 	},
-	{}
 };
 
 
@@ -462,7 +461,12 @@ static int __init oplus_stats_calc_init(void)
 		LOGK(1, "oplus_stats_calc_init netfilter register successfully.");
 	}
 
-	oplus_stats_calc_sysctl_init();
+	ret = oplus_stats_calc_sysctl_init();
+	if (ret) {
+		nf_unregister_net_hooks(&init_net, oplus_stats_calc_netfilter_ops,
+					ARRAY_SIZE(oplus_stats_calc_netfilter_ops));
+		oplus_stats_calc_netlink_exit();
+	}
 	return ret;
 }
 
