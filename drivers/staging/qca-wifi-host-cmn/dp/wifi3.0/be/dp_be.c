@@ -1748,6 +1748,11 @@ static void dp_soc_txrx_peer_setup_be(struct dp_soc *soc, uint8_t vdev_id,
 	if (!peer)
 		return;
 	vdev_opmode = peer->vdev->opmode;
+	/* The AP self peer has no RX path to accelerate through PPEDS. */
+	if (peer->bss_peer && vdev_opmode == wlan_op_mode_ap) {
+		dp_peer_unref_delete(peer, DP_MOD_ID_CDP);
+		return;
+	}
 
 	if (vdev_opmode != wlan_op_mode_ap &&
 	    vdev_opmode != wlan_op_mode_sta) {
