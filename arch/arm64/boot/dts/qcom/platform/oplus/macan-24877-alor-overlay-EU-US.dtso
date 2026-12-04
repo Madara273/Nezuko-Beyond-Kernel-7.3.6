@@ -20,6 +20,25 @@
     oplus,region-id = <REGION_EU REGION_US>;
 };
 
+/* These optional MTP PMIC interfaces are unused on Macan EU/US. */
+&spmi0_bus {
+	qcom,pmd802x@4 {
+		status = "disabled";
+	};
+
+	qcom,pm8010@d {
+		status = "disabled";
+	};
+};
+
+&pmd802x_temp_alarm {
+	status = "disabled";
+};
+
+&pm8010n_temp_alarm {
+	status = "disabled";
+};
+
 &tlmm {
 
   //#ifdef OPLUS_FEATURE_RF_CABLE_DETECT
