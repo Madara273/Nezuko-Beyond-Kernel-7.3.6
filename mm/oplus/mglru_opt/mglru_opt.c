@@ -5,6 +5,7 @@
 
 #define pr_fmt(fmt) "mglru_opt: " fmt
 
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <trace/hooks/vmscan.h>
 #include <trace/hooks/mm.h>
@@ -289,7 +290,7 @@ static int __init mglru_opt_init(void)
 	GET_SYMBOL(kallsyms_lookup_name);
 
 	/*Create debug entry*/
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	proc_create_single((root_dir_entry ?
 				"mglru_opt_debug" : "oplus_mem/mglru_opt_debug"),
 				0400, root_dir_entry, mglru_proc_stat_show);

@@ -6,6 +6,7 @@
 
 #define pr_fmt(fmt) "%s:%s " fmt, KBUILD_MODNAME, __func__
 
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <linux/interrupt.h>
 #include <linux/workqueue.h>
@@ -246,7 +247,8 @@ static int bcl_device_ct;
 static int BCL_LEVEL0_COUNT;
 static int BCL_LEVEL1_COUNT;
 static int BCL_LEVEL2_COUNT;
-struct proc_dir_entry *oplus_bcl_stat;
+static DEFINE_MUTEX(bcl_proc_lock);
+static struct proc_dir_entry *bcl_count_entry;
 
 struct timeval {
 	long tv_sec;
@@ -948,6 +950,22 @@ static irqreturn_t bcl_handle_irq(int irq, void *data)
 static const struct proc_ops proc_bcl_count = {
 	.proc_read		= bcl_count_show,
 };
+
+static void bcl_proc_init(struct device *dev)
+{
+	struct proc_dir_entry *parent;
+
+	mutex_lock(&bcl_proc_lock);
+	if (!bcl_count_entry) {
+		parent = oplus_proc_get_dir(OPLUS_PROC_BCL_STAT);
+		if (parent)
+			bcl_count_entry = proc_create("bcl_count", 0664, parent,
+						     &proc_bcl_count);
+		if (!bcl_count_entry)
+			dev_err(dev, "Couldn't create bcl_count\n");
+	}
+	mutex_unlock(&bcl_proc_lock);
+}
 #endif
 
 static int bcl_get_ibat_ext_range_factor(struct platform_device *pdev,
@@ -1534,9 +1552,6 @@ static int bcl_probe(struct platform_device *pdev)
 	struct bcl_device *bcl_perph = NULL;
 	char bcl_name[40];
 	int err = 0;
-#ifdef OPLUS_FEATURE_CHG_BASIC
-	struct proc_dir_entry *proc_node;
-#endif
 
 	if (bcl_device_ct >= MAX_PERPH_COUNT) {
 		dev_err(&pdev->dev, "Max bcl peripheral supported already.\n");
@@ -1616,11 +1631,7 @@ static int bcl_probe(struct platform_device *pdev)
 					__func__, bcl_name);
 
 #ifdef OPLUS_FEATURE_CHG_BASIC
-	oplus_bcl_stat = proc_mkdir("bcl_stat", NULL);
-	if (oplus_bcl_stat)
-		proc_node = proc_create("bcl_count", 0664, oplus_bcl_stat, &proc_bcl_count);
-	else
-		dev_err(&pdev->dev, "Couldn't creat oplus bcl_stat\n");
+	bcl_proc_init(&pdev->dev);
 
 	if (bcl_perph->support_dynamic_vbat) {
 		if (bcl_perph->pmic_type == PMIC_SUBTYPE_PMH0101 || bcl_perph->pmic_type == PMIC_SUBTYPE_PM8550) {
@@ -1786,5 +1797,20 @@ static struct platform_driver bcl_driver = {
 	},
 };
 
-module_platform_driver(bcl_driver);
+static int __init bcl_init(void)
+{
+	return platform_driver_register(&bcl_driver);
+}
+
+static void __exit bcl_exit(void)
+{
+	platform_driver_unregister(&bcl_driver);
+#ifdef OPLUS_FEATURE_CHG_BASIC
+	/* The count reader uses driver-wide counters, not per-device storage. */
+	proc_remove(bcl_count_entry);
+#endif
+}
+
+module_init(bcl_init);
+module_exit(bcl_exit);
 MODULE_LICENSE("GPL");

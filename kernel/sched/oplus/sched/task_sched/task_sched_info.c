@@ -2,6 +2,7 @@
 /*
  * Copyright (C) 2021 Oplus. All rights reserved.
  */
+#include <linux/oplus_procfs.h>
 #include <linux/string.h>
 #include <linux/kernel_stat.h>
 #include <linux/vmalloc.h>
@@ -1349,7 +1350,7 @@ int sched_info_init(void)
 
 	sched_action_init();
 
-	task_info = proc_mkdir(SCHED_INFO_DIR, NULL);
+	task_info = oplus_proc_get_dir(OPLUS_PROC_TASK_INFO);
 
 	if (!task_info)
 		sched_info = proc_mkdir(SCHED_INFO_PROC_EXIST_NODE, NULL);
@@ -1425,7 +1426,8 @@ int sched_info_init(void)
 	return 0;
 
 ERROR_INIT_VERSION:
-	remove_proc_entry(SCHED_INFO_PROC_NODE, NULL);
+	proc_remove(sched_info);
+	sched_info = NULL;
 	return -ENOENT;
 }
 
@@ -1604,7 +1606,7 @@ static void __exit oplus_task_sched_exit(void)
 	unregister_vendor_hooks();
 
 	if (sched_info) {
-		remove_proc_entry(SCHED_INFO_PROC_NODE, NULL);
+		proc_remove(sched_info);
 		sched_info = NULL;
 	}
 }

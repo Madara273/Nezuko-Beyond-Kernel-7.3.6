@@ -3,6 +3,7 @@
  * Copyright (C) 2018-2020 Oplus. All rights reserved.
  */
 
+#include <linux/oplus_procfs.h>
 #include <linux/init.h>
 #include <linux/ctype.h>
 #include <linux/kernel.h>
@@ -199,7 +200,7 @@ static struct proc_dir_entry *gloom_va_feature_debug;
 
 int __init oplus_gloom_proc_init(void)
 {
-	root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	if (!root_dir_entry) {
 		/* dir /proc/oplus_mem already exist Or mkdir fail */
 		gloom_va_feature = proc_create("oplus_mem/gloom_va_feature",

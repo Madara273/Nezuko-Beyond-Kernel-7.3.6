@@ -15,6 +15,7 @@
 #define CONFIG_KSWAPD_NICE 1
 #endif
 
+#include <linux/oplus_procfs.h>
 #include <linux/types.h>
 #include <linux/mm.h>
 #include <linux/module.h>
@@ -121,7 +122,7 @@ static const struct proc_ops proc_alloc_adjust_ctrl_ops = {
 static void create_alloc_adjust_ctrl_proc(void)
 {
 	struct proc_dir_entry *root_dir_entry;
-	root_dir_entry =  proc_mkdir("oplus_mem", NULL);
+	root_dir_entry =  oplus_proc_get_dir(OPLUS_PROC_MEM);
 	if (!root_dir_entry)
 		alloc_adjust_ctrl_entry = proc_create("oplus_mem/alloc_adjust_ctrl",
 					0660, NULL, &proc_alloc_adjust_ctrl_ops);

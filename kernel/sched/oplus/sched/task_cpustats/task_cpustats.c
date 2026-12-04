@@ -3,6 +3,7 @@
  * Copyright (C) 2020 Oplus. All rights reserved.
  */
 
+#include <linux/oplus_procfs.h>
 #include <linux/kernel_stat.h>
 #include <linux/slab.h>
 #include <linux/sched.h>
@@ -268,6 +269,7 @@ static const struct proc_ops sgefreq_proc_fops = {
 #define TASK_CPUSTATS_PROC_EXIST_NODE "task_info/task_cpustats"
 static struct proc_dir_entry *task_info;
 static struct proc_dir_entry *task_cpustats;
+static struct proc_dir_entry *task_cpustats_entry;
 
 static int proc_task_cpustats_init(void)
 {
@@ -276,7 +278,7 @@ static int proc_task_cpustats_init(void)
 	task_info = NULL;
 	task_cpustats = NULL;
 
-	task_info = proc_mkdir(TASK_CPUSTATS_FILE, NULL);
+	task_info = oplus_proc_get_dir(OPLUS_PROC_TASK_INFO);
 
 	if (!task_info)
 		task_cpustats = proc_mkdir(TASK_CPUSTATS_PROC_EXIST_NODE, NULL);
@@ -294,8 +296,8 @@ static int proc_task_cpustats_init(void)
 		goto ERROR_INIT_VERSION;
 	}
 
-	proc_entry = proc_create("task_cpustats", 0666, NULL, &task_cpustats_proc_fops);
-	if (!proc_entry) {
+	task_cpustats_entry = proc_create("task_cpustats", 0666, NULL, &task_cpustats_proc_fops);
+	if (!task_cpustats_entry) {
 		task_err("create task_cpustats failed\n");
 		goto ERROR_INIT_VERSION;
 	}
@@ -315,7 +317,10 @@ static int proc_task_cpustats_init(void)
 	return 0;
 
 ERROR_INIT_VERSION:
-	remove_proc_entry(TASK_CPUSTATS_PROC_NODE, NULL);
+	proc_remove(task_cpustats_entry);
+	task_cpustats_entry = NULL;
+	proc_remove(task_cpustats);
+	task_cpustats = NULL;
 	return -EFAULT;
 }
 
@@ -388,13 +393,10 @@ static void __exit oplus_task_cpustats_exit(void)
 {
 	unregister_vendor_hooks();
 
-	if (task_cpustats) {
-		remove_proc_entry(TASK_CPUSTATS_PROC_NODE, NULL);
-		task_cpustats = NULL;
-	}
-
-	if (task_info)
-		remove_proc_entry(TASK_CPUSTATS_FILE, NULL);
+	proc_remove(task_cpustats_entry);
+	task_cpustats_entry = NULL;
+	proc_remove(task_cpustats);
+	task_cpustats = NULL;
 }
 
 module_init(oplus_task_cpustats_init);

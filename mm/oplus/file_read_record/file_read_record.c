@@ -7,6 +7,7 @@
 #ifndef CONFIG_OPLUS_MM_FRR_KUNIT
 #define pr_fmt(fmt) "[FRR] " fmt
 #endif
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
@@ -964,7 +965,7 @@ static const struct proc_ops oplus_frr_debug_fops = {
 static bool oplus_frr_proc_create(void)
 {
 	struct proc_dir_entry *pe;
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 
 	pe = proc_create((root_dir_entry ? "oplus_frr" : "oplus_mem/oplus_frr"),
 		0666, root_dir_entry, &oplus_frr_fops);

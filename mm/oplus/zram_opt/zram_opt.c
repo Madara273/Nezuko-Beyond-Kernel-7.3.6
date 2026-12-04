@@ -9,6 +9,7 @@
 
 #define pr_fmt(fmt) "zram_opt: " fmt
 
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <linux/types.h>
 #include <trace/hooks/vmscan.h>
@@ -421,7 +422,7 @@ static const struct proc_ops proc_swappiness_para_ops = {
 
 static int __init create_swappiness_para_proc(void)
 {
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 
 	para_entry = proc_create((root_dir_entry ?
 				"swappiness_para" : "oplus_mem/swappiness_para"),
