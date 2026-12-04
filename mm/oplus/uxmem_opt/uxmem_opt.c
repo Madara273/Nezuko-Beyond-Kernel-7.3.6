@@ -5,6 +5,7 @@
 
 #define pr_fmt(fmt) "uxmem_opt: " fmt
 
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <trace/hooks/vmscan.h>
 #include <trace/hooks/mm.h>
@@ -512,7 +513,7 @@ static int ux_page_pool_init(void)
 {
 	int ret = 0;
 	int i;
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	struct zone *zone;
 	struct kprobe post_alloc_hook_kp = {
 		.symbol_name = "post_alloc_hook"

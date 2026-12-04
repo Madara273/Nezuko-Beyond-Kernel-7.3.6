@@ -3,6 +3,7 @@
  * Copyright (C) 2024 MediaTek Inc.
  */
 
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <linux/kernel.h>
 #include <linux/bio.h>
@@ -384,7 +385,7 @@ int kcompressd_init(void)
 #endif /* CONFIG_OPLUS_FEATURE_MM_OSVELTE */
 
 
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	proc_create_single((root_dir_entry ?
 				"kcompressd_debug" : "oplus_mem/kcompressd_debug"),
 				0444, root_dir_entry, kcompressd_proc_stat_show);

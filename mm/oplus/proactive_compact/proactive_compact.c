@@ -4,6 +4,7 @@
  */
 #define pr_fmt(fmt) "proactive_compact: " fmt
 
+#include <linux/oplus_procfs.h>
 #include <linux/module.h>
 #include <linux/types.h>
 #include <linux/swap.h>
@@ -243,7 +244,7 @@ static const struct proc_ops proc_fragmentation_index_ops = {
 
 static int __init create_fragmentation_index_proc(void)
 {
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 
 	fragmentation_index_entry = proc_create((root_dir_entry ?
 				"fragmentation_index" : "oplus_mem/fragmentation_index"),

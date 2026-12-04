@@ -3,6 +3,7 @@
  * Copyright (C) 2020 Oplus. All rights reserved.
  */
 
+#include <linux/oplus_procfs.h>
 #include <linux/sched.h>
 #include <linux/fs.h>
 #include <linux/proc_fs.h>
@@ -351,7 +352,7 @@ static int __init proc_task_load_init(void)
 
 	task_load_info = NULL;
 
-	task_load_info = proc_mkdir(RUNTIME_DIR, NULL);
+	task_load_info = oplus_proc_get_dir(OPLUS_PROC_TASK_INFO);
 	if (!task_load_info)
 		task_runtime = proc_mkdir(TASK_LOAD_EXIST_NODE, NULL);
 	else
@@ -407,7 +408,7 @@ static int __init proc_task_load_init(void)
 	return 0;
 
 ERROR_INIT_VERSION:
-	remove_proc_entry(TASK_LOAD_NODE, NULL);
+	proc_remove(task_runtime);
 	return -ENOENT;
 }
 

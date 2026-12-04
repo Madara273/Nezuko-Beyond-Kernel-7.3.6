@@ -4,6 +4,7 @@
  */
 #define pr_fmt(fmt) "process_reclaim: " fmt
 
+#include <linux/oplus_procfs.h>
 #include <linux/init.h>
 #include <linux/ctype.h>
 #include <linux/kernel.h>
@@ -406,7 +407,7 @@ static const struct proc_ops process_reclaim_fops = {
 
 static int __init process_reclaim_init_procfs(void)
 {
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 
 	process_reclaim = proc_create((root_dir_entry ?
 				"process_reclaim" : "oplus_mem/process_reclaim"),
