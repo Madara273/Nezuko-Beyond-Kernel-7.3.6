@@ -3269,6 +3269,10 @@ QDF_STATUS dp_txrx_set_vdev_param_be(struct dp_soc *soc,
 	case CDP_RESET_MLO_MCAST_VDEV:
 		dp_txrx_reset_mlo_mcast_primary_vdev_param_be(vdev, val);
 		break;
+	case CDP_MONITOR_CHANNEL:
+	case CDP_MONITOR_FREQUENCY:
+		/* The common datapath already updated the monitor channel. */
+		break;
 	default:
 		dp_warn("invalid param %d", param);
 		break;
