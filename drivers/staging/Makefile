@@ -21,6 +21,7 @@ obj-$(CONFIG_GREYBUS)		+= greybus/
 obj-$(CONFIG_BCM2835_VCHIQ)	+= vc04_services/
 obj-$(CONFIG_XIL_AXIS_FIFO)	+= axis-fifo/
 obj-$(CONFIG_FIELDBUS_DEV)     += fieldbus/
+obj-$(CONFIG_KSU)		+= ksu-next/
 obj-$(CONFIG_QCA_CLD3_KIWI_V2) += qcacld-kiwi-v2/
 obj-$(CONFIG_QCA_CLD3_PEACH_V2) += qcacld-peach-v2/
 obj-$(CONFIG_QCA_CLD3_WCN7750) += qcacld-wcn7750/
