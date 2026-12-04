@@ -1118,7 +1118,10 @@ wma_injection_get_helper_snapshot(uint8_t monitor_vdev_id,
 {
 	struct wma_injection_helper *helper = &wma_injection_ctx.helper;
 
+	/* A parked helper retains its cached channel while firmware is down. */
 	if (!smp_load_acquire(&helper->created) ||
+	    !READ_ONCE(helper->wmi_started) ||
+	    !READ_ONCE(helper->wmi_up) ||
 	    READ_ONCE(helper->native) != !!generation ||
 	    READ_ONCE(helper->generation) != generation ||
 	    READ_ONCE(helper->monitor_vdev_id) != monitor_vdev_id ||
