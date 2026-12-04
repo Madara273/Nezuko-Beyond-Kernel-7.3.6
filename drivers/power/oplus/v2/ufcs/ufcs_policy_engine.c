@@ -1368,7 +1368,10 @@ static int ufcs_sm_task(void *arg)
 #endif
 
 	while (!kthread_should_stop()) {
-		wait_event(class->sm_wq, class->sm_task_wakeup);
+		wait_event_idle(class->sm_wq,
+			class->sm_task_wakeup || kthread_should_stop());
+		if (kthread_should_stop())
+			break;
 		class->sm_task_wakeup = false;
 retry:
 		event = ufcs_get_next_event(class);
