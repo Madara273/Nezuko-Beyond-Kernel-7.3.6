@@ -104,6 +104,9 @@ gen_btf_o()
 
 embed_btf_data()
 {
+	# Incremental builds can regenerate BTF without relinking the module.
+	# Replace the previous sections rather than appending duplicate copies.
+	${OBJCOPY} --remove-section .BTF --remove-section .BTF.base ${ELF_FILE}
 	${OBJCOPY} --add-section .BTF=${ELF_FILE}.BTF ${ELF_FILE}
 
 	# a module might not have a .BTF_ids or .BTF.base section
