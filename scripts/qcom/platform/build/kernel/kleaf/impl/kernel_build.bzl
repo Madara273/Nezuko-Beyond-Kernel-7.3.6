@@ -1846,6 +1846,21 @@ def _build_main_action(
     make_goals = ctx.attr.config[KernelEnvMakeGoalsInfo].make_goals
     command += """
            {kbuild_mixed_tree_cmd}
+         # KernelSU preinit needs sanitised UAPI headers before its Kbuild is read.
+           if grep -Eq '^CONFIG_KSU=[ym]$' "${{OUT_DIR}}/.config"; then
+             printf '\\033[0;90mPreparing UAPI headers for KernelSU preinit...\\033[0m\\n'
+             (
+               set -o pipefail
+               make -C ${{KERNEL_DIR}} ${{TOOL_ARGS}} O=${{OUT_DIR}} headers 2>&1 |
+                 while IFS= read -r line || [[ -n "$line" ]]; do
+                   printf '\\033[0;90m%s\\033[0m\\n' "$line"
+                 done
+             )
+             test -f "${{OUT_DIR}}/usr/include/linux/unistd.h" || {{
+               printf '\\033[0;31mKernelSU preinit UAPI headers were not generated.\\033[0m\\n' >&2
+               exit 1
+             }}
+           fi
          # Actual kernel build
            make -C ${{KERNEL_DIR}} ${{TOOL_ARGS}} O=${{OUT_DIR}} {make_goals}
          # Generate .symvers files that might be missing from Kbuild.

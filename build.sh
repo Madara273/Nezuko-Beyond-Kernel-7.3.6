@@ -14,6 +14,7 @@ PURPLE=$'\033[0;35m'
 PINK=$'\033[38;5;206m'
 CYAN=$'\033[0;36m'
 BLUE=$'\033[0;34m'
+DARK_GREY=$'\033[0;90m'
 NC=$'\033[0m'            # reset
 
 # ---- Kernel and output directories ----
@@ -344,8 +345,26 @@ make_defconfig() {
 	! grep -qx CONFIG_RUST=y "$TARGET_OUT/.config" || kernel_make rustavailable || return 1
 }
 
+# Generate the UAPI headers needed by KernelSU preinit.
+prepare_ksu_headers() {
+	grep -Eq '^CONFIG_KSU=[ym]$' "$TARGET_OUT/.config" || return 0
+	printf '%sPreparing UAPI headers for KernelSU preinit...%s\n' "$DARK_GREY" "$NC"
+	(
+		set -o pipefail
+		kernel_make headers 2>&1 |
+			while IFS= read -r line || [[ -n "$line" ]]; do
+				printf '%s%s%s\n' "$DARK_GREY" "$line" "$NC"
+			done
+	) || return 1
+	[[ -f "$TARGET_OUT/usr/include/linux/unistd.h" ]] || {
+		printf '%sKernelSU preinit UAPI headers were not generated.%s\n' "$RED" "$NC" >&2
+		return 1
+	}
+}
+
 # Build the kernel, modules and device tree images.
 build_kernel() {
+	prepare_ksu_headers || return 1
 	print_stage "Building kernel, modules and device trees..."
 	kernel_make Image modules dtb dtb.img dtbo.img
 }
