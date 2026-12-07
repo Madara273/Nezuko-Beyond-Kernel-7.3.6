@@ -1,0 +1,2 @@
+# The complete Canoe kernel and its drivers use the native Kbuild configuration.
+build --config=local

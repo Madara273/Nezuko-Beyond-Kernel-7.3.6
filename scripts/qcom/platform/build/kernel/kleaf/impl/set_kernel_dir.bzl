@@ -29,12 +29,12 @@ def _set_kernel_dir_impl(_subrule_ctx, *, makefile):
     cmd = """
         KLEAF_INTERNAL_PREFERRED_KERNEL_DIR={quoted_kernel_dir}
     """.format(
-        quoted_kernel_dir = shell.quote(makefile.dirname),
+        quoted_kernel_dir = shell.quote(makefile.dirname or "."),
     )
     run_cmd = """
         KLEAF_INTERNAL_PREFERRED_KERNEL_DIR={quoted_kernel_dir}
     """.format(
-        quoted_kernel_dir = shell.quote(paths.dirname(makefile.short_path)),
+        quoted_kernel_dir = shell.quote(paths.dirname(makefile.short_path) or "."),
     )
     return struct(
         cmd = cmd,

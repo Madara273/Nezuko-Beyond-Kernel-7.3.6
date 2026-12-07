@@ -197,6 +197,8 @@ def list_projects() -> list[pathlib.Path]:
         repo_root = _find_repo(pathlib.Path(".").resolve())
 
     if not repo_root:
+        if pathlib.Path(".git").exists():
+            return [pathlib.Path(".")]
         logging.warning("Unable to determine repo root. Please specify --repo_manifest.")
         return []
 
@@ -410,8 +412,8 @@ class Stamp(object):
             return []
         try:
             cmd = """
-                    source build/build_utils.sh
-                    source build/_setup_env.sh
+                    source build/build_utils.sh >&2
+                    source build/_setup_env.sh >&2
                     echo $EXT_MODULES
                   """
             out = subprocess.check_output(cmd,
@@ -474,7 +476,7 @@ class Stamp(object):
             for workspace_rel_path, canonical in self.bzlmod_mapping.items()
             if project.is_relative_to(workspace_rel_path)]
         if not candidates:
-            if project.parts[0] == "external":
+            if project.parts and project.parts[0] == "external":
                 # For --nosource_date_epoch_fix, keep the external/ path so the
                 # hack in build_utils.sh works
                 if "KLEAF_OUTPUT_BASE" not in os.environ and \

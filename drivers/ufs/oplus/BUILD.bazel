@@ -1,9 +1,6 @@
-package(
-    default_visibility = [
-        "//visibility:public",
-    ],
-)
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-load(":oplus_storage_modules.bzl", "define_oplus_storage_modules")
-
-define_oplus_storage_modules()
+kernel_sources(subpackages = [
+    "drivers/ufs/oplus/oplus_overlayfs",
+])

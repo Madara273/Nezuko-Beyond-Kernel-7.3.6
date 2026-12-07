@@ -16,7 +16,6 @@
 # Use host readlink. b/348003050
 MYPATH=$(readlink -f "$0")
 MYDIR=${MYPATH%/*}
-KLEAF_REPO_DIR=${MYDIR%build/kernel/kleaf}
-KLEAF_REPO_DIR=${KLEAF_REPO_DIR%/}
+KLEAF_REPO_DIR=$(cd "$MYDIR/../../../../../.." && pwd)
 
 exec "$KLEAF_REPO_DIR"/prebuilts/build-tools/linux_musl-x86/bin/py3-cmd "$MYDIR"/bazel.py "$@"

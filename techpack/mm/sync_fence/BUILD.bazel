@@ -1,22 +1,4 @@
-load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
-load(":define_sync_fence.bzl", "define_sync_fence")
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-package(
-    default_visibility = [
-      "//visibility:public"
-    ],
-)
-
-ddk_headers(
-    name = "sync_fence_uapi_headers",
-    hdrs = glob(["include/uapi/sync_fence/*.h"]),
-    includes = ["include"]
-)
-
-ddk_headers(
-    name = "sync_fence_headers",
-    hdrs = glob(["include/*.h"]),
-    includes = ["include"]
-)
-
-define_sync_fence()
+kernel_sources()
