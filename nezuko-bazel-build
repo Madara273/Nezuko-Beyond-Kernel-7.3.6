@@ -1,0 +1,35 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Author: Madara273 <ravenhoxs@gmail.com>
+
+KERNEL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+BUILD_JOBS="${NEZUKO_BAZEL_JOBS:-$(nproc --all)}"
+OUTPUT_DIR="$KERNEL_DIR/out/canoe/dist"
+IMAGE_OUTPUT_DIR="$KERNEL_DIR/out/canoe/module-images"
+SIGNER_DIR="${CANOE_BUILD_ROOT:-$(dirname "$KERNEL_DIR")/Nezuko}/.sakura"
+
+case "${1:-}" in
+	-h|--help)
+		printf 'Usage: %s [make jobs] [Bazel options]\n' "${0##*/}"
+		printf 'Build Canoe and create a signed AnyKernel ZIP in out/canoe/AnyKernel3.\n'
+		printf 'Default: all CPU threads, one Bazel action, 1 GiB Java heap.\n'
+		exit 0
+		;;
+	[0-9]*) BUILD_JOBS="$1"; shift ;;
+esac
+
+[[ "$BUILD_JOBS" =~ ^[1-9][0-9]*$ ]] || {
+	printf 'Make jobs must be a positive integer: %s\n' "$BUILD_JOBS" >&2
+	exit 1
+}
+
+# Build the kernel and collect the Bazel outputs.
+cd "$KERNEL_DIR" || exit 1
+"$KERNEL_DIR/tools/bazel" --host_jvm_args=-Xmx1024m \
+	run //:canoe_dist --make_jobs="$BUILD_JOBS" --jobs=1 "$@" \
+	-- --destdir="$OUTPUT_DIR" || exit $?
+
+# Create partition images and the signed AnyKernel archive.
+exec python3 -u -B "$KERNEL_DIR/scripts/build_module_images.py" \
+	--bazel --build-output "$OUTPUT_DIR" \
+	--output "$IMAGE_OUTPUT_DIR" --keys "$SIGNER_DIR"

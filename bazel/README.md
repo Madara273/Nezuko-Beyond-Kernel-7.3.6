@@ -18,12 +18,21 @@ repo sync -c -j4
 ln -s "$PWD/prebuilts" "$kernel/prebuilts"
 ln -s "$PWD/external" "$kernel/external"
 cd "$kernel"
-tools/bazel --host_jvm_args=-Xmx1024m run //:canoe_dist --make_jobs="$(nproc --all)" --jobs=1 -- --destdir="$PWD/out/canoe/dist"
+./nezuko-bazel-build
 ```
 
-The distribution contains `Image`, `vmlinux`, `System.map`, `dtb.img`,
-`dtbo.img`, individual modules and their staging archive. Tool checkouts,
-build output and Bazel convenience links are ignored by Git.
+The launcher builds the kernel, then creates `vendor_boot.img`,
+`vendor_dlkm.img`, `system_dlkm.img`, `dtbo.img` and a signed AnyKernel ZIP.
+The archive is in `out/canoe/AnyKernel3`; image validation reports and checksums
+are in `out/canoe/module-images`. Signing uses the identity prepared by
+`build.sh` in `${CANOE_BUILD_ROOT:-../Nezuko}/.sakura`.
 
-BTF generation for the large Wi-Fi module can need about 7 GiB of RAM;
-allow sufficient swap as well.
+`out/canoe/dist` contains `Image`, `vmlinux`, `System.map`, `.config`,
+`dtb`, `dtb.img`, `dtbo.img`, `modules.order`, `vmlinux.symvers`,
+`include/config/kernel.release`, individual modules and their staging archive.
+Tool checkouts, build output and Bazel convenience links are ignored by Git.
+
+The launcher defaults to all CPU threads and one Bazel action, with a 1 GiB
+Java heap. Pass a make job count as the first argument, for example
+`./nezuko-bazel-build 2`. BTF generation for the large Wi-Fi module can need
+about 7 GiB of RAM even with one job; allow sufficient swap as well.
