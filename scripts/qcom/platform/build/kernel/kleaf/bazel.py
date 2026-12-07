@@ -1038,9 +1038,8 @@ async def run(command, env, epilog_coroutine, output_mutator):
         case _: raise MultipleBazelWrapperException(exceptions)
 
 def _bazel_wrapper_main():
-    # <kleaf_repo_dir>/build/kernel/kleaf/bazel.py
-    kleaf_repo_dir = (
-        pathlib.Path(__file__).resolve().parent.parent.parent.parent)
+    # Kleaf is imported under scripts/qcom/platform in this unified tree.
+    kleaf_repo_dir = pathlib.Path(__file__).resolve().parents[6]
     return BazelWrapper(kleaf_repo_dir=kleaf_repo_dir,
                         bazel_args=sys.argv[1:],
                         env=os.environ).run()

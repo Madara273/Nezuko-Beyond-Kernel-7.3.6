@@ -1,11 +1,4 @@
-load(":define_sch.bzl", "define_sch")
-load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-define_sch("sun", "consolidate")
-define_sch("sun", "perf")
-
-define_sch("canoe", "consolidate")
-define_sch("canoe", "perf")
-
-define_sch("vienna", "consolidate")
-define_sch("vienna", "perf")
+kernel_sources()

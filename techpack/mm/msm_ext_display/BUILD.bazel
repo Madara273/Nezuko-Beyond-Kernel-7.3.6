@@ -1,16 +1,4 @@
-load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
-load(":define_msm_ext_display.bzl", "define_msm_ext_display")
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-package(
-    default_visibility = [
-      "//visibility:public"
-    ],
-)
-
-ddk_headers(
-    name = "msm_ext_display_headers",
-    hdrs = glob(["include/*.h"]),
-    includes = ["include"]
-)
-
-define_msm_ext_display()
+kernel_sources()

@@ -182,3 +182,10 @@ sphinx_*/
 
 # bc language scripts (not LLVM bitcode)
 !kernel/time/timeconst.bc
+
+# Bazel dependencies and generated output links
+!.bazelignore
+/bazel-*
+/external
+/out
+/prebuilts

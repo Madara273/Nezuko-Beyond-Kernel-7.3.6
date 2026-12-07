@@ -1137,18 +1137,19 @@ function menuconfig() {
   echo
 }
 
-# $1: A mapping of the form path:value [path:value [...]]
+# $1: A JSON mapping of Git project paths to metadata values
 # $2: A path. This may be a subpath of an item in the mapping
 # $3: What is being determined (for error messages)
 # Returns the corresponding value of path.
 # Example:
-#   extract_git_metadata "foo:123 bar:456" foo/baz
+#   extract_git_metadata '{"foo":"123","bar":"456"}' foo/baz
 #   -> 123
 function extract_git_metadata() {
   local map=$1
   local git_project_candidate=$2
   local what=$3
-  while [[ "${git_project_candidate}" != "." ]]; do
+  local value_candidate
+  while true; do
     value_candidate=$(python3 -c '
 import sys, json
 js = json.load(sys.stdin)
@@ -1165,7 +1166,8 @@ if key in js:
     if [[ -n "${value_candidate}" ]]; then
         break
     fi
-    git_project_candidate=$(dirname ${git_project_candidate})
+    [[ "${git_project_candidate}" != "." ]] || break
+    git_project_candidate=$(dirname "${git_project_candidate}")
   done
   if [[ -n ${value_candidate} ]]; then
     echo "${value_candidate}"

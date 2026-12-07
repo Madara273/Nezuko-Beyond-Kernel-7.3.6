@@ -1,9 +1,7 @@
-package(
-    default_visibility = [
-        "//visibility:public",
-    ],
-)
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-load(":oplus_local_modules.bzl", "define_oplus_local_modules")
-
-define_oplus_local_modules()
+kernel_sources(subpackages = [
+    "drivers/soc/oplus/sensor/sensorhub/oplus_sensor_devinfo",
+    "drivers/soc/oplus/sensor/sensorhub/oplus_sensor_feedback",
+])

@@ -1,16 +1,4 @@
-load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
-load(":define_hw_fence.bzl", "define_hw_fence")
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-package(
-    default_visibility = [
-      "//visibility:public"
-    ],
-)
-
-ddk_headers(
-    name = "hw_fence_headers",
-    hdrs = glob(["include/*.h"]),
-    includes = ["include"]
-)
-
-define_hw_fence()
+kernel_sources()

@@ -89,13 +89,8 @@ new_kleaf_local_repository(
     ],
 )
 
-new_kleaf_local_repository(
-    name = "dtc",
-    build_file = "soc-repo/BUILD.dtc",
-    path = "external/qcom-dtc",
-)
-
 kernel_toolchain_ext = use_extension("//build/kernel/kleaf:kernel_toolchain_ext.bzl", "kernel_toolchain_ext")
+kernel_toolchain_ext.declare_toolchain_constants(toolchain_constants = "//:build.config.constants")
 use_repo(kernel_toolchain_ext, "kernel_toolchain_info")
 use_repo(kernel_toolchain_ext, "kleaf_clang_toolchain")
 use_repo(kernel_toolchain_ext, "kleaf_host_tools")

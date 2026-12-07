@@ -1,25 +1,9 @@
-load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-package(
-    default_visibility = [
-        "//visibility:public",
-    ],
-)
-
-ddk_headers(
-    name = "mm_drivers_configs",
-    hdrs = glob(["config/*.h"]),
-    includes = ["config"],
-)
-
-ddk_headers(
-    name = "mm_drivers_headers",
-    hdrs = [
-        ":mm_drivers_configs",
-        "//techpack/mm/hw_fence:hw_fence_headers",
-        "//techpack/mm/sync_fence:sync_fence_uapi_headers",
-        "//techpack/mm/msm_ext_display:msm_ext_display_headers",
-        "//techpack/mm/sync_fence:sync_fence_headers",
-        "//techpack/mm/hfi_core:hfi_core_headers",
-    ],
-)
+kernel_sources(subpackages = [
+    "techpack/mm/hfi_core",
+    "techpack/mm/hw_fence",
+    "techpack/mm/msm_ext_display",
+    "techpack/mm/sync_fence",
+])

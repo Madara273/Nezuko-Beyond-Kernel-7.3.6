@@ -1,3 +1,6 @@
-load(":build/kgsl_defs.bzl", "define_target_modules")
+# SPDX-License-Identifier: GPL-2.0-only
+load("//bazel:sources.bzl", "kernel_sources")
 
-define_target_modules()
+kernel_sources(subpackages = [
+    "drivers/gpu/msm/oplus",
+])
