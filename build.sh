@@ -186,17 +186,52 @@ choose_action() {
 # ---- Build dependencies ----
 # Install the host tools needed to build and package the kernel.
 install_packages() {
-	local -a packages
-	echo -e "${YELLOW}Starting package installation...${NC}"
-	packages=(bc bison make zstd clang llvm lld flex openssl e2fsprogs erofs-utils lz4 git curl wget)
-	[[ -f /etc/arch-release ]] && {
-		packages+=(rust rust-src bindgen pahole libclang jdk-openjdk)
-		sudo pacman -S --needed --noconfirm "${packages[@]}" || return $?
-	} || {
-		packages+=(libssl-dev rustc rust-src bindgen dwarves libclang-dev default-jdk)
-		sudo apt-get install -y "${packages[@]}" || return $?
-	}
-	echo -e "${GREEN}Necessary packages successfully installed.${NC}"
+        local -a packages
+        local aosp_tools="https://android.googlesource.com/kernel/prebuilts/build-tools/+/refs/heads/main/linux-x86"
+
+        echo -e "${YELLOW}Starting package installation...${NC}"
+
+        packages=(bc bison make zstd clang llvm lld flex openssl e2fsprogs erofs-utils lz4 git curl wget)
+
+        [[ -f /etc/arch-release ]] && {
+                packages+=(rust rust-src rust-bindgen pahole jdk-openjdk patchelf)
+                sudo pacman -S --needed --noconfirm "${packages[@]}" || return $?
+
+                echo -e "${YELLOW}Installing Android host tools...${NC}"
+
+                sudo mkdir -p /usr/local/bin /usr/local/lib/aosp || return $?
+
+                (
+                        set -o pipefail
+
+                        curl -fsSL "${aosp_tools}/bin/mkbootfs?format=TEXT" |
+                                base64 -d |
+                                sudo tee /usr/local/bin/mkbootfs >/dev/null || exit $?
+
+                        curl -fsSL "${aosp_tools}/bin/mkfs.erofs?format=TEXT" |
+                                base64 -d |
+                                sudo tee /usr/local/bin/mkfs.erofs >/dev/null || exit $?
+
+                        curl -fsSL "${aosp_tools}/lib64/libc++.so?format=TEXT" |
+                                base64 -d |
+                                sudo tee /usr/local/lib/aosp/libc++.so >/dev/null || exit $?
+                ) || return $?
+
+                sudo chmod 755 /usr/local/bin/{mkbootfs,mkfs.erofs} || return $?
+                sudo chmod 644 /usr/local/lib/aosp/libc++.so || return $?
+
+                sudo patchelf --set-rpath /usr/local/lib/aosp /usr/local/bin/mkbootfs || return $?
+
+                /usr/local/bin/mkfs.erofs --help 2>&1 | grep -q -- '--file-contexts' || return 1
+
+                hash -r
+
+        } || {
+                packages+=(libssl-dev rustc rust-src bindgen dwarves libclang-dev default-jdk)
+                sudo apt-get install -y "${packages[@]}" || return $?
+        }
+
+        echo -e "${GREEN}Necessary packages successfully installed.${NC}"
 }
 
 # ---- Selected LLVM toolchain ----
