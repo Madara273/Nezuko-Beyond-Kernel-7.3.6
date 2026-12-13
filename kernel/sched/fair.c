@@ -6714,6 +6714,9 @@ vslice_found:
 	    !se->sched_delayed) {
 		u64 credit = bore_credit_ns(task_of(se));
 
+		/* the deadline is virtual time, so scale the credit to it */
+		if (credit)
+			credit = calc_delta_fair(credit, se);
 		if (credit && se->deadline > credit)
 			se->deadline -= credit;
 	}
