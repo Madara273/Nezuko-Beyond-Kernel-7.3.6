@@ -819,32 +819,6 @@ struct blocked_on_lock {
 	enum blocked_on_type type;
 };
 
-#ifdef CONFIG_SCHED_BORE
-#define BORE_BC_TIMESTAMP_SHIFT 16
-
-struct bore_bc {
-	union {
-		struct {
-			u64		timestamp:	48;
-			u64		penalty:	16;
-		};
-		u64			value;
-	};
-};
-
-struct bore_ctx {
-	u64				burst_time;
-	u64				credit_sleep;
-	u16				prev_penalty;
-	u16				curr_penalty;
-	u16				penalty;
-	bool			stop_update;
-	bool			futex_waiting;
-	struct bore_bc	subtree;
-	struct bore_bc	group;
-};
-#endif /* CONFIG_SCHED_BORE */
-
 struct task_struct {
 #ifdef CONFIG_THREAD_INFO_IN_TASK
 	/*
@@ -906,9 +880,6 @@ struct task_struct {
 #ifdef CONFIG_SCHED_CLASS_EXT
 	struct sched_ext_entity		scx;
 #endif
-#ifdef CONFIG_SCHED_BORE
-	struct bore_ctx			bore;
-#endif /* CONFIG_SCHED_BORE */
 	const struct sched_class	*sched_class;
 
 #ifdef CONFIG_SCHED_CORE
@@ -1683,11 +1654,20 @@ struct task_struct {
 		unsigned	user_dumpable:1;
 		});
 
+#if defined(CONFIG_SCHED_BORE) && !defined(__GENKSYMS__)
+	/* Keep task_struct offsets and symbol versions stable for modules. */
+	ANDROID_KABI_USE(4, u64 bore_burst_time);
+	ANDROID_KABI_USE(5, u64 bore_credit_sleep);
+	ANDROID_KABI_USE(6, struct bore_ctx bore);
+	ANDROID_KABI_USE(7, struct bore_bc bore_subtree);
+	ANDROID_KABI_USE(8, struct bore_bc bore_group);
+#else
 	ANDROID_KABI_RESERVE(4);
 	ANDROID_KABI_RESERVE(5);
 	ANDROID_KABI_RESERVE(6);
 	ANDROID_KABI_RESERVE(7);
 	ANDROID_KABI_RESERVE(8);
+#endif
 
 #ifdef CONFIG_RV
 	/*
