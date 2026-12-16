@@ -544,3 +544,4 @@
 /vendor/lib/modules/hackrf.ko:
 /vendor/lib/modules/usbip-core.ko:
 /vendor/lib/modules/usbip-host.ko: /vendor/lib/modules/usbip-core.ko
+/vendor/lib/modules/coresight-etm4x.ko: /vendor/lib/modules/coresight-csr.ko /vendor/lib/modules/coresight.ko

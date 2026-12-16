@@ -35,6 +35,7 @@ cnss_utils.ko
 coresight-csr.ko
 coresight-cti.ko
 coresight-dummy.ko
+coresight-etm4x.ko
 coresight-funnel.ko
 coresight-qmi.ko
 coresight-remote-etm.ko

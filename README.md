@@ -66,7 +66,7 @@ Nezuko uses those Android kernel foundations in a device-specific build:
   created from compiled outputs and device templates. The DTB goes into
   `vendor_boot`; DTBO is packaged separately.
 
-The current build contains **707 unique modules**. Image contents, partition sizes,
+The current build contains **708 unique modules**. Image contents, partition sizes,
 archive signatures and checksums are checked before packaging reports success.
 
 ## Build
