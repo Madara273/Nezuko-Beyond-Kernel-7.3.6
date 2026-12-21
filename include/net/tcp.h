@@ -1136,7 +1136,9 @@ enum tcp_ca_event {
 	CA_EVENT_LOSS,		/* loss timeout */
 	CA_EVENT_ECN_NO_CE,	/* ECT set, but not CE marked */
 	CA_EVENT_ECN_IS_CE,	/* received CE marked IP packet */
+#ifndef __GENKSYMS__
 	CA_EVENT_TLP_RECOVERY,	/* a lost segment was repaired by TLP probe */
+#endif
 };
 ANDROID_KABI_ENUMERATOR_IGNORE(tcp_ca_event, CA_EVENT_TLP_RECOVERY);
 
@@ -1199,11 +1201,13 @@ struct rate_sample {
 	bool is_app_limited;	/* is sample from packet with bubble in pipe? */
 	bool is_retrans;	/* is sample from retransmission? */
 	bool is_ack_delayed;	/* is this (likely) a delayed ACK? */
+#ifndef __GENKSYMS__
 	ANDROID_KABI_IGNORE(1, bool is_acking_tlp_retrans_seq); /* ACKed a TLP retransmit sequence? */
 	ANDROID_KABI_IGNORE(2, bool is_ece); /* did this ACK have ECN marked? */
 	ANDROID_KABI_IGNORE(3, u32 tx_in_flight); /* packets in flight at starting timestamp */
 	ANDROID_KABI_IGNORE(4, s32  lost); /* number of packets lost over interval */
 	ANDROID_KABI_IGNORE(5, u32  prior_lost); /* tp->lost at "prior_mstamp" */
+#endif
 };
 ANDROID_KABI_BYTE_SIZE(rate_sample, 72);
 
@@ -2579,13 +2583,13 @@ struct bbr3 {
 		loss_in_round:1,       /* loss marked in this round trip? */
 		ecn_in_round:1,	       /* ECN marked in this round trip? */
 		ack_phase:3,	       /* bbr_ack_phase: meaning of ACKs */
-		loss_events_in_round:4,/* losses in STARTUP round */
-		initialized:1;	       /* has bbr_init() been called? */
+		loss_events_in_round:4;/* losses in STARTUP round */
 	u32	alpha_last_delivered;	 /* tp->delivered    at alpha update */
 	u32	alpha_last_delivered_ce; /* tp->delivered_ce at alpha update */
 
-	u8	unused_4;		/* to preserve alignment */
+	bool	initialized;
 	struct tcp_plb_state plb;
+	struct rcu_head rcu;
 
 	/* react to a specific lost skb (optional) */
 	void (*skb_marked_lost)(struct sock *sk, const struct sk_buff *skb);

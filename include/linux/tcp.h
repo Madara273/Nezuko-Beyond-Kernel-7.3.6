@@ -190,6 +190,8 @@ static inline bool tcp_rsk_used_ao(const struct request_sock *req)
 
 #define TCP_RMEM_TO_WIN_SCALE 8
 
+struct bbr3;
+
 struct tcp_sock {
 	/* Cacheline organization can be found documented in
 	 * Documentation/networking/net_cachelines/tcp_sock.rst.
@@ -385,6 +387,7 @@ struct tcp_sock {
 		syn_data_acked:1;/* data in SYN is acked by SYN-ACK */
 
 	u8	keepalive_probes; /* num of allowed keep alive probes	*/
+#ifndef __GENKSYMS__
 	union {
 		u8	__kabi_ignored_0;
 		struct {
@@ -393,6 +396,7 @@ struct tcp_sock {
 				pad_unused:5;
 		};
 	};
+#endif
 	u32	tcp_tx_delay;	/* delay (in usec) added to TX packets */
 
 /* RTT measurement */
@@ -511,7 +515,11 @@ struct tcp_sock {
 	struct request_sock __rcu *fastopen_rsk;
 	struct saved_syn *saved_syn;
 
+#ifdef __GENKSYMS__
 	ANDROID_KABI_RESERVE(1);
+#else
+	ANDROID_KABI_USE(1, struct bbr3 __rcu *bbr3);
+#endif
 	ANDROID_OEM_DATA(1);
 };
 

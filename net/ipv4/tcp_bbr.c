@@ -1121,7 +1121,7 @@ static size_t bbr_get_info(struct sock *sk, u32 ext, int *attr,
 		info->bbr.bbr_pacing_gain	= bbr->pacing_gain;
 		info->bbr.bbr_cwnd_gain		= bbr->cwnd_gain;
 		*attr = INET_DIAG_BBRINFO;
-		return sizeof(info->bbr);
+		return offsetof(struct tcp_bbr_info, bbr_bw_hi_lsb);
 	}
 	return 0;
 }

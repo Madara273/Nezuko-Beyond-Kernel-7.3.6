@@ -287,8 +287,9 @@ static void bbr3_skb_marked_lost(struct sock *sk, const struct sk_buff *skb);
 
 static inline struct bbr3 *bbr3_get_priv(const struct sock *sk)
 {
-	/* Read the address value out of slot 0 of the 104-byte array space */
-	return *(struct bbr3 **)inet_csk_ca(sk);
+	/* Congestion control callbacks serialize state through the socket. */
+	return rcu_dereference_protected(tcp_sk(sk)->bbr3,
+					 lockdep_sock_is_held(sk));
 }
 
 /* This connection can use ECN if both endpoints have signaled ECN support in
@@ -2027,22 +2028,16 @@ static struct tcp_congestion_ops bbr3_reno __read_mostly = {
 static void bbr3_init(struct sock *sk)
 {
 	struct tcp_sock *tp = tcp_sk(sk);
-	struct bbr3 **bbr3_ptr = (struct bbr3 **)inet_csk_ca(sk);
 	struct bbr3 *bbr;
 
-	bbr = kmalloc(sizeof(struct bbr3), GFP_ATOMIC);
+	bbr = kzalloc(sizeof(*bbr), GFP_ATOMIC);
 	if (unlikely(!bbr)) {
-		inet_csk(sk)->icsk_ca_ops = &bbr3_reno;
+		WRITE_ONCE(inet_csk(sk)->icsk_ca_ops, &bbr3_reno);
 		return;
 	}
 
-	memset(bbr, 0, sizeof(struct bbr3));
-
-	*bbr3_ptr = bbr;
-
 	bbr->skb_marked_lost = bbr3_skb_marked_lost;
-	
-	bbr->initialized = 1;
+	rcu_assign_pointer(tp->bbr3, bbr);
 
 	bbr->init_cwnd = min(0x7FU, tcp_snd_cwnd(tp));
 	bbr->prior_cwnd = tp->prior_cwnd;
@@ -2117,18 +2112,21 @@ static void bbr3_init(struct sock *sk)
 
 	if (bbr_can_use_ecn(sk))
 		tp->ecn_flags |= TCP_ECN_ECT_PERMANENT;
+
+	smp_store_release(&bbr->initialized, true);
 }
 
 __used noinline static void bbr3_release(struct sock *sk)
 {
-	struct bbr3 **bbr3_ptr = (struct bbr3 **)inet_csk_ca(sk);
+	struct tcp_sock *tp = tcp_sk(sk);
+	struct bbr3 *bbr;
 
-	tcp_sk(sk)->ecn_flags &= ~TCP_ECN_ECT_PERMANENT;
+	tp->ecn_flags &= ~TCP_ECN_ECT_PERMANENT;
 
-	if (*bbr3_ptr) {
-		kfree(*bbr3_ptr);
-		*bbr3_ptr = NULL;
-	}
+	/* TCP diagnostics may still be reading this state under RCU. */
+	bbr = rcu_replace_pointer(tp->bbr3, NULL, lockdep_sock_is_held(sk));
+	if (bbr)
+		kfree_rcu(bbr, rcu);
 }
 
 /* BBR marks the current round trip as a loss round. */
@@ -2264,16 +2262,19 @@ static size_t bbr3_get_info(struct sock *sk, u32 ext, int *attr,
 	if (ext & (1 << (INET_DIAG_BBRINFO - 1)) ||
 	    ext & (1 << (INET_DIAG_VEGASINFO - 1))) {
 		struct tcp_bbr_info *bbr_info;
+		struct bbr3 *bbr;
+		u32 max_bw, lo_bw;
 		u64 bw, bw_hi, bw_lo;
-		
-		struct bbr3 *bbr = bbr3_get_priv(sk);
-		if(!bbr || !bbr->initialized)
+
+		bbr = rcu_dereference(tcp_sk(sk)->bbr3);
+		if (!bbr || !smp_load_acquire(&bbr->initialized))
 			return 0;
 
-		bw = bbr_bw_bytes_per_sec(sk, bbr_bw(sk));
-		bw_hi = bbr_bw_bytes_per_sec(sk, bbr_max_bw(sk));
-		bw_lo = bbr->bw_lo == ~0U ?
-			~0ULL : bbr_bw_bytes_per_sec(sk, bbr->bw_lo);
+		max_bw = max(READ_ONCE(bbr->bw_hi[0]), READ_ONCE(bbr->bw_hi[1]));
+		lo_bw = READ_ONCE(bbr->bw_lo);
+		bw = bbr_bw_bytes_per_sec(sk, min(max_bw, lo_bw));
+		bw_hi = bbr_bw_bytes_per_sec(sk, max_bw);
+		bw_lo = lo_bw == ~0U ? ~0ULL : bbr_bw_bytes_per_sec(sk, lo_bw);
 		bbr_info = &info->bbr;
 
 		memset(bbr_info, 0, sizeof(*bbr_info));
@@ -2291,7 +2292,8 @@ static size_t bbr3_get_info(struct sock *sk, u32 ext, int *attr,
 		bbr_info->bbr_version		= (__u8)BBR_VERSION;
 		bbr_info->bbr_inflight_lo	= bbr->inflight_lo;
 		bbr_info->bbr_inflight_hi	= bbr->inflight_hi;
-		bbr_info->bbr_extra_acked	= bbr_extra_acked(sk);
+		bbr_info->bbr_extra_acked	= max(READ_ONCE(bbr->extra_acked[0]),
+						      READ_ONCE(bbr->extra_acked[1]));
 		*attr = INET_DIAG_BBRINFO;
 		return sizeof(*bbr_info);
 	}

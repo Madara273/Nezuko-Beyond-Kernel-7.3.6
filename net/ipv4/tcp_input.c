@@ -1140,18 +1140,14 @@ static void tcp_verify_retransmit_hint(struct tcp_sock *tp, struct sk_buff *skb)
  */
 static void tcp_notify_skb_loss_event(struct tcp_sock *tp, const struct sk_buff *skb)
 {
-	struct bbr3 *bbr3 = NULL;
 	struct sock *sk = (struct sock *)tp;
-	const struct tcp_congestion_ops *ca_ops = inet_csk(sk)->icsk_ca_ops;
+	struct bbr3 *bbr3;
 
 	tp->lost += tcp_skb_pcount(skb);
 
-	if(ca_ops && strncmp(ca_ops->name, "bbr3", 4) == 0)
-	{
-		bbr3 = *(struct bbr3 **)inet_csk_ca(sk);
-		if (bbr3 && bbr3->skb_marked_lost)
-			bbr3->skb_marked_lost(sk, skb);
-	}
+	bbr3 = rcu_dereference_protected(tp->bbr3, lockdep_sock_is_held(sk));
+	if (bbr3)
+		bbr3->skb_marked_lost(sk, skb);
 }
 
 void tcp_mark_skb_lost(struct sock *sk, struct sk_buff *skb)
