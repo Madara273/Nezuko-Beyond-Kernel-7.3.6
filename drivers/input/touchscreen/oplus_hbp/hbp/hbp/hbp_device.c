@@ -902,13 +902,17 @@ static int hbp_register_irq_func(struct hbp_device *hbp_dev)
 	}
 
 	if (hbp_dev->irq_freed) {
+		/*
+		 * The chip is not powered yet and holds the level triggered
+		 * line active, so the IRQ must not be enabled even briefly.
+		 */
 		ret = request_threaded_irq(hbp_dev->irq,
 					   hbp_irq_handler,
 					   hbp_irq_threaded_fn,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)) || !defined(CONFIG_TOUCHPANEL_MTK_PLATFORM)
-					   hbp_dev->irq_flags | IRQF_ONESHOT,
+					   hbp_dev->irq_flags | IRQF_ONESHOT | IRQF_NO_AUTOEN,
 #else
-					   hbp_dev->irq_flags | IRQF_ONESHOT | IRQF_NO_SUSPEND,
+					   hbp_dev->irq_flags | IRQF_ONESHOT | IRQF_NO_SUSPEND | IRQF_NO_AUTOEN,
 #endif
 					   irq_name,
 					   hbp_dev);
@@ -917,7 +921,6 @@ static int hbp_register_irq_func(struct hbp_device *hbp_dev)
 			return ret;
 		}
 
-		disable_irq(hbp_dev->irq);
 		hbp_dev->irq_freed = false;
 		hbp_dev->irq_enabled = false;
 	}
