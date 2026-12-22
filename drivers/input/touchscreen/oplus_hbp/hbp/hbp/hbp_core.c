@@ -168,13 +168,10 @@ int hbp_register_devices(void *priv,
 	if (!hbp_dev) {
 		return -ENODEV;
 	} else if (hbp_dev && hbp_dev->errReason < 0) {
-		hbp_err("device create error\n");
 		ret = hbp_dev->errReason;
-		if (hbp_dev) {
-			kfree(hbp_dev);
-			hbp_dev = NULL;
-			hbp_err("hbp_dev is free\n");
-		}
+		if (ret != -EPROBE_DEFER)
+			hbp_err("device create error %d\n", ret);
+		kfree(hbp_dev);
 		return ret;
 	}
 

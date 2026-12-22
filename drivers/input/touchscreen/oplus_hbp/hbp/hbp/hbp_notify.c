@@ -175,11 +175,12 @@ static void hbp_register_notify_cb_mtk(struct hbp_device *hbp_dev, struct drm_pa
 int hbp_register_notify_cb(struct hbp_device *hbp_dev, struct device *dev)
 {
 #if IS_ENABLED(CONFIG_QCOM_PANEL_EVENT_NOTIFIER)
-	struct drm_panel *drm;
+	struct drm_panel *drm = NULL;
 	struct device_node *dsi_np, *panel_np;
 	const char *dsi_name;
 	int i = 0, count = 0;
 	int retry = 0;
+	bool deferred = false;
 
 	for(retry = 0; retry < 10; retry++) {
 		dsi_np = of_find_node_by_name(NULL, "oplus,dsi-display-dev");
@@ -203,6 +204,8 @@ int hbp_register_notify_cb(struct hbp_device *hbp_dev, struct device *dev)
 				of_node_put(panel_np);
 				if (!IS_ERR_OR_NULL(drm)) {
 					break;
+				} else if (PTR_ERR(drm) == -EPROBE_DEFER) {
+					deferred = true;
 				} else {
 					hbp_err("drm err %ld",  PTR_ERR(drm));
 				}
@@ -218,6 +221,9 @@ int hbp_register_notify_cb(struct hbp_device *hbp_dev, struct device *dev)
 			hbp_info("Success to get panel info\n");
 			break;
 		}
+		/* The panel driver is not up yet, the driver core will retry. */
+		if (deferred)
+			return -EPROBE_DEFER;
 	}
 	if (retry == 10) {
 		hbp_err("ts check panel dt failed\n");
