@@ -396,7 +396,8 @@ struct hbp_device *hbp_device_create(void *priv,
 
 	ret = hbp_register_notify_cb(hbp_dev, dev);
 	if (ret < 0) {
-		hbp_err("Failed to register notify\n");
+		if (ret != -EPROBE_DEFER)
+			hbp_err("Failed to register notify\n");
 		hbp_dev->errReason = ret;
 		goto exit;
 	}

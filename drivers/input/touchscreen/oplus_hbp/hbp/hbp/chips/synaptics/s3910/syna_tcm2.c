@@ -530,8 +530,12 @@ static int syna_dev_probe(struct platform_device *pdev)
 								&info,
 								&tcm_hcd->bus_ops);
 	if (ret < 0) {
-		hbp_info("failed to register device\n");
-		goto err_exit;
+		if (ret != -EPROBE_DEFER)
+			hbp_err("failed to register device %d\n", ret);
+		platform_set_drvdata(pdev, NULL);
+		syna_tcm_remove_device(tcm_dev);
+		kfree(tcm_hcd);
+		return ret;
 	}
 
 	tcm_hcd->tcm_dev->bus_ops = tcm_hcd->bus_ops;
