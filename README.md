@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>OnePlus 15/R · SM8850/45 / Canoe · OxygenOS</strong><br>
-  Linux 6.12.97 · Android 16
+  Linux 6.12.122 · Android 16
 </p>
 
 <p align="center">
