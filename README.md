@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>OnePlus 15/R · SM8850/45 / Canoe · OxygenOS</strong><br>
-  Linux 6.12.97 · Android 16
+  Linux 7.3.6 · Android 16
 </p>
 
 <p align="center">
@@ -18,6 +18,15 @@ Nezuko is a custom kernel for OnePlus 15/R, built around the Canoe platform and
 Macan device layout. Qualcomm platform code and Oplus drivers live in the same
 source tree as the Android common kernel, with matching modules and device trees.
 
+This branch runs **Linux 7.3.6** on a phone that ships with Linux 6.12. The platform
+code, the vendor modules and the Android vendor hooks were ported to the new kernel.
+The kernel on the original base stays in the branch
+[nezuko-6.12.122](https://github.com/Madara273/Nezuko-Beyond-Kernel-7.3.6/tree/nezuko-6.12.122).
+
+> [!NOTE]
+> Android starts and runs on Macan, but this branch is young and still being tested.
+> Keep the `boot`, `vendor_boot` and `dtbo` images of a working kernel at hand.
+
 The configuration is [nezuko-canoe_defconfig](arch/arm64/configs/nezuko-canoe_defconfig).
 
 ## Features
@@ -25,10 +34,11 @@ The configuration is [nezuko-canoe_defconfig](arch/arm64/configs/nezuko-canoe_de
 | Feature | Included work |
 | :--- | :--- |
 | **CASS + WALT** | CPU placement based on load, capacity and idle latency, integrated with Qualcomm WALT. |
+| **BORE** | Earlier turns for short bursts of work, on top of EEVDF. CASS picks the CPU, BORE the order on it. |
 | **Sakura I/O** | Default scheduler for non-zoned devices, with read preference, deadline aging and adaptive background writes. |
 | **BBRv3** | Default TCP congestion control in the Canoe build configuration. |
 | **Wi-Fi monitor + injection** | Onboard WCN7750 monitor mode and direct packet injection, with coexistence, channel-change and RX lifetime fixes. |
-| **KernelSU Next** | Built-in root support, preinit integration and support for the Shinobi manager. |
+| **KernelSU Next + SUSFS** | Built-in root support with SUSFS v2.4.0, direct syscall hooks and preinit integration. |
 | **NTSync** | NT synchronization primitives for compatible Wine userspace. |
 | **C ashmem** | Memfd-compatible ioctls and the C implementation for builds without Rust. |
 | **Device fixes** | UX memory pool references, camera name bounds, network sysctl registration and Macan device trees. |
@@ -50,7 +60,7 @@ Nezuko uses those Android kernel foundations in a device-specific build:
   created from compiled outputs and device templates. The DTB goes into
   `vendor_boot`; DTBO is packaged separately.
 
-The current build contains **679 unique modules**. Image contents, partition sizes,
+The current build contains **678 unique modules**. Image contents, partition sizes,
 archive signatures and checksums are checked before packaging reports success.
 
 ## Build
@@ -61,26 +71,16 @@ archive signatures and checksums are checked before packaging reports success.
 ./build.sh
 ```
 
-**Bazel / Kleaf**, after preparing the tools in [Bazel setup](bazel/README.md):
-
-```sh
-./nezuko-bazel-build
-```
-
-Both paths create a signed AnyKernel ZIP. Default archive directories:
-
-| Build | Archive directory |
-| :--- | :--- |
-| Make | `../Nezuko/out/AnyKernel3` |
-| Bazel | `out/canoe/AnyKernel3` |
-
-The Bazel launcher reuses the local signing identity prepared by `build.sh`.
+The script creates a signed AnyKernel ZIP in `../Nezuko/out/AnyKernel3`.
 
 ## Credits
 
 Linux and Android common kernel contributors, Qualcomm, OnePlus OSS,
 Sultan Alsawaf for CASS, Loukious for the Wi-Fi monitor/injection work,
 Elizabeth Figura and NTSync contributors, KernelSU Next and AnyKernel3 contributors.
+Masahito Suzuki for BORE, simonpunk for SUSFS, the BBR team at Google for BBRv3,
+Oleksandr Natalenko and CachyOS for the ports of BBRv3 and BORE to new kernels,
+Juhyung Park for the uname override.
 Sakura I/O comes from [Sakura.MTX-OP9-Pro](https://github.com/Madara273/Sakura.MTX-OP9-Pro).
 The packet injection stability fixes also originate from Sakura.MTX [Sakura.MTX-OP9-Pro](https://github.com/Madara273/Sakura.MTX-OP9-Pro).
 
