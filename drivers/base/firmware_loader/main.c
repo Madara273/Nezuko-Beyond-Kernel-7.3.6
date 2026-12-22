@@ -1000,13 +1000,19 @@ _request_firmware(const struct firmware **firmware_p, const char *name,
 		ret = firmware_fallback_platform(fw->priv);
 
 	if (ret) {
-		if (!(opt_flags & FW_OPT_NO_WARN))
-			dev_warn(device,
-				 "Direct firmware load for %s failed with error %d\n",
-				 name, ret);
+		int direct_ret = ret;
+
 		if (nondirect)
 			ret = firmware_fallback_sysfs(fw, name, device,
 						      opt_flags, ret);
+		/*
+		 * Android serves most firmware through ueventd, so a missing
+		 * file is only worth a warning once the fallback failed too.
+		 */
+		if (ret && !(opt_flags & FW_OPT_NO_WARN))
+			dev_warn(device,
+				 "Direct firmware load for %s failed with error %d\n",
+				 name, direct_ret);
 	} else
 		ret = assign_fw(fw, device);
 
