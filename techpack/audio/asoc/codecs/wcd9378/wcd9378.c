@@ -4998,14 +4998,21 @@ static int wcd9378_probe(struct platform_device *pdev)
 
 	wcd9378->wakeup = wcd9378_wakeup;
 
-	return component_master_add_with_match(dev,
+	ret = component_master_add_with_match(dev,
 					&wcd9378_comp_ops, match);
+	if (ret)
+		goto err_lock_init;
+
+	return 0;
 
 err_lock_init:
 	mutex_destroy(&wcd9378->micb_lock);
 	mutex_destroy(&wcd9378->wakeup_lock);
 	mutex_destroy(&wcd9378->sys_usage_lock);
 err:
+	msm_cdc_disable_static_supplies(dev, wcd9378->supplies,
+					pdata->regulator,
+					pdata->num_supplies);
 	return ret;
 }
 
