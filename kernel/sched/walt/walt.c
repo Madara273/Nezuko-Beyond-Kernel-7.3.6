@@ -6111,10 +6111,26 @@ static void walt_remove_cpufreq_efficiencies_available(void)
 	}
 }
 
+/*
+ * Rebuilding the domains replaces the root domain and frees the old one, so
+ * look it up each time instead of keeping the pointer.
+ */
+static bool walt_perf_domains_ready(void)
+{
+	struct root_domain *rd;
+	bool ready;
+
+	rcu_read_lock();
+	rd = READ_ONCE(cpu_rq(cpumask_first(cpu_active_mask))->rd);
+	ready = rd && rcu_access_pointer(rd->pd);
+	rcu_read_unlock();
+
+	return ready;
+}
+
 static void walt_init(struct work_struct *work)
 {
 	static atomic_t already_inited = ATOMIC_INIT(0);
-	struct root_domain *rd = cpu_rq(cpumask_first(cpu_active_mask))->rd;
 	int i;
 
 	might_sleep();
@@ -6137,7 +6153,7 @@ static void walt_init(struct work_struct *work)
 
 	wait_for_completion_interruptible(&tick_sched_clock_completion);
 
-	if (!rcu_access_pointer(rd->pd)) {
+	if (!walt_perf_domains_ready()) {
 		/*
 		 * perf domains not properly configured.  this is a must as
 		 * create_freq_to_cost depends on rd->pd being properly
@@ -6161,10 +6177,9 @@ static void walt_init(struct work_struct *work)
 	 * see walt_find_energy_efficient_cpu(), and
 	 * create_freq_to_cost().
 	 */
-	if (!rcu_access_pointer(rd->pd) && num_sched_clusters > 1)
-		WALT_BUG(WALT_BUG_WALT, NULL,
-			 "root domain's perf-domain values not initialized rd->pd=%p.",
-			 rd->pd);
+	if (num_sched_clusters > 1 && !walt_perf_domains_ready())
+		WALT_BUG(WALT_BUG_WALT, NULL, "%s",
+			 "root domain's perf-domain values not initialized");
 
 	walt_register_sysctl();
 	walt_register_debugfs();
