@@ -108,20 +108,14 @@ typedef struct {
     size_t ddictPtrCount;
 } ZSTD_DDictHashSet;
 
-#ifndef ZSTD_DECODER_INTERNAL_BUFFER
-#  define ZSTD_DECODER_INTERNAL_BUFFER  (1 << 16)
+/* Literals up to this size are stored in dctx->litBuffer. Larger literals are stored in dst. */
+#ifndef ZSTD_LITBUFFER_SIZE
+#  define ZSTD_LITBUFFER_SIZE (4 * 1024)
 #endif
 
-#define ZSTD_LBMIN 64
-#define ZSTD_LBMAX (128 << 10)
-
-/* extra buffer, compensates when dst is not large enough to store litBuffer */
-#define ZSTD_LITBUFFEREXTRASIZE  BOUNDED(ZSTD_LBMIN, ZSTD_DECODER_INTERNAL_BUFFER, ZSTD_LBMAX)
-
 typedef enum {
-    ZSTD_not_in_dst = 0,  /* Stored entirely within litExtraBuffer */
-    ZSTD_in_dst = 1,           /* Stored entirely within dst (in memory after current output write) */
-    ZSTD_split = 2            /* Split between litExtraBuffer and dst */
+    ZSTD_not_in_dst = 0,  /* Stored in litBuffer, or referenced directly in the compressed input */
+    ZSTD_in_dst = 1       /* Stored at the end of the dstCapacity given to the block decoder */
 } ZSTD_litLocation_e;
 
 struct ZSTD_DCtx_s
@@ -134,7 +128,7 @@ struct ZSTD_DCtx_s
     U32 workspace[HUF_DECOMPRESS_WORKSPACE_SIZE_U32];   /* space needed when building huffman tables */
     const void* previousDstEnd;   /* detect continuity */
     const void* prefixStart;      /* start of current segment */
-    const void* virtualStart;     /* virtual start of previous segment if it was just before current one */
+    size_t extDictSize;           /* extDict is [dictEnd - extDictSize, dictEnd). <= PTRDIFF_MAX. */
     const void* dictEnd;          /* end of previous segment */
     size_t expected;
     ZSTD_FrameHeader fParams;
@@ -156,12 +150,18 @@ struct ZSTD_DCtx_s
     size_t staticSize;
     int isFrameDecompression;
 #if DYNAMIC_BMI2
-    int bmi2;                     /* == 1 if the CPU supports BMI2 and 0 otherwise. CPU support is determined dynamically once per context lifetime. */
+    int bmi2;                     /* == 1 if the CPU supports BMI2 and 0 otherwise when CPU state
+                                   * is cached per context. Never read this directly: use ZSTD_DCtx_get_bmi2(),
+                                   * which also handles builds
+                                   * where cached CPU state is not used. */
+#endif
+#if DYNAMIC_APXF
+    int apxf;                     /* == 1 if the CPU supports APXF and 0 otherwise. CPU support is determined dynamically once per context lifetime. */
 #endif
 
     /* dictionary */
     ZSTD_DDict* ddictLocal;
-    const ZSTD_DDict* ddict;     /* set by ZSTD_initDStream_usingDDict(), or ZSTD_DCtx_refDDict() */
+    const ZSTD_DDict* ddict;     /* single-DDict state; NULL while ddictSet exists */
     U32 dictID;
     int ddictIsCold;             /* if == 1 : dictionary is "new" for working context, and presumed "cold" (not in cpu cache) */
     ZSTD_dictUses_e dictUses;
@@ -187,10 +187,8 @@ struct ZSTD_DCtx_s
     ZSTD_outBuffer expectedOutBuffer;
 
     /* workspace */
-    BYTE* litBuffer;
-    const BYTE* litBufferEnd;
     ZSTD_litLocation_e litBufferLocation;
-    BYTE litExtraBuffer[ZSTD_LITBUFFEREXTRASIZE + WILDCOPY_OVERLENGTH]; /* literal buffer can be split between storage within dst and within this scratch buffer */
+    BYTE litBuffer[ZSTD_LITBUFFER_SIZE + WILDCOPY_OVERLENGTH]; /* scratch buffer for small literals, and the end of large ones */
     BYTE headerBuffer[ZSTD_FRAMEHEADERSIZE_MAX];
 
     size_t oversizedDuration;
@@ -203,9 +201,29 @@ struct ZSTD_DCtx_s
     /* Tracing */
 };  /* typedef'd to ZSTD_DCtx within "zstd.h" */
 
+/*
+ * @returns the cached per-context BMI2 dispatch hint, or 0 when the build does
+ *          not use cached CPU state.
+ *
+ * Beware: this is *not* a "does the CPU support BMI2" test. When BMI2 is enabled
+ * at compile time, DYNAMIC_BMI2 is 0: the whole library is already compiled with
+ * BMI2, no separate variant exists, and this returns 0 even though the CPU does
+ * support BMI2. Only use the result as a dispatch hint passed to a lower-level
+ * BMI2/default selector. Integrations may ignore the cached hint and consult
+ * their own CPU-feature policy at that selector.
+ */
 MEM_STATIC int ZSTD_DCtx_get_bmi2(const struct ZSTD_DCtx_s *dctx) {
 #if DYNAMIC_BMI2
     return dctx->bmi2;
+#else
+    (void)dctx;
+    return 0;
+#endif
+}
+
+MEM_STATIC int ZSTD_DCtx_get_apxf(const struct ZSTD_DCtx_s *dctx) {
+#if DYNAMIC_APXF
+    return dctx->apxf;
 #else
     (void)dctx;
     return 0;
@@ -222,10 +240,27 @@ MEM_STATIC int ZSTD_DCtx_get_bmi2(const struct ZSTD_DCtx_s *dctx) {
 size_t ZSTD_loadDEntropy(ZSTD_entropyDTables_t* entropy,
                    const void* const dict, size_t const dictSize);
 
+/*! ZSTD_segmentSize() :
+ *  @return end - start, for two pointers into the same object.
+ *  Also defines NULL - NULL == 0, which the decoder uses for "no history". */
+MEM_STATIC size_t ZSTD_segmentSize(const void* end, const void* start)
+{
+    return end == start ? 0 : (size_t)((const char*)end - (const char*)start);
+}
+
+/*! ZSTD_clipHistory() :
+ *  Clip the retained history to the last window of output, once the
+ *  frame has decoded a window. `outputEnd` ends the current prefix,
+ *  and `decodedSize` is the output before the coming block or item.
+ *  This function cannot fail. */
+void ZSTD_clipHistory(ZSTD_DCtx* dctx, const void* outputEnd, U64 decodedSize);
+
 /*! ZSTD_checkContinuity() :
  *  check if next `dst` follows previous position, where decompression ended.
  *  If yes, do nothing (continue on current segment).
  *  If not, classify previous segment as "external dictionary", and start a new segment.
+ *  A zero dstSize starts no new segment. Callers must only advance
+ *  previousDstEnd when bytes are actually produced or inserted.
  *  This function cannot fail. */
 void ZSTD_checkContinuity(ZSTD_DCtx* dctx, const void* dst, size_t dstSize);
 
