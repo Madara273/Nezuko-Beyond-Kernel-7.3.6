@@ -11,6 +11,7 @@
 #include <linux/fips.h>
 #include <linux/kthread.h>
 #include <linux/module.h>
+#include <linux/preempt.h>
 #include <linux/types.h>
 
 #include "lrng_definitions.h"
@@ -86,15 +87,19 @@ static void __lrng_jent_get(u8 *e, u32 *e_bits, u32 requested_bits)
 {
 	int ret;
 	u32 ent_bits = lrng_jent_entropylevel(requested_bits);
-	unsigned long flags;
-	static DEFINE_SPINLOCK(lrng_jent_lock);
 
 	if (!lrng_jent_initialized)
 		goto err;
 
-	spin_lock_irqsave(&lrng_jent_lock, flags);
+	/*
+	 * The Jitter RNG serializes its callers with a mutex. The atomic DRNG
+	 * is seeded with a spinlock held, it only gets the blocks which the
+	 * asynchronous monitor collected before.
+	 */
+	if (!preemptible())
+		goto err;
+
 	ret = crypto_rng_get_bytes(jent, e, requested_bits >> 3);
-	spin_unlock_irqrestore(&lrng_jent_lock, flags);
 
 	if (ret) {
 		pr_debug("Jitter RNG failed with %d\n", ret);
