@@ -45,6 +45,7 @@
 #define OPLUS_FALSE 0
 
 #define DPI_ID_TMGP_SGAME_STREAM_GAME_DATA  0x10101
+#define DPI_ID_APP_MASK 0xFFFF0000 /* the same as in dpi_api.h */
 #define GAME_SKB_PRIORITY 6
 #define GAME_THREAD_NAME "Apoll"
 
@@ -638,8 +639,12 @@ static inline bool oplus_game_first_is_game_sk(const struct sock *sk)
 #ifdef CONFIG_ANDROID_VENDOR_OEM_DATA
 	u64 dpi_id = READ_ONCE(sk->android_oem_data1);
 
-	/* a uid-level id (only the upper 32 bits set) carries no classification */
-	if (lower_32_bits(dpi_id)) {
+	/*
+	 * a uid-level id (only the upper 32 bits set) carries no classification.
+	 * neither does a value below the app ids: sk_pid_hook stores the process
+	 * id of a connected socket in the same field, and pid_max is 32768
+	 */
+	if (dpi_id & DPI_ID_APP_MASK) {
 		return dpi_id == DPI_ID_TMGP_SGAME_STREAM_GAME_DATA;
 	}
 #endif
