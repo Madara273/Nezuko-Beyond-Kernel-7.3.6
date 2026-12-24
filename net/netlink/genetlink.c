@@ -104,7 +104,12 @@ static void
 genl_op_fill_in_reject_policy(const struct genl_family *family,
 			      struct genl_ops *op)
 {
-	if (op->policy || op->cmd < family->resv_start_op)
+	/*
+	 * A family that declares attributes without a policy is parsed
+	 * without validation. The reject policy has a single entry, so
+	 * it must never be combined with the maxattr of the family.
+	 */
+	if (op->policy || op->maxattr || op->cmd < family->resv_start_op)
 		return;
 
 	op->policy = genl_policy_reject_all;
@@ -114,7 +119,7 @@ static void
 genl_op_fill_in_reject_policy_split(const struct genl_family *family,
 				    struct genl_split_ops *op)
 {
-	if (op->policy)
+	if (op->policy || op->maxattr)
 		return;
 
 	op->policy = genl_policy_reject_all;
@@ -929,7 +934,7 @@ genl_family_rcv_msg_attrs_parse(const struct genl_family *family,
 	struct nlattr **attrbuf;
 	int err;
 
-	if (!ops->policy)
+	if (!ops->policy && !ops->maxattr)
 		return NULL;
 
 	if (ops->maxattr) {
