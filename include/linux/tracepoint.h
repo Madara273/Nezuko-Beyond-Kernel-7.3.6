@@ -330,6 +330,30 @@ static inline struct tracepoint *tracepoint_ptr_deref(tracepoint_ptr_t *p)
 		__do_trace_##name(args);				\
 	}
 
+/*
+ * Android vendor hooks. Their probes were written for tracepoints that run
+ * with preemption disabled: some of them enable it for a moment to access
+ * user memory, others rely on staying on the same CPU. Keep that contract,
+ * otherwise preempt_count underflows and interrupts are handled wrongly.
+ */
+#define DECLARE_VENDOR_HOOK_TRACE(name, proto, args)				\
+	__DECLARE_TRACE_COMMON(name, PARAMS(proto), PARAMS(args),	\
+			       PARAMS(void *__data, proto))		\
+	static inline void __do_trace_##name(proto)			\
+	{								\
+		TRACEPOINT_CHECK(name)					\
+		if (cpu_online(raw_smp_processor_id())) {		\
+			guard(srcu_fast_notrace)(&tracepoint_srcu);	\
+			guard(preempt_notrace)();			\
+			__DO_TRACE_CALL(name, TP_ARGS(args));		\
+		}							\
+	}								\
+	static inline void trace_##name(proto)				\
+	{								\
+		if (static_branch_unlikely(&__tracepoint_##name.key))	\
+			__do_trace_##name(args);			\
+	}
+
 #define __DECLARE_TRACE_SYSCALL(name, proto, args, data_proto)		\
 	__DECLARE_TRACE_COMMON(name, PARAMS(proto), PARAMS(args), PARAMS(data_proto)) \
 	static inline void __do_trace_##name(proto)			\
