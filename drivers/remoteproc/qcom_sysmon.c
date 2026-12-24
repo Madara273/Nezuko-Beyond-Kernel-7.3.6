@@ -621,7 +621,7 @@ static const struct qmi_ops ssctl_ops = {
 
 static void sysmon_notif_timeout_handler(struct timer_list *t)
 {
-	struct notif_timeout_data *td = from_timer(td, t, timer);
+	struct notif_timeout_data *td = timer_container_of(td, t, timer);
 	struct qcom_sysmon *sysmon = container_of(td, struct qcom_sysmon, timeout_data);
 
 	if (IS_ENABLED(CONFIG_QCOM_PANIC_ON_NOTIF_TIMEOUT) &&
@@ -638,7 +638,7 @@ static void sysmon_notif_timeout_handler(struct timer_list *t)
 
 static void sysmon_shutdown_notif_timeout_handler(struct timer_list *t)
 {
-	struct notif_timeout_data *td = from_timer(td, t, timer);
+	struct notif_timeout_data *td = timer_container_of(td, t, timer);
 	struct qcom_sysmon *sysmon = container_of(td, struct qcom_sysmon, timeout_data);
 
 	WARN(1, shutdown_timeout_msg, sysmon->name);
@@ -668,7 +668,7 @@ static inline void send_event(struct qcom_sysmon *sysmon, struct qcom_sysmon *so
 	} else if (sysmon->ept)
 		sysmon_send_event(sysmon, source);
 
-	del_timer_sync(&source->timeout_data.timer);
+	timer_delete_sync(&source->timeout_data.timer);
 }
 
 static int sysmon_prepare(struct rproc_subdev *subdev)
@@ -760,7 +760,7 @@ static void sysmon_stop(struct rproc_subdev *subdev, bool crashed)
 	else if (sysmon->ept)
 		sysmon->shutdown_acked = sysmon_request_shutdown(sysmon);
 
-	del_timer_sync(&sysmon->timeout_data.timer);
+	timer_delete_sync(&sysmon->timeout_data.timer);
 }
 
 static void sysmon_unprepare(struct rproc_subdev *subdev)
@@ -816,7 +816,7 @@ static irqreturn_t sysmon_shutdown_interrupt(int irq, void *data)
  * @name:	name of this subdev, to use in SSR
  * @ssctl_instance: instance id of the ssctl QMI service
  *
- * Return: A new qcom_sysmon object, or an error pointer on failure
+ * Return: A new qcom_sysmon object, or NULL on failure
  */
 struct qcom_sysmon *qcom_add_sysmon_subdev(struct rproc *rproc,
 					   const char *name,
@@ -825,7 +825,7 @@ struct qcom_sysmon *qcom_add_sysmon_subdev(struct rproc *rproc,
 	struct qcom_sysmon *sysmon;
 	int ret;
 
-	sysmon = kzalloc_obj(*sysmon);
+	sysmon = kzalloc(sizeof(*sysmon), GFP_KERNEL);
 	if (!sysmon)
 		return ERR_PTR(-ENOMEM);
 
@@ -863,6 +863,8 @@ struct qcom_sysmon *qcom_add_sysmon_subdev(struct rproc *rproc,
 						IRQF_TRIGGER_RISING | IRQF_ONESHOT,
 						"q6v5 shutdown-ack", sysmon);
 		if (ret) {
+			dev_err(sysmon->dev,
+				"failed to acquire shutdown-ack IRQ\n");
 			kfree(sysmon);
 			return ERR_PTR(ret);
 		}
@@ -876,7 +878,7 @@ struct qcom_sysmon *qcom_add_sysmon_subdev(struct rproc *rproc,
 		return ERR_PTR(ret);
 	}
 
-	qmi_add_lookup(&sysmon->qmi, QMI_SERVICE_ID_SSCTL, 0, 0);
+	qmi_add_lookup(&sysmon->qmi, 43, 0, 0);
 
 add_subdev_callbacks:
 	sysmon->subdev.prepare = sysmon_prepare;
@@ -936,25 +938,6 @@ bool qcom_sysmon_shutdown_acked(struct qcom_sysmon *sysmon)
 	return sysmon && sysmon->shutdown_acked;
 }
 EXPORT_SYMBOL_GPL(qcom_sysmon_shutdown_acked);
-
-bool qcom_sysmon_shutdown_irq_state(struct qcom_sysmon *sysmon)
-{
-	bool shutdown_state;
-	int ret;
-
-	if (!sysmon)
-		return false;
-
-	ret = irq_get_irqchip_state(sysmon->shutdown_irq,
-				    IRQCHIP_STATE_LINE_LEVEL, &shutdown_state);
-	if (ret) {
-		dev_warn(sysmon->dev, "failed to get shutdown_state: %d\n", ret);
-		return false;
-	}
-
-	return shutdown_state;
-}
-EXPORT_SYMBOL_GPL(qcom_sysmon_shutdown_irq_state);
 
 /**
  * sysmon_probe() - probe sys_mon channel

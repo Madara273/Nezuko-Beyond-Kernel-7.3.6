@@ -8,11 +8,17 @@
 #include <linux/local_lock.h>
 
 struct zcomp_strm {
-	/* The members ->buffer and ->tfm are protected by ->lock. */
+	/* The members below are protected by ->lock. */
 	local_lock_t lock;
 	/* compression/decompression buffer */
 	void *buffer;
-	struct crypto_comp *tfm;
+	/*
+	 * Copy of a stored object that spans two pages. The QPaCE engine reads
+	 * it by its physical address, so it has to be contiguous.
+	 */
+	void *local_copy;
+	struct crypto_acomp *tfm;
+	struct acomp_req *req;
 };
 
 /* dynamic per-device compression frontend */

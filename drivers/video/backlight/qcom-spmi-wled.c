@@ -549,7 +549,7 @@ static int wled_update_status(struct backlight_device *bl)
 	u16 brightness = bl->props.brightness;
 	int rc;
 
-	if (bl->props.power != FB_BLANK_UNBLANK ||
+	if (bl->props.power != BACKLIGHT_POWER_ON ||
 	    bl->props.state & BL_CORE_FBBLANK)
 		brightness = 0;
 

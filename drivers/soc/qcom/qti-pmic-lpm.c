@@ -284,8 +284,17 @@ static struct attribute *twm_ambient_attrs[] = {
 };
 ATTRIBUTE_GROUPS(twm_ambient);
 
-static struct syscore_ops qti_pmic_lpm_syscore_ops = {
-	.shutdown = qti_pmic_lpm_syscore_shutdown,
+static void qti_pmic_lpm_syscore_ops_shutdown(void *data)
+{
+	qti_pmic_lpm_syscore_shutdown();
+}
+
+static const struct syscore_ops qti_pmic_lpm_syscore_ops_table = {
+	.shutdown = qti_pmic_lpm_syscore_ops_shutdown,
+};
+
+static struct syscore qti_pmic_lpm_syscore_ops = {
+	.ops = &qti_pmic_lpm_syscore_ops_table,
 };
 
 static int pmic_get_wakeup_status(struct qti_pmic_lpm *chip)
@@ -385,7 +394,7 @@ static int qti_pmic_lpm_probe(struct platform_device *pdev)
 	 * Hence notify co-proc in syscore_ops shutdown callback which is
 	 * called after all the driver shutdown callbacks are called.
 	 */
-	register_syscore_ops(&qti_pmic_lpm_syscore_ops);
+	register_syscore(&qti_pmic_lpm_syscore_ops);
 
 	dev_info(chip->dev, "qti-pmic-lpm probe successful\n");
 

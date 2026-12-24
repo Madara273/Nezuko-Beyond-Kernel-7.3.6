@@ -53,7 +53,7 @@ static int sdei_shared_reset(void)
 	return res.a0;
 }
 
-static int sdei_event_signal(u64 target_pe)
+static int qcom_sdei_event_signal(u64 target_pe)
 {
 	struct arm_smccc_res res = { 0 };
 
@@ -81,7 +81,7 @@ static int sdei_wdg_bite_cb(u32 event, struct pt_regs *regs, void *arg)
 	for_each_possible_cpu(cpu) {
 		if (cpu == smp_processor_id())
 			continue;
-		sdei_event_signal(per_cpu(cpu_mpidr, cpu));
+		qcom_sdei_event_signal(per_cpu(cpu_mpidr, cpu));
 		mdelay(1);
 	}
 

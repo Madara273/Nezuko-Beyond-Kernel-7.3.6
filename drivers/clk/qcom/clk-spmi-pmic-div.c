@@ -3,7 +3,6 @@
  */
 
 #include <linux/bitops.h>
-#include <linux/cleanup.h>
 #include <linux/clk.h>
 #include <linux/clk-provider.h>
 #include <linux/delay.h>
@@ -112,17 +111,26 @@ static void clk_spmi_pmic_div_disable(struct clk_hw *hw)
 	spin_unlock_irqrestore(&clkdiv->lock, flags);
 }
 
-static int clk_spmi_pmic_div_determine_rate(struct clk_hw *hw,
-					    struct clk_rate_request *req)
+static long clk_spmi_pmic_div_round_rate(struct clk_hw *hw, unsigned long rate,
+					 unsigned long *parent_rate)
 {
 	unsigned int div, div_factor;
 
-	div = DIV_ROUND_UP(req->best_parent_rate, req->rate);
+	div = DIV_ROUND_UP(*parent_rate, rate);
 	div_factor = div_to_div_factor(div);
 	div = div_factor_to_div(div_factor);
 
-	req->rate = req->best_parent_rate / div;
+	return *parent_rate / div;
+}
 
+static int clk_spmi_pmic_div_ro_determine_rate(struct clk_hw *hw, struct clk_rate_request *req)
+{
+	long rate = clk_spmi_pmic_div_round_rate(hw, req->rate, &req->best_parent_rate);
+
+	if (rate < 0)
+		return rate;
+
+	req->rate = rate;
 	return 0;
 }
 
@@ -143,26 +151,30 @@ static int clk_spmi_pmic_div_set_rate(struct clk_hw *hw, unsigned long rate,
 {
 	struct clkdiv *clkdiv = to_clkdiv(hw);
 	unsigned int div_factor = div_to_div_factor(parent_rate / rate);
+	unsigned long flags;
 	bool enabled;
 	int ret;
 
-	guard(spinlock_irqsave)(&clkdiv->lock);
-
+	spin_lock_irqsave(&clkdiv->lock, flags);
 	enabled = is_spmi_pmic_clkdiv_enabled(clkdiv);
 	if (enabled) {
 		ret = spmi_pmic_clkdiv_set_enable_state(clkdiv, false);
 		if (ret)
-			return ret;
+			goto unlock;
 	}
 
 	ret = regmap_update_bits(clkdiv->regmap, clkdiv->base + REG_DIV_CTL1,
 				 DIV_CTL1_DIV_FACTOR_MASK, div_factor);
 	if (ret)
-		return ret;
+		goto unlock;
 
 	if (enabled)
 		ret = __spmi_pmic_clkdiv_set_enable_state(clkdiv, true,
 							  div_factor);
+
+unlock:
+	spin_unlock_irqrestore(&clkdiv->lock, flags);
+
 	return ret;
 }
 
@@ -171,7 +183,7 @@ static const struct clk_ops clk_spmi_pmic_div_ops = {
 	.disable = clk_spmi_pmic_div_disable,
 	.set_rate = clk_spmi_pmic_div_set_rate,
 	.recalc_rate = clk_spmi_pmic_div_recalc_rate,
-	.determine_rate = clk_spmi_pmic_div_determine_rate,
+	.determine_rate = clk_spmi_pmic_div_ro_determine_rate,
 };
 
 struct spmi_pmic_div_clk_cc {

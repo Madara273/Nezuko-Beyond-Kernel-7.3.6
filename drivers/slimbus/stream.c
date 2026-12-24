@@ -68,7 +68,7 @@ struct slim_stream_runtime *slim_stream_allocate(struct slim_device *dev,
 {
 	struct slim_stream_runtime *rt;
 
-	rt = kzalloc_obj(*rt);
+	rt = kzalloc(sizeof(*rt), GFP_KERNEL);
 	if (!rt)
 		return ERR_PTR(-ENOMEM);
 
@@ -220,7 +220,7 @@ int slim_stream_prepare(struct slim_stream_runtime *rt,
 	}
 
 	num_ports = hweight32(cfg->port_mask);
-	rt->ports = kzalloc_objs(*port, num_ports);
+	rt->ports = kcalloc(num_ports, sizeof(*port), GFP_KERNEL);
 	if (!rt->ports)
 		return -ENOMEM;
 

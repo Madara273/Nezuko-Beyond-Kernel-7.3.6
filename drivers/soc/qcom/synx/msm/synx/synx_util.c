@@ -8,6 +8,7 @@
 #include <linux/random.h>
 #include <linux/vmalloc.h>
 #include <linux/version.h>
+#include <linux/nezuko_fence.h>
 
 #include "synx_debugfs.h"
 #include "synx_util.h"
@@ -24,7 +25,7 @@ const char *synx_dummy_fence_name(struct dma_fence *fence)
 void synx_dummy_fence_release(struct dma_fence *fence)
 {
 	/* Release dma memory allocated during dma init */
-	kfree(fence->lock);
+	kfree(fence->extern_lock);
 	kfree(fence);
 	dprintk(SYNX_MEM, "Released dummy fence %pK\n", fence);
 }
@@ -155,7 +156,7 @@ int synx_dma_add_cb_no_enable_sig(struct dma_fence *fence,
 	if (WARN_ON(!fence || !func))
 		return -EINVAL;
 
-	spin_lock_irqsave(fence->lock, flags);
+	dma_fence_lock_irqsave(fence, flags);
 	if (test_bit(DMA_FENCE_FLAG_SIGNALED_BIT, &fence->flags)) {
 		INIT_LIST_HEAD(&cb->node);
 		ret = -ENOENT;
@@ -163,7 +164,7 @@ int synx_dma_add_cb_no_enable_sig(struct dma_fence *fence,
 		cb->func = func;
 		list_add_tail(&cb->node, &fence->cb_list);
 	}
-	spin_unlock_irqrestore(fence->lock, flags);
+	dma_fence_unlock_irqrestore(fence, flags);
 
 	return ret;
 }
@@ -281,7 +282,7 @@ void *synx_util_get_dma_func_cb(void)
 
 	/* Create dma_array fence */
 	fences[0] = fence;
-	array = dma_fence_array_create(1, fences,
+	array = nezuko_fence_array_create(1, fences,
 				dma_context, seq, false);
 
 	if (IS_ERR_OR_NULL(array)) {
@@ -296,14 +297,14 @@ void *synx_util_get_dma_func_cb(void)
 	 * Enable signaling on dma array. This would add dma array callback function
 	 * pointer on child dma fence callback list.
 	 */
-	dma_fence_enable_sw_signaling(&array->base);
+	dma_fence_enable_signaling(&array->base);
 
 	/*
 	 * Iterate dummy fence and find the dma_array callback. The callback node found
 	 * here should only be from dma array as no other callback is registered on the
 	 * dummy fence.
 	 */
-	spin_lock_irqsave(fence->lock, flags);
+	dma_fence_lock_irqsave(fence, flags);
 	list_for_each_entry_safe(cur, tmp, &fence->cb_list, node) {
 		if (IS_ERR_OR_NULL(cur->func)) {
 			dprintk(SYNX_ERR, "Invalid callback pointer %pK\n", cur->func);
@@ -312,7 +313,7 @@ void *synx_util_get_dma_func_cb(void)
 		dma_array_cb = cur->func;
 		dprintk(SYNX_VERB, "dma array callback addr %pK\n", dma_array_cb);
 	}
-	spin_unlock_irqrestore(fence->lock, flags);
+	dma_fence_unlock_irqrestore(fence, flags);
 
 	/* Signal the dummy fence to signal the dma_array callback */
 	dma_fence_signal(fence);
@@ -380,7 +381,7 @@ int synx_util_init_group_coredata(struct synx_coredata *synx_obj,
 		return rc;
 	}
 
-	array = dma_fence_array_create(num_objs, fences,
+	array = nezuko_fence_array_create(num_objs, fences,
 				dma_context, 1, false);
 	if (IS_ERR_OR_NULL(array)) {
 		dprintk(SYNX_ERR, "dma fence array creation failed\n");
@@ -477,7 +478,7 @@ int synx_util_cleanup_merged_fence(struct synx_coredata *synx_obj, int status)
 				dma_fence_set_error(array->fences[i],
 					-SYNX_STATE_SIGNALED_CANCEL);
 
-				rc = dma_fence_signal(array->fences[i]);
+				rc = nezuko_fence_signal(array->fences[i]);
 				if (rc)
 					dprintk(SYNX_ERR,
 						"signaling child fence %pK failed=%d\n",
@@ -517,7 +518,7 @@ void synx_util_object_destroy(struct synx_coredata *synx_obj)
 #if (KERNEL_VERSION(6, 15, 0) <= LINUX_VERSION_CODE)
 				timer_delete_sync(&synx_cb->synx_timer);
 #else
-				del_timer_sync(&synx_cb->synx_timer);
+				timer_delete_sync(&synx_cb->synx_timer);
 #endif
 		}
 
@@ -596,7 +597,7 @@ void synx_util_object_destroy(struct synx_coredata *synx_obj)
 	 * on other cores are still active to carry out usual callflow.
 	 */
 	if (!IS_ERR_OR_NULL(synx_obj->fence)) {
-		spin_lock_irqsave(synx_obj->fence->lock, flags);
+		dma_fence_lock_irqsave(synx_obj->fence, flags);
 		if (synx_util_is_merged_object(synx_obj) &&
 			synx_util_get_object_status_locked(synx_obj) == SYNX_STATE_ACTIVE)
 			rc = synx_util_cleanup_merged_fence(synx_obj, -SYNX_STATE_SIGNALED_CANCEL);
@@ -607,10 +608,10 @@ void synx_util_object_destroy(struct synx_coredata *synx_obj)
 				dma_fence_set_error(synx_obj->fence,
 					-SYNX_STATE_SIGNALED_CANCEL);
 
-				rc = dma_fence_signal_locked(synx_obj->fence);
+				rc = nezuko_fence_signal_locked(synx_obj->fence);
 			}
 		}
-		spin_unlock_irqrestore(synx_obj->fence->lock, flags);
+		dma_fence_unlock_irqrestore(synx_obj->fence, flags);
 		if (rc)
 			dprintk(SYNX_ERR,
 				"signaling fence %pK failed=%d\n",
@@ -768,7 +769,7 @@ int synx_util_activate(struct synx_coredata *synx_obj)
 		return -SYNX_INVALID;
 
 	/* move synx to ACTIVE state and register cb for merged object */
-	dma_fence_enable_sw_signaling(synx_obj->fence);
+	dma_fence_enable_signaling(synx_obj->fence);
 	return 0;
 }
 
@@ -1287,7 +1288,7 @@ static void synx_util_cleanup_fence(
 			else
 				synx_native_signal_fence(synx_obj, g_status);
 		} else {
-			spin_lock_irqsave(synx_obj->fence->lock, flags);
+			dma_fence_lock_irqsave(synx_obj->fence, flags);
 			if (synx_util_get_object_status_locked(synx_obj) ==
 				SYNX_STATE_ACTIVE) {
 				signal_cb->synx_obj = NULL;
@@ -1301,7 +1302,7 @@ static void synx_util_cleanup_fence(
 				synx_util_put_object(synx_obj);
 				synx_global_get_ref(synx_obj->global_idx);
 			}
-			spin_unlock_irqrestore(synx_obj->fence->lock, flags);
+			dma_fence_unlock_irqrestore(synx_obj->fence, flags);
 		}
 	} else if (synx_obj->map_count == 0 && signal_cb &&
 		(f_status == SYNX_STATE_ACTIVE)) {
@@ -1532,7 +1533,7 @@ void synx_util_callback_dispatch(struct synx_coredata *synx_obj, u32 status)
 #if (KERNEL_VERSION(6, 15, 0) <= LINUX_VERSION_CODE)
 			timer_delete_sync(&synx_cb->synx_timer);
 #else
-			del_timer_sync(&synx_cb->synx_timer);
+			timer_delete_sync(&synx_cb->synx_timer);
 #endif
 		}
 		synx_cb->status = status;

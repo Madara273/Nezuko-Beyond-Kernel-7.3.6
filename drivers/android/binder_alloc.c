@@ -26,6 +26,7 @@
 #include <kunit/visibility.h>
 #include "binder_alloc.h"
 #include "binder_trace.h"
+#include <trace/hooks/binder.h>
 
 static struct list_lru binder_freelist;
 
@@ -248,7 +249,11 @@ static struct page *binder_page_lookup(struct binder_alloc *alloc,
 					       &page, NULL);
 	mmap_read_unlock(mm);
 
-	return npages > 0 ? page : NULL;
+	if (npages <= 0)
+		return NULL;
+
+	put_page(page);
+	return page;
 }
 
 static int binder_page_insert(struct binder_alloc *alloc,
@@ -523,7 +528,18 @@ static struct binder_buffer *binder_alloc_new_buf_locked(
 	struct binder_buffer *buffer;
 	unsigned long next_used_page;
 	unsigned long curr_last_page;
+	bool should_fail = false;
 	size_t buffer_size;
+
+	trace_android_vh_binder_alloc_new_buf_locked(size, &alloc->free_async_space, is_async,
+			&should_fail);
+	if (should_fail) {
+		binder_alloc_debug(BINDER_DEBUG_BUFFER_ALLOC,
+			     "%d: binder_alloc_buf failed, not allowed to alloc more async space\n",
+			      alloc->pid);
+		buffer = ERR_PTR(-EPERM);
+		goto out;
+	}
 
 	if (is_async && alloc->free_async_space < size) {
 		binder_alloc_debug(BINDER_DEBUG_BUFFER_ALLOC,

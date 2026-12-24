@@ -218,7 +218,7 @@ static void nfc_vbat_monitor_workqueue_handler(struct work_struct *work)
 int nfc_vbat_monitor_init_workqueue(struct nfc_vbat_monitor *nfc_vbat_monitor)
 {
 	nfc_vbat_monitor->wq =
-		alloc_workqueue(NFC_VBAT_MONITOR_WORKQUEUE_NAME, 0, 0);
+		alloc_workqueue(NFC_VBAT_MONITOR_WORKQUEUE_NAME, WQ_PERCPU, 0);
 
 	if (!nfc_vbat_monitor->wq)
 		pr_err("%s: failed to allocate workqueue\n", __func__);
@@ -289,7 +289,7 @@ int nfc_vbat_monitor_init(struct nfc_dev *nfc_dev,
 		nfc_dev->nfc_vbat_monitor.vbat_monitor_status = false;
 		ret = request_irq(nfc_dev->nfc_vbat_monitor.irq_num,
 				nfc_vbat_monitor_irq_handler,
-				IRQF_TRIGGER_FALLING | IRQF_ONESHOT,
+				IRQF_TRIGGER_FALLING,
 				nfc_dev->i2c_dev.client->name, nfc_dev);
 		if (ret) {
 			pr_err("%s: irq request failed\n", __func__);

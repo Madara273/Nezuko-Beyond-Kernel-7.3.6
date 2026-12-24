@@ -67,8 +67,6 @@ void ufshcd_mcq_write_mcqiacr(struct ufs_hba *hba, u32 val, int i);
 int ufshcd_try_to_abort_task(struct ufs_hba *hba, int tag);
 void ufshcd_release_scsi_cmd(struct ufs_hba *hba, struct scsi_cmnd *cmd);
 bool ufshcd_is_scsi_cmd(struct scsi_cmnd *cmd);
-int ufshcd_pause_command_processing(struct ufs_hba *hba, u64 timeout_us);
-void ufshcd_resume_command_processing(struct ufs_hba *hba);
 int ufshcd_scale_clks(struct ufs_hba *hba, unsigned long freq, bool scale_up);
 
 /**

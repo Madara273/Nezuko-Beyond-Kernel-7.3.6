@@ -585,7 +585,7 @@ void qcom_sg_release(struct kref *kref)
 
 	//add by zhenghaiqing for dma debug
 	struct dma_buf *dmabuf = buffer->vmperm->dmabuf;
-	trace_qcom_dma_free(buffer->len, dmabuf->__kabi_reserved2, dmabuf->exp_name?:"NULL");
+	trace_qcom_dma_free(buffer->len, buffer->ino, dmabuf->exp_name?:"NULL");
 
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_AIZEROCOPY)
 	struct sg_table *table;

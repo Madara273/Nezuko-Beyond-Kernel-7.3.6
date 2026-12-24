@@ -9,6 +9,7 @@
 
 #include <linux/cpufreq.h>
 #include <linux/module.h>
+#include <linux/tracepoint.h>
 #include <trace/hooks/cpufreq.h>
 
 /*********************************************************************

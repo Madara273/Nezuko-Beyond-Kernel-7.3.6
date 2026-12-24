@@ -1028,7 +1028,7 @@ static int ccid_cdev_init(struct cdev *cdev, const struct file_operations *fops,
 err_create_dev:
 	cdev_del(cdev);
 err_cdev_add:
-	ida_simple_remove(&ccid_ida, minor);
+	ida_free(&ccid_ida, minor);
 	return ret;
 }
 
@@ -1038,7 +1038,7 @@ static void ccid_cdev_free(struct cdev *cdev)
 
 	device_destroy(ccid_class, cdev->dev);
 	cdev_del(cdev);
-	ida_simple_remove(&ccid_ida, minor);
+	ida_free(&ccid_ida, minor);
 }
 
 static void ccid_free_func(struct usb_function *f)

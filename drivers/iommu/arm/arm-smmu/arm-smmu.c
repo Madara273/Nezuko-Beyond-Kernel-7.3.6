@@ -38,7 +38,9 @@
 #include <linux/pm_runtime.h>
 #include <linux/ratelimit.h>
 #include <linux/slab.h>
-#include <linux/string_choices.h>
+#include <soc/qcom/secure_buffer.h>
+#include <linux/irq.h>
+#include <linux/wait.h>
 
 #include <linux/fsl/mc.h>
 
@@ -120,8 +122,7 @@ static inline void arm_smmu_rpm_put(struct arm_smmu_device *smmu)
 {
 	if (pm_runtime_enabled(smmu->dev)) {
 		pm_runtime_mark_last_busy(smmu->dev);
-		__pm_runtime_put_autosuspend(smmu->dev);
-
+		pm_runtime_put_autosuspend(smmu->dev);
 	}
 }
 
@@ -305,7 +306,7 @@ static void arm_smmu_interrupt_selftest(struct arm_smmu_device *smmu)
 #endif
 
 static struct platform_driver arm_smmu_driver;
-static const struct iommu_ops arm_smmu_ops;
+static struct qcom_iommu_ops arm_smmu_ops;
 
 #ifdef CONFIG_ARM_SMMU_LEGACY_DT_BINDINGS
 static struct device_node *dev_get_dev_node(struct device *dev)
@@ -983,14 +984,49 @@ static irqreturn_t arm_smmu_context_fault(int irq, void *dev)
 	if (ret == IRQ_HANDLED)
 		goto out_power_off;
 
-	arm_smmu_cb_write(smmu, idx, ARM_SMMU_CB_FSR, cfi.fsr);
+	/*
+	 * If the fault helper returns -ENOSYS, then no client fault helper was
+	 * registered. In that case, print the default report.
+	 *
+	 * If the client returns -EBUSY, do not clear FSR and do not RESUME
+	 * if stalled. This is required to keep the IOMMU client stalled on
+	 * the outstanding fault. This gives the client a chance to take any
+	 * debug action and then terminate the stalled transaction.
+	 * So, the sequence in case of stall on fault should be:
+	 * 1) Do not clear FSR or write to RESUME here
+	 * 2) Client takes any debug action
+	 * 3) Client terminates the stalled transaction and resumes the IOMMU
+	 * 4) Client clears FSR. The FSR should only be cleared after 3) and
+	 *    not before so that the fault remains outstanding. This ensures
+	 *    SCTLR.HUPCF has the desired effect if subsequent transactions also
+	 *    need to be terminated.
+	 */
+	ret = report_iommu_fault_helper(smmu_domain, smmu, idx);
+	if (ret == -ENOSYS) {
+		if (__ratelimit(&_rs)) {
+			print_fault_regs(smmu_domain, smmu, idx);
+			arm_smmu_verify_fault(smmu_domain, smmu, idx);
+		}
+		BUG_ON(!smmu_domain->fault_model.non_fatal);
+	}
+	if (ret != -EBUSY) {
+		arm_smmu_cb_write(smmu, idx, ARM_SMMU_CB_FSR, fsr);
 
-	if (cfi.fsr & ARM_SMMU_CB_FSR_SS) {
-		arm_smmu_cb_write(smmu, idx, ARM_SMMU_CB_RESUME,
-				  ret == -EAGAIN ? 0 : ARM_SMMU_RESUME_TERMINATE);
+		/*
+		 * Barrier required to ensure that the FSR is cleared
+		 * before resuming SMMU operation
+		 */
+		wmb();
+
+		if (fsr & ARM_SMMU_CB_FSR_SS)
+			arm_smmu_cb_write(smmu, idx, ARM_SMMU_CB_RESUME,
+				  ARM_SMMU_RESUME_TERMINATE);
 	}
 
-	return IRQ_HANDLED;
+	ret = IRQ_HANDLED;
+out_power_off:
+	arm_smmu_rpm_put(smmu);
+	return ret;
 }
 
 static irqreturn_t arm_smmu_global_fault(int irq, void *dev)
@@ -1542,8 +1578,11 @@ static int arm_smmu_init_domain_context(struct arm_smmu_domain *smmu_domain,
 					context_fault, IRQF_ONESHOT | IRQF_SHARED,
 					"arm-smmu-context-fault", smmu_domain);
 
-	if (ret < 0)
+	if (ret < 0) {
+		dev_err(smmu->dev, "failed to request context IRQ %d (%u)\n",
+			cfg->irptndx, irq);
 		cfg->irptndx = ARM_SMMU_INVALID_IRPTNDX;
+	}
 
 	mutex_unlock(&smmu_domain->init_mutex);
 
@@ -1610,22 +1649,26 @@ static void arm_smmu_destroy_domain_context(struct arm_smmu_domain *smmu_domain)
 
 static struct iommu_domain *arm_smmu_domain_alloc_paging(struct device *dev)
 {
-	struct arm_smmu_domain *smmu_domain;
 	struct arm_smmu_master_cfg *cfg = dev_iommu_priv_get(dev);
-	struct arm_smmu_device *smmu = cfg->smmu;
+	struct arm_smmu_domain *smmu_domain;
 
 	/*
 	 * Allocate the domain and initialise some of its data structures.
 	 * We can't really do anything meaningful until we've added a
 	 * master.
 	 */
-	smmu_domain = kzalloc_obj(*smmu_domain);
+	smmu_domain = kzalloc(sizeof(*smmu_domain), GFP_KERNEL);
 	if (!smmu_domain)
 		return NULL;
 
 	mutex_init(&smmu_domain->init_mutex);
 	spin_lock_init(&smmu_domain->cb_lock);
-	smmu_domain->domain.pgsize_bitmap = smmu->pgsize_bitmap;
+	spin_lock_init(&smmu_domain->sync_lock);
+	spin_lock_init(&smmu_domain->iotlb_gather_lock);
+	smmu_domain->secure_vmid = VMID_INVAL;
+	/* Restricted further when the page table is allocated */
+	smmu_domain->domain.pgsize_bitmap = cfg ? cfg->smmu->pgsize_bitmap :
+						  SZ_4K | SZ_2M | SZ_1G;
 
 	return &smmu_domain->domain;
 }
@@ -2073,6 +2116,10 @@ static int arm_smmu_attach_dev(struct iommu_domain *domain, struct device *dev,
 	/* Looks ok, so add the device to the domain */
 	arm_smmu_master_install_s2crs(cfg, S2CR_TYPE_TRANS,
 				      smmu_domain->cfg.cbndx, fwspec);
+	if (iommu_logger_register(domain, dev, smmu_domain->pgtbl_ops))
+		dev_err(dev, "Registering iommu debug info failed, continuing.\n");
+
+	arm_smmu_rpm_use_autosuspend(smmu);
 rpm_put:
 	arm_smmu_rpm_put(smmu);
 
@@ -2108,6 +2155,7 @@ static int arm_smmu_attach_dev_type(struct device *dev,
 		return ret;
 
 	arm_smmu_master_install_s2crs(cfg, type, 0, fwspec);
+	arm_smmu_rpm_use_autosuspend(smmu);
 	arm_smmu_rpm_put(smmu);
 	return 0;
 }
@@ -2130,7 +2178,7 @@ static struct iommu_domain arm_smmu_identity_domain = {
 
 static int arm_smmu_attach_dev_blocked(struct iommu_domain *domain,
 				       struct device *dev,
-				       struct iommu_domain *old)
+					struct iommu_domain *old)
 {
 	return arm_smmu_attach_dev_type(dev, S2CR_TYPE_FAULT);
 }
@@ -2415,6 +2463,17 @@ static struct iommu_device *arm_smmu_probe_device(struct device *dev)
 			goto out_free;
 	} else {
 		smmu = arm_smmu_get_by_fwnode(fwspec->iommu_fwnode);
+
+		/*
+		 * Defer probe if the relevant SMMU instance hasn't finished
+		 * probing yet. This is a fragile hack and we'd ideally
+		 * avoid this race in the core code. Until that's ironed
+		 * out, however, this is the most pragmatic option on the
+		 * table.
+		 */
+		if (!smmu)
+			return ERR_PTR(dev_err_probe(dev, -EPROBE_DEFER,
+						"smmu dev has not bound yet\n"));
 	}
 
 	ret = -EINVAL;
@@ -2553,21 +2612,6 @@ finish:
 
 	mutex_unlock(&smmu->stream_map_mutex);
 	return group;
-}
-
-static int arm_smmu_enable_nesting(struct iommu_domain *domain)
-{
-	struct arm_smmu_domain *smmu_domain = to_smmu_domain(domain);
-	int ret = 0;
-
-	mutex_lock(&smmu_domain->init_mutex);
-	if (smmu_domain->smmu)
-		ret = -EPERM;
-	else
-		smmu_domain->stage = ARM_SMMU_DOMAIN_NESTED;
-	mutex_unlock(&smmu_domain->init_mutex);
-
-	return ret;
 }
 
 static int arm_smmu_set_pgtable_quirks(struct iommu_domain *domain,
@@ -2752,8 +2796,23 @@ static int arm_smmu_get_asid_nr(struct iommu_domain *domain)
 	return ret;
 }
 
-static int arm_smmu_set_pgtable_quirks(struct iommu_domain *domain,
-		unsigned long quirks)
+static int arm_smmu_set_secure_vmid(struct iommu_domain *domain, enum vmid vmid)
+{
+	struct arm_smmu_domain *smmu_domain = to_smmu_domain(domain);
+	int ret = 0;
+
+	mutex_lock(&smmu_domain->init_mutex);
+	if (smmu_domain->smmu)
+		ret = -EPERM;
+	else if (WARN(smmu_domain->secure_vmid != VMID_INVAL, "secure vmid already set"))
+		ret = -EPERM;
+	else
+		smmu_domain->secure_vmid = vmid;
+	mutex_unlock(&smmu_domain->init_mutex);
+	return ret;
+}
+
+static int arm_smmu_set_fault_model(struct iommu_domain *domain, int fault_model)
 {
 	struct arm_smmu_domain *smmu_domain = to_smmu_domain(domain);
 	struct arm_smmu_fault_model *domain_model = &smmu_domain->fault_model;
@@ -2833,20 +2892,31 @@ static int arm_smmu_get_mappings_configuration(struct iommu_domain *domain)
 	return ret;
 }
 
-static const struct iommu_ops arm_smmu_ops = {
-	.identity_domain	= &arm_smmu_identity_domain,
-	.blocked_domain		= &arm_smmu_blocked_domain,
-	.capable		= arm_smmu_capable,
-	.domain_alloc_paging	= arm_smmu_domain_alloc_paging,
-	.probe_device		= arm_smmu_probe_device,
-	.release_device		= arm_smmu_release_device,
-	.probe_finalize		= arm_smmu_probe_finalize,
-	.device_group		= arm_smmu_device_group,
-	.of_xlate		= arm_smmu_of_xlate,
-	.get_resv_regions	= arm_smmu_get_resv_regions,
-	.def_domain_type	= arm_smmu_def_domain_type,
-	.owner			= THIS_MODULE,
-	.default_domain_ops = &(const struct iommu_domain_ops) {
+static void  arm_smmu_skip_tlb_management(struct iommu_domain *domain,
+					bool skip)
+{
+	struct arm_smmu_domain *smmu_domain = to_smmu_domain(domain);
+	unsigned long flags;
+
+	spin_lock_irqsave(&smmu_domain->iotlb_gather_lock, flags);
+	smmu_domain->skip_tlb_management = skip;
+	spin_unlock_irqrestore(&smmu_domain->iotlb_gather_lock, flags);
+}
+
+static struct qcom_iommu_ops arm_smmu_ops = {
+	.iova_to_phys_hard		= arm_smmu_iova_to_phys_hard,
+	.sid_switch			= arm_smmu_sid_switch,
+	.get_fault_ids			= arm_smmu_get_fault_ids,
+	.get_context_bank_nr		= arm_smmu_get_context_bank_nr,
+	.get_asid_nr			= arm_smmu_get_asid_nr,
+	.set_secure_vmid		= arm_smmu_set_secure_vmid,
+	.set_fault_model		= arm_smmu_set_fault_model,
+	.set_fault_handler_irq		= arm_smmu_set_fault_handler_irq,
+	.enable_s1_translation		= arm_smmu_enable_s1_translation,
+	.get_mappings_configuration	= arm_smmu_get_mappings_configuration,
+	.skip_tlb_management		= arm_smmu_skip_tlb_management,
+
+	.domain_ops = {
 		.attach_dev		= arm_smmu_attach_dev,
 		.map_pages		= arm_smmu_map_pages,
 		.unmap_pages		= arm_smmu_unmap_pages,
@@ -2869,7 +2939,6 @@ static const struct iommu_ops arm_smmu_ops = {
 		.of_xlate		= arm_smmu_of_xlate,
 		.get_resv_regions	= arm_smmu_get_resv_regions,
 		.def_domain_type	= arm_smmu_def_domain_type,
-		.pgsize_bitmap		= -1UL, /* Restricted during device attach */
 		.owner			= THIS_MODULE,
 		.default_domain_ops	= &arm_smmu_ops.domain_ops,
 	},
@@ -3452,7 +3521,7 @@ static void arm_smmu_rmr_install_bypass_smr(struct arm_smmu_device *smmu)
 	}
 
 	dev_notice(smmu->dev, "\tpreserved %d boot mapping%s\n", cnt,
-		   str_plural(cnt));
+		   cnt == 1 ? "" : "s");
 	iort_put_rmr_sids(dev_fwnode(smmu->dev), &rmr_list);
 }
 
@@ -3566,8 +3635,22 @@ static int arm_smmu_device_probe(struct platform_device *pdev)
 		err = devm_request_irq(dev, irq, global_fault, IRQF_SHARED,
 				       "arm-smmu global fault", smmu);
 		if (err)
-			return err;
+			return dev_err_probe(dev, err,
+					"failed to request global IRQ %d (%u)\n",
+					i, irq);
 	}
+
+	/* QCOM Additions */
+	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+	if (!res) {
+		err = -ENXIO;
+		dev_err(dev, "Failed to get mem resource\n");
+		goto out_power_off;
+	}
+	smmu->phys_addr = res->start;
+	err = arm_smmu_handoff_cbs(smmu);
+	if (err)
+		goto out_power_off;
 
 	platform_set_drvdata(pdev, smmu);
 
@@ -3576,23 +3659,26 @@ static int arm_smmu_device_probe(struct platform_device *pdev)
 
 	arm_smmu_device_reset(smmu);
 	arm_smmu_test_smr_masks(smmu);
+	arm_smmu_interrupt_selftest(smmu);
 
 	err = iommu_device_sysfs_add(&smmu->iommu, smmu->dev, NULL,
 				     "smmu.%pa", &smmu->ioaddr);
-	if (err)
-		return dev_err_probe(dev, err, "Failed to register iommu in sysfs\n");
-
-	err = iommu_device_register(&smmu->iommu, &arm_smmu_ops,
-				    using_legacy_binding ? NULL : dev);
 	if (err) {
-		iommu_device_sysfs_remove(&smmu->iommu);
-		return dev_err_probe(dev, err, "Failed to register iommu\n");
-	}
-	smmu->phys_addr = res->start;
-	err = arm_smmu_handoff_cbs(smmu);
-	if (err)
+		dev_err(dev, "Failed to register iommu in sysfs\n");
 		goto out_power_off;
+	}
 
+	err = register_qcom_iommu_ops(&arm_smmu_ops);
+	if (err)
+		goto remove_iommu_sysfs_node;
+
+	err = iommu_device_register(&smmu->iommu, &arm_smmu_ops.iommu_ops,
+				    using_legacy_binding ? NULL : dev);
+
+	if (err) {
+		dev_err(dev, "Failed to register iommu\n");
+		goto remove_iommu_sysfs_node;
+	}
 	/*
 	 * We want to avoid touching dev->power.lock in fastpaths unless
 	 * it's really going to do something useful - pm_runtime_enabled()
@@ -3602,7 +3688,6 @@ static int arm_smmu_device_probe(struct platform_device *pdev)
 	if (smmu->pwr->num_gdscs || dev->pm_domain) {
 		pm_runtime_set_active(dev);
 		pm_runtime_enable(dev);
-		arm_smmu_rpm_use_autosuspend(smmu);
 	}
 
 	return 0;

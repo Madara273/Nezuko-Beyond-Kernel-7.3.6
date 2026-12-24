@@ -271,7 +271,7 @@ struct qcom_glink_smem *qcom_glink_smem_register(struct device *parent,
 	size_t size;
 	int ret;
 
-	smem = kzalloc_obj(*smem);
+	smem = kzalloc(sizeof(*smem), GFP_KERNEL);
 	if (!smem)
 		return ERR_PTR(-ENOMEM);
 

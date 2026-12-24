@@ -12,8 +12,6 @@
 
 
 #if IS_ENABLED(CONFIG_QCOM_RPMH)
-int rpmh_read(const struct device *dev, struct tcs_cmd *cmd);
-
 int rpmh_write(const struct device *dev, enum rpmh_state state,
 	       const struct tcs_cmd *cmd, u32 n);
 
@@ -42,9 +40,6 @@ int rpmh_drv_stop(const struct device *dev);
 
 const struct device *rpmh_get_device(const char *name, u32 drv_id);
 #else
-
-static inline int rpmh_read(const struct device *dev, struct tcs_cmd *cmd)
-{ return -ENODEV; }
 
 static inline int rpmh_write(const struct device *dev, enum rpmh_state state,
 			     const struct tcs_cmd *cmd, u32 n)

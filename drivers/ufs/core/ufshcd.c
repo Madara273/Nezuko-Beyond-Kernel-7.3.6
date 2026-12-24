@@ -1384,6 +1384,7 @@ int ufshcd_pause_command_processing(struct ufs_hba *hba, u64 timeout_us)
 
 	return ret;
 }
+EXPORT_SYMBOL_GPL(ufshcd_pause_command_processing);
 
 /**
  * ufshcd_resume_command_processing - Resume command processing
@@ -1399,6 +1400,7 @@ void ufshcd_resume_command_processing(struct ufs_hba *hba)
 	up_write(&hba->clk_scaling_lock);
 	mutex_unlock(&hba->host->scan_mutex);
 }
+EXPORT_SYMBOL_GPL(ufshcd_resume_command_processing);
 
 /**
  * ufshcd_scale_gear - scale up/down UFS gear
@@ -5690,6 +5692,8 @@ static int ufshcd_sdev_init(struct scsi_device *sdev)
 	ufshcd_lu_init(hba, sdev);
 
 	ufshcd_setup_links(hba, sdev);
+
+	trace_android_vh_ufs_update_sdev(sdev);
 
 	return 0;
 }
@@ -11001,9 +11005,6 @@ static void ufshcd_wl_shutdown(struct scsi_device *sdev)
 		scsi_device_set_state(sdev, SDEV_OFFLINE);
 		mutex_unlock(&sdev->state_mutex);
 	}
-#if IS_ENABLED(CONFIG_MTK_UFS_DEBUG_BUILD)
-	ufshcd_wait_for_doorbell_clr(hba,  3 * USEC_PER_SEC);
-#endif
 	__ufshcd_wl_suspend(hba, UFS_SHUTDOWN_PM);
 
 	/*

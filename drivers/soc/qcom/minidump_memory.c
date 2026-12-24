@@ -29,6 +29,7 @@
 #include "minidump_memory.h"
 #include "mm/slab.h"
 #include "mm/internal.h"
+#include "mm/page_alloc.h"
 
 /* Meminfo */
 static struct seq_buf *md_meminfo_seq_buf;
@@ -153,10 +154,8 @@ static void md_dump_meminfo(struct seq_buf *m)
 #endif
 	show_val_kb(m, "PageTables:     ",
 		    global_node_page_state(NR_PAGETABLE));
-	show_val_kb(m, "Bounce:         ",
-		    global_zone_page_state(NR_BOUNCE));
-	show_val_kb(m, "WritebackTmp:   ",
-		    global_node_page_state(NR_WRITEBACK_TEMP));
+	show_val_kb(m, "Bounce:         ", 0);
+	show_val_kb(m, "WritebackTmp:   ", 0);
 	seq_buf_printf(m, "VmallocTotal:   %8lu kB\n",
 		   (unsigned long)VMALLOC_TOTAL >> 10);
 	show_val_kb(m, "VmallocUsed: ", vmalloc_nr_pages());
@@ -275,7 +274,7 @@ bool md_register_memory_dump(int size, char *name)
 	struct page *page;
 	int ret;
 
-	page  = cma_alloc(dma_contiguous_default_area, size >> PAGE_SHIFT,
+	page  = cma_alloc(dev_get_cma_area(NULL), size >> PAGE_SHIFT,
 			0, GFP_KERNEL);
 
 	if (!page) {
@@ -291,7 +290,7 @@ bool md_register_memory_dump(int size, char *name)
 	md_entry.size = size;
 	ret = msm_minidump_add_region(&md_entry);
 	if (ret < 0) {
-		cma_release(dma_contiguous_default_area, page, size >> PAGE_SHIFT);
+		cma_release(dev_get_cma_area(NULL), page, size >> PAGE_SHIFT);
 		pr_err("Failed to add %s entry in Minidump\n", name);
 		return false;
 	}
@@ -337,7 +336,7 @@ bool md_unregister_memory_dump(char *name)
 	if (msm_minidump_remove_region(&md_entry) < 0)
 		return false;
 
-	cma_release(dma_contiguous_default_area, page,
+	cma_release(dev_get_cma_area(NULL), page,
 			(md_entry.size) >> PAGE_SHIFT);
 	return true;
 }
@@ -429,7 +428,7 @@ static bool check_unaccounted(char *buf, ssize_t count,
 	unsigned int nr_entries;
 	struct accounted_call_site *call_site;
 
-	if ((page->flags &
+	if ((page->flags.f &
 		((1UL << PG_lru) | (1UL << PG_swapbacked))))
 		return false;
 
@@ -480,12 +479,12 @@ static ssize_t dump_page_owner_md(char *buf, size_t count,
 					goto dump;
 				break;
 			case 0x4:
-				if (page->flags & (1UL << PG_swapbacked))
+				if (page->flags.f & (1UL << PG_swapbacked))
 					goto dump;
 				break;
 			case 0x8:
-				if ((page->flags & (1UL << PG_lru)) &&
-					~(page->flags & (1UL << PG_swapbacked)))
+				if ((page->flags.f & (1UL << PG_lru)) &&
+					~(page->flags.f & (1UL << PG_swapbacked)))
 					goto dump;
 				break;
 			default:
@@ -1088,7 +1087,7 @@ static int dump_bufinfo(const struct dma_buf *buf_obj, void *private)
 
 	ret = scnprintf(priv_buf->buf + priv_buf->offset,
 			priv_buf->size - priv_buf->offset,
-			"%08zu\t%08x\t%08x\t%08ld\t%s\t%08lu\t%s\n",
+			"%08zu\t%08x\t%08x\t%08ld\t%s\t%08llu\t%s\n",
 			buf_obj->size,
 			buf_obj->file->f_flags, buf_obj->file->f_mode,
 			file_count(buf_obj->file),
@@ -1257,7 +1256,7 @@ static int get_dma_info(const void *data, struct file *file, unsigned int n)
 	if (buf->offset == buf->size - 1)
 		return -EINVAL;
 	ret = scnprintf(buf->buf + buf->offset, buf->size - buf->offset,
-			"%08zu\t%08x\t%08x\t%08ld\t%s\t%08lu\t%s\n",
+			"%08zu\t%08x\t%08x\t%08ld\t%s\t%08llu\t%s\n",
 			dmabuf->size,
 			dmabuf->file->f_flags, dmabuf->file->f_mode,
 			file_count(dmabuf->file),
@@ -1522,4 +1521,4 @@ int md_minidump_memory_init(void)
 	return error;
 }
 
-MODULE_IMPORT_NS(DMA_BUF);
+MODULE_IMPORT_NS("DMA_BUF");

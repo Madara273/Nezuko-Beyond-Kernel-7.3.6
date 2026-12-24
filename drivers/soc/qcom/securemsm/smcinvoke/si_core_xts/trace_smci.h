@@ -144,16 +144,20 @@ TRACE_EVENT_CONDITION(wait_for_pending_txn,
 	TP_CONDITION(txn),
 	TP_STRUCT__entry(
 		__array(char,  str, MAX_STR_LEN)
-		__field(struct cb_txn*, txn)
+		__field(unsigned int, context_id)
+		__field(int64_t, u_handle)
+		__field(unsigned long, op)
 		__field(int, ret)
 	),
 	TP_fast_assign(
 		strscpy(__entry->str, cb_si_comm, MAX_STR_LEN);
-		__entry->txn = txn;
+		__entry->context_id = txn->context_id;
+		__entry->u_handle = txn->u_handle;
+		__entry->op = txn->op;
 		__entry->ret = ret;
 	),
 	TP_printk("cb_si_comm=%s cb_context_id=0x%08x cb_u_handle=0x%016llx op=0x%08lx ret=%d",
-		__entry->str, __entry->txn->context_id, __entry->txn->u_handle, __entry->txn->op,
+		__entry->str, __entry->context_id, __entry->u_handle, __entry->op,
 		__entry->ret)
 );
 
