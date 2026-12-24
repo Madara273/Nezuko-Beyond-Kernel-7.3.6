@@ -1,5 +1,6 @@
 adsp_loader_dlkm.ko
 adsp_sleepmon.ko
+airspy.ko
 altmode-glink.ko
 ath.ko
 ath9k_common.ko
@@ -75,6 +76,7 @@ governor_msm_adreno_tz.ko
 gpr_dlkm.ko
 gsim.ko
 gunyah_trace.ko
+hackrf.ko
 hdcp_qseecom_dlkm.ko
 hdmi_dlkm.ko
 heap_mem_ext_v01.ko
