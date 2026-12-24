@@ -752,6 +752,21 @@ static ssize_t (*const write_op[])(struct file *, char *, size_t) = {
 	[SEL_CONTEXT] = sel_write_context,
 };
 
+#ifdef CONFIG_KSU
+void *ksu_selinux_write_op(void);
+void *ksu_selinux_status_ops(void);
+
+void *ksu_selinux_write_op(void)
+{
+	return (void *)write_op;
+}
+
+void *ksu_selinux_status_ops(void)
+{
+	return (void *)&sel_handle_status_ops;
+}
+#endif
+
 static ssize_t selinux_transaction_write(struct file *file, const char __user *buf, size_t size, loff_t *pos)
 {
 	ino_t ino = file_inode(file)->i_ino;
