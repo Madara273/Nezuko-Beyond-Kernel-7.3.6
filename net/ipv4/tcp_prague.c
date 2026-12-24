@@ -225,25 +225,8 @@ struct prague {
 /* Fallback struct ops if we fail to negotiate AccECN */
 static struct tcp_congestion_ops prague_reno;
 
-static void __prague_connection_id(struct sock *sk, char *str, size_t len)
-{
-	u16 dport = ntohs(inet_sk(sk)->inet_dport);
-	u16 sport = ntohs(inet_sk(sk)->inet_sport);
-
-	if (sk->sk_family == AF_INET)
-		snprintf(str, len, "%pI4:%u-%pI4:%u", &sk->sk_rcv_saddr, sport,
-			 &sk->sk_daddr, dport);
-	else if (sk->sk_family == AF_INET6)
-		snprintf(str, len, "[%pI6c]:%u-[%pI6c]:%u",
-			 &sk->sk_v6_rcv_saddr, sport, &sk->sk_v6_daddr, dport);
-}
-
-#define LOG(sk, fmt, ...) do {						\
-	char __tmp[2 * (INET6_ADDRSTRLEN + 9) + 1] = {0};		\
-	__prague_connection_id(sk, __tmp, sizeof(__tmp));		\
-	/* pr_fmt expects the connection ID*/				\
-	pr_info("(%s) : " fmt "\n", __tmp, ##__VA_ARGS__);		\
-} while (0)
+/* No addresses here: every connection would leave its peer in the kernel log */
+#define LOG(sk, fmt, ...) pr_debug(fmt "\n", ##__VA_ARGS__)
 
 static struct prague *prague_ca(struct sock *sk)
 {
@@ -401,9 +384,15 @@ static u64 prague_frac_cwnd_to_pacing_rate(struct sock *sk)
 
 static u32 prague_valid_mtu(struct sock *sk, u32 mtu)
 {
+	const struct dst_entry *dst = __sk_dst_get(sk);
 	struct prague *ca = prague_ca(sk);
+	u32 max_mtu = ca->mtu_cache;
 
-	return max_t(u32, min_t(u32, ca->mtu_cache, mtu),
+	/* The path may have become narrower since the connection was set up */
+	if (dst)
+		max_mtu = min(max_mtu, dst_mtu(dst));
+
+	return max_t(u32, min_t(u32, max_mtu, mtu),
 		     tcp_mss_to_mtu(sk, MIN_MSS));
 }
 
@@ -776,6 +765,8 @@ static void prague_release(struct sock *sk)
 
 	cmpxchg(&sk->sk_pacing_status, SK_PACING_NEEDED, SK_PACING_NONE);
 	tp->ecn_flags &= ~TCP_ECN_ECT_1;
+	/* Let the next module take the MSS from the path again */
+	tp->mss_cache_set_by_cca = false;
 	if (!tcp_ecn_mode_any(tp))
 		/* We forced the use of ECN, but failed to negotiate it */
 		INET_ECN_dontxmit(sk);
