@@ -27,6 +27,17 @@
 
 #include "internal.h"
 #include "mount.h"
+#ifdef CONFIG_KSU_SUSFS
+#include <linux/susfs_def.h>
+#endif
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+extern bool susfs_is_inode_sus_kstat(struct inode *inode, bool *out_is_fuse);
+extern void susfs_sus_kstat_spoof_generic_fillattr(struct inode *inode,
+				struct kstat *stat, u32 result_mask);
+#endif
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+extern int susfs_get_non_sus_mnt_id_from_mnt(struct mount *mnt);
+#endif
 
 /**
  * fill_mg_cmtime - Fill in the mtime and ctime and flag ctime as QUERIED
@@ -221,6 +232,15 @@ int vfs_getattr_nosec(const struct path *path, struct kstat *stat,
 	} else {
 		generic_fillattr(idmap, request_mask, inode, stat);
 	}
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	{
+		bool is_fuse = false;
+
+		if (susfs_is_inode_sus_kstat(inode, &is_fuse))
+			susfs_sus_kstat_spoof_generic_fillattr(inode, stat,
+				is_fuse ? STATX_SUS_KSTAT_FUSE : STATX_SUS_KSTAT);
+	}
+#endif
 
 	/*
 	 * If this is a block device inode, override the filesystem attributes
@@ -309,6 +329,12 @@ static int vfs_statx_path(const struct path *path, int flags, struct kstat *stat
 		stat->result_mask |= STATX_MNT_ID_UNIQUE;
 	} else {
 		stat->mnt_id = real_mount(path->mnt)->mnt_id;
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+		if (stat->mnt_id >= DEFAULT_KSU_MNT_ID &&
+		    susfs_is_current_proc_umounted())
+			stat->mnt_id = susfs_get_non_sus_mnt_id_from_mnt(
+						real_mount(path->mnt));
+#endif
 		stat->result_mask |= STATX_MNT_ID;
 	}
 
