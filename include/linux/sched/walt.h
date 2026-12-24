@@ -176,9 +176,12 @@ struct walt_task_struct {
 
 };
 
+/* the data of init_task, which has no room behind its task_struct */
+#define vendor_data_pad ((u64 *)android_task_vendor_data(&init_task))
+
 #define wts_to_ts(wts) ({ \
 		void *__mptr = (void *)(wts); \
-		(u64 *)wts == &vendor_data_pad[0] ? &init_task :\
+		__mptr == android_task_vendor_data(&init_task) ? &init_task :\
 		((struct task_struct *)(__mptr - \
 			sizeof(struct task_struct))); })
 
@@ -274,11 +277,11 @@ static inline int walt_resume_cpus(struct cpumask *cpus, enum pause_client clien
 	return 0;
 }
 
-inline int walt_partial_pause_cpus(struct cpumask *cpus, enum pause_client client)
+static inline int walt_partial_pause_cpus(struct cpumask *cpus, enum pause_client client)
 {
 	return 0;
 }
-inline int walt_partial_resume_cpus(struct cpumask *cpus, enum pause_client client)
+static inline int walt_partial_resume_cpus(struct cpumask *cpus, enum pause_client client)
 {
 	return 0;
 }
