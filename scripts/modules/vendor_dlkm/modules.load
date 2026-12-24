@@ -625,3 +625,5 @@ btrtl.ko
 btintel.ko
 btmtk.ko
 btusb.ko
+airspy.ko
+hackrf.ko

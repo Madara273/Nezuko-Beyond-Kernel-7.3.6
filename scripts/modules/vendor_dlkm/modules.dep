@@ -540,3 +540,5 @@
 /vendor/lib/modules/btintel.ko: /system/lib/modules/bluetooth.ko
 /vendor/lib/modules/btmtk.ko: /system/lib/modules/bluetooth.ko
 /vendor/lib/modules/btusb.ko: /vendor/lib/modules/btrtl.ko /vendor/lib/modules/btintel.ko /vendor/lib/modules/btmtk.ko /system/lib/modules/btbcm.ko /system/lib/modules/bluetooth.ko
+/vendor/lib/modules/airspy.ko:
+/vendor/lib/modules/hackrf.ko:
