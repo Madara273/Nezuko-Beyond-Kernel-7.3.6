@@ -55,8 +55,20 @@
 /* Compile time determination of BMI2 support */
 
 
+/* Compile time determination of APXF support */
+#ifndef STATIC_APXF
+#  if defined(__APX_F__)
+#    define STATIC_APXF 1
+#  endif
+#endif
+
+#ifndef STATIC_APXF
+#  define STATIC_APXF 0
+#endif
+
 /* Enable runtime BMI2 dispatch based on the CPU.
  * Enabled for clang & gcc >=4.8 on x86 when BMI2 isn't enabled by default.
+ * TARGET_ATTRIBUTE must be enabled wherever this is (see compiler.h).
  */
 #ifndef DYNAMIC_BMI2
 #  if ((defined(__clang__) && __has_attribute(__target__)) \
@@ -69,6 +81,24 @@
 #    define DYNAMIC_BMI2 0
 #  endif
 #endif
+
+/* Enable runtime APXF dispatch based on the CPU.
+ * Enabled for clang >=20 & gcc >=15 on x86-64 when APXF isn't enabled by default.
+ * Disabled in the Linux kernel, where code must not use the APX extended GPRs.
+ */
+#ifndef DYNAMIC_APXF
+#define DYNAMIC_APXF 0
+#endif
+
+/*
+ * The Linux kernel importer consumes the outer guard while preserving the
+ * distinction below. Normal x86 kernel objects can use the kernel CPU-feature
+ * policy, while preboot objects cannot use that infrastructure.
+ */
+#  if defined(__KERNEL__) && defined(CONFIG_X86) && \
+      !defined(__DISABLE_EXPORTS)
+#    define ZSTD_USE_KERNEL_CPU_FEATURES
+#  endif
 
 /*
  * Only enable assembly for GNU C compatible compilers,
@@ -97,6 +127,31 @@
 #define ZSTD_ENABLE_ASM_X86_64_BMI2 0
 
 /*
+ * Determines whether we should enable the APX version of the x86-64
+ * assembly. It is used instead of the BMI2 version when APX is available.
+ *
+ * Enable if all of the following conditions hold:
+ * - The x86-64 BMI2 assembly is enabled
+ * - It hasn't been explicitly disabled by defining ZSTD_DISABLE_ASM_APX
+ * - We aren't using the kernel CPU features (ZSTD_USE_KERNEL_CPU_FEATURES),
+ *   kernel code can't use the APX registers
+ * - Either we are compiling for APX (STATIC_APXF), in which case the APX
+ *   version is always used, or APX is detected at runtime (DYNAMIC_APXF) and
+ *   the build system detected that the assembler supports APX and defined
+ *   ZSTD_ASM_APX_SUPPORTED=1. The compiler version alone doesn't tell whether
+ *   the assembler (e.g. GNU as, used by GCC) supports APX.
+ */
+#if ZSTD_ENABLE_ASM_X86_64_BMI2 &&                                \
+    !defined(ZSTD_DISABLE_ASM_APX) &&                             \
+    !defined(ZSTD_USE_KERNEL_CPU_FEATURES) &&                     \
+    (STATIC_APXF ||                                               \
+     (DYNAMIC_APXF && defined(ZSTD_ASM_APX_SUPPORTED) && ZSTD_ASM_APX_SUPPORTED))
+# define ZSTD_ENABLE_ASM_X86_64_APX 1
+#else
+# define ZSTD_ENABLE_ASM_X86_64_APX 0
+#endif
+
+/*
  * For x86 ELF targets, add .note.gnu.property section for Intel CET in
  * assembly sources when CET is enabled.
  *
@@ -113,6 +168,25 @@
 
 #ifndef ZSTD_CET_ENDBRANCH
 # define ZSTD_CET_ENDBRANCH
+#endif
+
+/*
+ * ZSTD_IS_DETERMINISTIC_BUILD must be set to 0 if any compilation macro is
+ * active that impacts the compressed output.
+ *
+ * NOTE: ZSTD_MULTITHREAD is allowed to be set or unset.
+ */
+#if defined(ZSTD_CLEVEL_DEFAULT) \
+    || defined(ZSTD_EXCLUDE_DFAST_BLOCK_COMPRESSOR) \
+    || defined(ZSTD_EXCLUDE_GREEDY_BLOCK_COMPRESSOR) \
+    || defined(ZSTD_EXCLUDE_LAZY_BLOCK_COMPRESSOR) \
+    || defined(ZSTD_EXCLUDE_LAZY2_BLOCK_COMPRESSOR) \
+    || defined(ZSTD_EXCLUDE_BTLAZY2_BLOCK_COMPRESSOR) \
+    || defined(ZSTD_EXCLUDE_BTOPT_BLOCK_COMPRESSOR) \
+    || defined(ZSTD_EXCLUDE_BTULTRA_BLOCK_COMPRESSOR)
+# define ZSTD_IS_DETERMINISTIC_BUILD 0
+#else
+# define ZSTD_IS_DETERMINISTIC_BUILD 1
 #endif
 
 #endif /* ZSTD_PORTABILITY_MACROS_H */
