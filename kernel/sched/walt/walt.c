@@ -148,9 +148,23 @@ static int walt_suspend(void)
 	return 0;
 }
 
-static struct syscore_ops walt_syscore_ops = {
-	.resume		= walt_resume,
-	.suspend	= walt_suspend
+static void walt_syscore_ops_resume(void *data)
+{
+	walt_resume();
+}
+
+static int walt_syscore_ops_suspend(void *data)
+{
+	return walt_suspend();
+}
+
+static const struct syscore_ops walt_syscore_ops_table = {
+	.resume = walt_syscore_ops_resume,
+	.suspend = walt_syscore_ops_suspend,
+};
+
+static struct syscore walt_syscore_ops = {
+	.ops = &walt_syscore_ops_table,
 };
 
 /*
@@ -600,7 +614,7 @@ static bool is_ed_task_present(struct rq *rq, u64 wallclock, struct task_struct 
 
 	wrq->ed_task = NULL;
 
-	if (!is_ed_enabled() || !rq->cfs.h_nr_running)
+	if (!is_ed_enabled() || !rq->cfs.h_nr_queued)
 		return false;
 
 	list_for_each_entry(p, &rq->cfs_tasks, se.group_node) {
@@ -3748,7 +3762,7 @@ static void remove_task_from_group(struct task_struct *p)
 		transfer_busy_time(rq, wts->grp, p, REM_TASK, wallclock);
 	list_del_init(&wts->grp_list);
 	rcu_assign_pointer(wts->grp, NULL);
-	__task_rq_unlock(rq, &rf);
+	__task_rq_unlock(rq, p, &rf);
 
 	if (!list_empty(&grp->tasks)) {
 		empty_group = 0;
@@ -3786,7 +3800,7 @@ add_task_to_group(struct task_struct *p, struct walt_related_thread_group *grp)
 		transfer_busy_time(rq, grp, p, ADD_TASK, wallclock);
 	list_add(&wts->grp_list, &grp->tasks);
 	rcu_assign_pointer(wts->grp, grp);
-	__task_rq_unlock(rq, &rf);
+	__task_rq_unlock(rq, p, &rf);
 
 	_set_preferred_cluster(grp, wallclock);
 
@@ -6138,7 +6152,7 @@ static void walt_init(struct work_struct *work)
 	if (atomic_cmpxchg(&already_inited, 0, 1))
 		return;
 
-	register_syscore_ops(&walt_syscore_ops);
+	register_syscore(&walt_syscore_ops);
 	BUG_ON(alloc_related_thread_groups());
 	init_clusters();
 	walt_init_tg_pointers();
@@ -6214,6 +6228,12 @@ static int walt_module_init(void)
 {
 	/* compile time checks for vendor data size */
 	WALT_VENDOR_DATA_SIZE_TEST(struct walt_task_group, struct task_group);
+
+	if (arch_task_struct_size < sizeof(struct task_struct) +
+				    sizeof(struct walt_task_struct)) {
+		pr_err("walt: no room for the task data, staying off\n");
+		return -ENOMEM;
+	}
 
 	register_trace_android_vh_update_topology_flags_workfn(
 			android_vh_update_topology_flags_workfn, NULL);
