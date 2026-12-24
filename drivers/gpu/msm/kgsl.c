@@ -114,7 +114,7 @@ static unsigned long kgsl_mm_get_unmapped_area(struct mm_struct *mm, struct file
 		     unsigned long addr, unsigned long len,
 		     unsigned long pgoff, unsigned long flags)
 {
-	return mm_get_unmapped_area(mm, file, addr, len, pgoff, flags);
+	return mm_get_unmapped_area(file, addr, len, pgoff, flags);
 }
 #endif
 
@@ -400,13 +400,13 @@ static void kgsl_destroy_anon(struct kgsl_memdesc *memdesc)
 			 * were writable by the GPU.
 			 */
 			if (!(memdesc->flags & KGSL_MEMFLAGS_GPUREADONLY))
-				set_page_dirty_lock(nth_page(page, j));
+				set_page_dirty_lock((page + (j)));
 
 			/*
 			 * Put the page reference taken using get_user_pages
 			 * during memdesc_sg_virt.
 			 */
-			put_page(nth_page(page, j));
+			put_page((page + (j)));
 		}
 	}
 
@@ -1248,7 +1248,7 @@ static void _log_gpu_work_events(struct work_struct *work)
 
 static void kgsl_work_period_timer(struct timer_list *t)
 {
-	struct kgsl_device *device = from_timer(device, t, work_period_timer);
+	struct kgsl_device *device = timer_container_of(device, t, work_period_timer);
 
 	queue_work(kgsl_driver.lockless_workqueue, &device->work_period_ws);
 }
@@ -5290,7 +5290,7 @@ static int _register_device(struct kgsl_device *device)
 	 */
 	if (kgsl_mmu_has_feature(device, KGSL_MMU_IO_COHERENT) &&
 		IS_ENABLED(CONFIG_QCOM_KGSL_IOCOHERENCY_DEFAULT))
-		device->dev->dma_coherent = true;
+		dev_set_dma_coherent(device->dev);
 
 	dma_set_max_seg_size(device->dev, (u32)DMA_BIT_MASK(32));
 

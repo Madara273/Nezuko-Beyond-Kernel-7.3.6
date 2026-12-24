@@ -21,7 +21,7 @@
 #endif
 #include <linux/qtee_shmbridge.h>
 
-#include "governor.h"
+#include <linux/devfreq-governor.h>
 #include "msm_adreno_devfreq.h"
 
 static DEFINE_SPINLOCK(tz_lock);
