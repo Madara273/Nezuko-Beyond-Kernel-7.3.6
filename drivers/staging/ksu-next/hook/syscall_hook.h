@@ -9,6 +9,11 @@ typedef long (*syscall_fn_t)(const struct pt_regs *);
 #endif
 
 extern syscall_fn_t *ksu_syscall_table;
+#ifdef CONFIG_KSU_SYSCALL_TABLE_HOOK
+long ksu_call_original_syscall(int nr, const struct pt_regs *regs);
+#else
+#define ksu_call_original_syscall(nr, regs) ksu_syscall_table[nr](regs)
+#endif
 
 // Dispatcher slot number in syscall table
 extern int ksu_dispatcher_nr;
