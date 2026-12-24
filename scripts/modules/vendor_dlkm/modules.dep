@@ -519,3 +519,20 @@
 /vendor/lib/modules/tcp_prague.ko:
 /vendor/lib/modules/sch_cake.ko:
 /vendor/lib/modules/sch_dualpi2.ko:
+/vendor/lib/modules/rtw88_core.ko: /vendor/lib/modules/mac80211.ko /vendor/lib/modules/cfg80211.ko
+/vendor/lib/modules/rtw88_usb.ko: /vendor/lib/modules/rtw88_core.ko /vendor/lib/modules/mac80211.ko
+/vendor/lib/modules/rtw88_88xxa.ko: /vendor/lib/modules/rtw88_core.ko /vendor/lib/modules/mac80211.ko
+/vendor/lib/modules/rtw88_8812a.ko: /vendor/lib/modules/rtw88_88xxa.ko /vendor/lib/modules/rtw88_core.ko
+/vendor/lib/modules/rtw88_8812au.ko: /vendor/lib/modules/rtw88_usb.ko /vendor/lib/modules/rtw88_8812a.ko
+/vendor/lib/modules/rtw88_8814a.ko: /vendor/lib/modules/rtw88_core.ko
+/vendor/lib/modules/rtw88_8814au.ko: /vendor/lib/modules/rtw88_usb.ko /vendor/lib/modules/rtw88_8814a.ko
+/vendor/lib/modules/ath.ko: /vendor/lib/modules/cfg80211.ko
+/vendor/lib/modules/ath9k_hw.ko: /vendor/lib/modules/ath.ko
+/vendor/lib/modules/ath9k_common.ko: /vendor/lib/modules/ath9k_hw.ko /vendor/lib/modules/ath.ko
+/vendor/lib/modules/ath9k_htc.ko: /vendor/lib/modules/ath9k_common.ko /vendor/lib/modules/ath9k_hw.ko /vendor/lib/modules/ath.ko /vendor/lib/modules/mac80211.ko /vendor/lib/modules/cfg80211.ko
+/vendor/lib/modules/mt76.ko: /vendor/lib/modules/mac80211.ko /vendor/lib/modules/cfg80211.ko
+/vendor/lib/modules/mt76-usb.ko: /vendor/lib/modules/mt76.ko
+/vendor/lib/modules/mt76x02-lib.ko: /vendor/lib/modules/mt76.ko /vendor/lib/modules/mac80211.ko
+/vendor/lib/modules/mt76x02-usb.ko: /vendor/lib/modules/mt76x02-lib.ko /vendor/lib/modules/mt76-usb.ko /vendor/lib/modules/mt76.ko
+/vendor/lib/modules/mt76x2-common.ko: /vendor/lib/modules/mt76x02-lib.ko /vendor/lib/modules/mt76.ko
+/vendor/lib/modules/mt76x2u.ko: /vendor/lib/modules/mt76x2-common.ko /vendor/lib/modules/mt76x02-usb.ko /vendor/lib/modules/mt76x02-lib.ko /vendor/lib/modules/mt76-usb.ko /vendor/lib/modules/mt76.ko /vendor/lib/modules/mac80211.ko

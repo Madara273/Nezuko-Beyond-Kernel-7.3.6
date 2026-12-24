@@ -1,6 +1,10 @@
 adsp_loader_dlkm.ko
 adsp_sleepmon.ko
 altmode-glink.ko
+ath.ko
+ath9k_common.ko
+ath9k_htc.ko
+ath9k_hw.ko
 atmel_mxt_ts.ko
 audio_pkt_dlkm.ko
 audio_prm_dlkm.ko
@@ -124,6 +128,12 @@ msm_show_epoch.ko
 msm_show_resume_irq.ko
 msm_sysstats.ko
 msm_video.ko
+mt76-usb.ko
+mt76.ko
+mt76x02-lib.ko
+mt76x02-usb.ko
+mt76x2-common.ko
+mt76x2u.ko
 mtk_wdt.ko
 nb7vpq904m.ko
 ntfs.ko
@@ -371,6 +381,13 @@ rmnet_sch.ko
 rmnet_shs.ko
 rmnet_wlan.ko
 rproc_qcom_common.ko
+rtw88_8812a.ko
+rtw88_8812au.ko
+rtw88_8814a.ko
+rtw88_8814au.ko
+rtw88_88xxa.ko
+rtw88_core.ko
+rtw88_usb.ko
 saupwk.ko
 sch_cake.ko
 sch_dualpi2.ko
