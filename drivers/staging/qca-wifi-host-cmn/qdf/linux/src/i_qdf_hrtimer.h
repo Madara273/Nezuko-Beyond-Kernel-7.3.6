@@ -157,8 +157,8 @@ static inline void
 __qdf_init_hrtimer(struct hrtimer *hrtimer, enum qdf_clock_id clock,
 		   enum hrtimer_mode hrt_mode)
 {
-	hrtimer_init(hrtimer, clock, hrt_mode);
-	hrtimer->function = __qdf_hrtimer_cb;
+	hrtimer_setup(hrtimer, __qdf_hrtimer_cb, clock,
+		      hrt_mode);
 }
 #endif /* KERNEL_VERSION(6, 15, 0)*/
 
