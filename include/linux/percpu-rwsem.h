@@ -9,6 +9,7 @@
 #include <linux/rcu_sync.h>
 #include <linux/lockdep.h>
 #include <linux/cleanup.h>
+#include <linux/android_vendor.h>
 
 struct percpu_rw_semaphore {
 	struct rcu_sync		rss;
@@ -19,6 +20,8 @@ struct percpu_rw_semaphore {
 #ifdef CONFIG_DEBUG_LOCK_ALLOC
 	struct lockdep_map	dep_map;
 #endif
+
+	ANDROID_OEM_DATA(1);
 };
 
 #ifdef CONFIG_DEBUG_LOCK_ALLOC
@@ -45,6 +48,10 @@ is_static struct percpu_rw_semaphore name = {				\
 
 extern bool __percpu_down_read(struct percpu_rw_semaphore *, bool, bool);
 
+/* the hook cannot be called from here, its header needs this one */
+extern void _trace_android_vh_record_pcpu_rwsem_starttime(struct percpu_rw_semaphore *sem,
+							  unsigned long settime);
+
 static inline void percpu_down_read_internal(struct percpu_rw_semaphore *sem,
 					     bool freezable)
 {
@@ -69,6 +76,7 @@ static inline void percpu_down_read_internal(struct percpu_rw_semaphore *sem,
 	 * The preempt_enable() prevents the compiler from
 	 * bleeding the critical section out.
 	 */
+	_trace_android_vh_record_pcpu_rwsem_starttime(sem, jiffies);
 	preempt_enable();
 }
 
@@ -101,8 +109,10 @@ static inline bool percpu_down_read_trylock(struct percpu_rw_semaphore *sem)
 	 * bleeding the critical section out.
 	 */
 
-	if (ret)
+	if (ret) {
+		_trace_android_vh_record_pcpu_rwsem_starttime(sem, jiffies);
 		rwsem_acquire_read(&sem->dep_map, 0, 1, _RET_IP_);
+	}
 
 	return ret;
 }
@@ -122,6 +132,7 @@ static inline void percpu_up_read(struct percpu_rw_semaphore *sem)
 	} else {
 		__percpu_up_read(sem);
 	}
+	_trace_android_vh_record_pcpu_rwsem_starttime(sem, 0);
 	preempt_enable();
 }
 

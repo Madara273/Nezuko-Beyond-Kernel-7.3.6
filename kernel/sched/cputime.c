@@ -399,6 +399,7 @@ void thread_group_cputime(struct task_struct *tsk, struct task_cputime *times)
 static void irqtime_account_process_tick(struct task_struct *p, int user_tick,
 					 u64 cputime)
 {
+	int ticks = div_u64(cputime + TICK_NSEC / 2, TICK_NSEC);
 	u64 other;
 
 	/*
@@ -430,6 +431,7 @@ static void irqtime_account_process_tick(struct task_struct *p, int user_tick,
 	} else {
 		account_system_index_time(p, cputime, CPUTIME_SYSTEM);
 	}
+	trace_android_vh_irqtime_account_process_tick(p, this_rq(), user_tick, ticks);
 }
 
 #else /* !CONFIG_IRQ_TIME_ACCOUNTING: */
@@ -739,6 +741,8 @@ void account_process_tick(struct task_struct *p, int user_tick)
 
 	if (vtime_accounting_enabled_this_cpu())
 		return;
+
+	trace_android_vh_account_task_time(p, this_rq(), user_tick);
 
 	if (kcpustat_idle_dyntick())
 		return;

@@ -477,9 +477,22 @@ EXPORT_SYMBOL_GPL(fsverity_verify_bio);
  */
 void fsverity_enqueue_verify_work(struct work_struct *work)
 {
-	queue_work(fsverity_read_workqueue, work);
+	queue_work(READ_ONCE(fsverity_read_workqueue), work);
 }
 EXPORT_SYMBOL_GPL(fsverity_enqueue_verify_work);
+
+/**
+ * fsverity_replace_read_workqueue() - verify on another workqueue
+ * @wq: the workqueue to use from now on
+ *
+ * Return: the workqueue used so far
+ */
+struct workqueue_struct *
+fsverity_replace_read_workqueue(struct workqueue_struct *wq)
+{
+	return xchg(&fsverity_read_workqueue, wq);
+}
+EXPORT_SYMBOL_GPL(fsverity_replace_read_workqueue);
 
 void __init fsverity_init_workqueue(void)
 {

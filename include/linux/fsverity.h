@@ -203,6 +203,8 @@ bool fsverity_verify_blocks(struct fsverity_info *vi, struct folio *folio,
 			    size_t len, size_t offset);
 void fsverity_verify_bio(struct fsverity_info *vi, struct bio *bio);
 void fsverity_enqueue_verify_work(struct work_struct *work);
+struct workqueue_struct *
+fsverity_replace_read_workqueue(struct workqueue_struct *wq);
 void fsverity_fill_zerohash(struct folio *folio, size_t offset, size_t len,
 			    struct fsverity_info *vi);
 

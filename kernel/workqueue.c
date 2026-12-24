@@ -2929,6 +2929,7 @@ static struct worker *create_worker(struct worker_pool *pool)
 		}
 
 		set_user_nice(worker->task, pool->attrs->nice);
+		trace_android_rvh_create_worker(worker->task, pool->attrs);
 		kthread_bind_mask(worker->task, pool_allowed_cpus(pool));
 	}
 
@@ -4834,6 +4835,7 @@ void free_workqueue_attrs(struct workqueue_attrs *attrs)
 		kfree(attrs);
 	}
 }
+EXPORT_SYMBOL_GPL(free_workqueue_attrs);
 
 /**
  * alloc_workqueue_attrs - allocate a workqueue_attrs
@@ -4862,6 +4864,7 @@ fail:
 	free_workqueue_attrs(attrs);
 	return NULL;
 }
+EXPORT_SYMBOL_GPL(alloc_workqueue_attrs_noprof);
 
 static void copy_workqueue_attrs(struct workqueue_attrs *to,
 				 const struct workqueue_attrs *from)
@@ -5584,8 +5587,8 @@ static void apply_wqattrs_commit(struct apply_wqattrs_ctx *ctx)
 	mutex_unlock(&ctx->wq->mutex);
 }
 
-static int apply_workqueue_attrs_locked(struct workqueue_struct *wq,
-					const struct workqueue_attrs *attrs)
+int apply_workqueue_attrs_locked(struct workqueue_struct *wq,
+				 const struct workqueue_attrs *attrs)
 {
 	struct apply_wqattrs_ctx *ctx;
 
@@ -5603,6 +5606,7 @@ static int apply_workqueue_attrs_locked(struct workqueue_struct *wq,
 
 	return 0;
 }
+EXPORT_SYMBOL_GPL(apply_workqueue_attrs_locked);
 
 /**
  * apply_workqueue_attrs - apply new workqueue_attrs to an unbound workqueue
@@ -5727,6 +5731,7 @@ static int alloc_and_link_percpu_pwqs(struct workqueue_struct *wq)
 static int alloc_and_link_pwqs(struct workqueue_struct *wq)
 {
 	bool highpri = wq->flags & WQ_HIGHPRI;
+	bool skip = false;
 	int cpu, ret;
 
 	lockdep_assert_held(&wq_pool_mutex);
@@ -5735,7 +5740,12 @@ static int alloc_and_link_pwqs(struct workqueue_struct *wq)
 	if (!wq->cpu_pwq)
 		goto enomem;
 
-	if (!(wq->flags & WQ_UNBOUND)) {
+	if (wq->flags & WQ_UNBOUND)
+		trace_android_rvh_alloc_and_link_pwqs(wq, &ret, &skip);
+
+	if (skip) {
+		/* ret comes from the hook */
+	} else if (!(wq->flags & WQ_UNBOUND)) {
 		ret = alloc_and_link_percpu_pwqs(wq);
 	} else if (wq->flags & __WQ_ORDERED) {
 		struct pool_workqueue *dfl_pwq;

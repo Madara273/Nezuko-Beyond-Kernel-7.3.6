@@ -11,6 +11,7 @@
  * mechanism for vendor modules to hook and extend functionality
  */
 struct ufs_hba;
+struct scsi_device;
 struct ufshcd_lrb;
 struct scsi_cmnd;
 struct cq_entry;
@@ -78,6 +79,10 @@ DECLARE_HOOK(android_vh_ufs_transfer_rsp_status,
 DECLARE_HOOK(android_vh_ufs_mcq_cleanup,
 	TP_PROTO(struct ufs_hba *hba, int task_tag, bool start),
 	TP_ARGS(hba, task_tag, start));
+
+DECLARE_HOOK(android_vh_ufs_update_sdev,
+	TP_PROTO(struct scsi_device *sdev),
+	TP_ARGS(sdev));
 
 #endif /* _TRACE_HOOK_UFSHCD_H */
 /* This part must be outside protection */

@@ -93,6 +93,11 @@ DECLARE_HOOK(android_vh_receive_sock,
 	TP_PROTO(struct sock *sk), TP_ARGS(sk));
 DECLARE_HOOK(android_vh_task_get_classid,
 	TP_PROTO(const struct sk_buff *skb, u32 *classid), TP_ARGS(skb, classid));
+
+DECLARE_RESTRICTED_HOOK(android_rvh_udp_recvmsg,
+	TP_PROTO(struct sock *sk, struct msghdr *msg, size_t len, int flags, int *addr_len),
+	TP_ARGS(sk, msg, len, flags, addr_len), 1);
+
 /* macro versions of hooks are no longer required */
 
 #endif /* _TRACE_HOOK_NET_VH_H */

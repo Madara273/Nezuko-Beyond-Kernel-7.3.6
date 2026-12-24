@@ -2,6 +2,7 @@
 #ifndef _LINUX_VMALLOC_H
 #define _LINUX_VMALLOC_H
 
+#include <linux/android_vendor.h>
 #include <linux/alloc_tag.h>
 #include <linux/sched.h>
 #include <linux/spinlock.h>
@@ -66,6 +67,7 @@ struct vm_struct {
 	phys_addr_t		phys_addr;
 	const void		*caller;
 	unsigned long		requested_size;
+	ANDROID_OEM_DATA(1);
 };
 
 struct vmap_area {

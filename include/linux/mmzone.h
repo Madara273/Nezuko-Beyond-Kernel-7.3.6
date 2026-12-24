@@ -5,6 +5,7 @@
 #ifndef __ASSEMBLER__
 #ifndef __GENERATING_BOUNDS_H
 
+#include <linux/android_vendor.h>
 #include <linux/spinlock.h>
 #include <linux/list.h>
 #include <linux/list_nulls.h>
@@ -595,6 +596,8 @@ struct lru_gen_folio {
 	u8 seg;
 	/* per-node lru_gen_folio list for global reclaim */
 	struct hlist_nulls_node list;
+
+	ANDROID_OEM_DATA_ARRAY(1, 6);
 };
 
 enum {
@@ -1618,6 +1621,7 @@ typedef struct pglist_data {
 #ifdef CONFIG_MEMORY_FAILURE
 	struct memory_failure_stats mf_stats;
 #endif
+	ANDROID_OEM_DATA(1);
 } pg_data_t;
 
 #define node_present_pages(nid)	(NODE_DATA(nid)->node_present_pages)

@@ -24,6 +24,7 @@
 #include <net/mptcp.h>
 #include <net/sock_reuseport.h>
 #include <net/addrconf.h>
+#include <linux/tracepoint.h>
 #include <trace/hooks/net.h>
 
 #if IS_ENABLED(CONFIG_IPV6)

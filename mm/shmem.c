@@ -86,6 +86,8 @@ static struct vfsmount *shm_mnt __ro_after_init;
 
 #include <linux/uaccess.h>
 
+#include <trace/hooks/mm.h>
+
 #include "internal.h"
 
 #ifdef CONFIG_ASHMEM
@@ -1305,6 +1307,7 @@ whole_folios:
 	}
 
 	shmem_recalc_inode(inode, 0, -nr_swaps_freed);
+	trace_android_vh_shmem_mod_swapped(mapping, -nr_swaps_freed);
 }
 
 void shmem_truncate_range(struct inode *inode, loff_t lstart, uoff_t lend)
@@ -1730,6 +1733,8 @@ try_split:
 	if (!folio_alloc_swap(folio)) {
 		bool first_swapped = shmem_recalc_inode(inode, 0, nr_pages);
 		int error;
+
+		trace_android_vh_shmem_mod_swapped(folio->mapping, nr_pages);
 
 		/*
 		 * Add inode to shmem_unuse()'s list of swapped-out inodes,
@@ -2438,6 +2443,7 @@ static int shmem_swapin_folio(struct inode *inode, pgoff_t index,
 		goto failed;
 
 	shmem_recalc_inode(inode, 0, -nr_pages);
+	trace_android_vh_shmem_mod_swapped(folio->mapping, -nr_pages);
 
 	if (sgp == SGP_WRITE)
 		folio_mark_accessed(folio);

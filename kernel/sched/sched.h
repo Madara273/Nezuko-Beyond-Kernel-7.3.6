@@ -1091,6 +1091,8 @@ struct root_domain {
 	 * CPUs of the rd. Protected by RCU.
 	 */
 	struct perf_domain __rcu *pd;
+
+	ANDROID_VENDOR_DATA(1);
 };
 
 extern void init_defrootdomain(void);
@@ -1272,6 +1274,7 @@ struct rq {
 	 * and updated together, and should go on their own cache line.
 	 */
 	u64			clock_task ____cacheline_aligned;
+	u64			clock_task_mult;
 	u64			clock_pelt;
 	u64			clock;
 	unsigned long		lost_idle_time;

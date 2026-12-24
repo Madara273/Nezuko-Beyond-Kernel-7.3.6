@@ -380,12 +380,15 @@ int stop_two_cpus(unsigned int cpu1, unsigned int cpu2, cpu_stop_fn_t fn, void *
  * CONTEXT:
  * Don't care, but the caller must ensure @cpu's stopper stays enabled
  * until the work is queued, e.g. by preempt_disable().
+ *
+ * RETURNS:
+ * true if the work was queued, false if the stopper of @cpu is disabled.
  */
-void stop_one_cpu_nowait(unsigned int cpu, cpu_stop_fn_t fn, void *arg,
+bool stop_one_cpu_nowait(unsigned int cpu, cpu_stop_fn_t fn, void *arg,
 			 struct cpu_stop_work *work_buf)
 {
 	*work_buf = (struct cpu_stop_work){ .fn = fn, .arg = arg, .caller = _RET_IP_, };
-	WARN_ON_ONCE(!cpu_stop_queue_work(cpu, work_buf));
+	return cpu_stop_queue_work(cpu, work_buf);
 }
 EXPORT_SYMBOL_GPL(stop_one_cpu_nowait);
 

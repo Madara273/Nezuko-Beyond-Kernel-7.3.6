@@ -11,6 +11,8 @@
  * mechanism for vendor modules to hook and extend functionality
  */
 struct cpumask;
+struct task_struct;
+struct workqueue_attrs;
 struct workqueue_struct;
 
 DECLARE_HOOK(android_vh_wq_lockup_pool,
@@ -20,6 +22,14 @@ DECLARE_HOOK(android_vh_wq_lockup_pool,
 DECLARE_RESTRICTED_HOOK(android_rvh_alloc_workqueue,
 	TP_PROTO(struct workqueue_struct *wq, unsigned int *flags, int *max_active),
 	TP_ARGS(wq, flags, max_active), 1);
+
+DECLARE_RESTRICTED_HOOK(android_rvh_create_worker,
+	TP_PROTO(struct task_struct *p, struct workqueue_attrs *attrs),
+	TP_ARGS(p, attrs), 1);
+
+DECLARE_RESTRICTED_HOOK(android_rvh_alloc_and_link_pwqs,
+	TP_PROTO(struct workqueue_struct *wq, int *ret, bool *skip),
+	TP_ARGS(wq, ret, skip), 1);
 
 #endif /* _TRACE_HOOK_WQLOCKUP_H */
 /* This part must be outside protection */

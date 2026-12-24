@@ -263,6 +263,7 @@ MODULE_PARM_DESC(bypass_lb_intv_us, "bypass load balance interval in microsecond
 #define CREATE_TRACE_POINTS
 #include <trace/events/sched_ext.h>
 #undef CREATE_TRACE_POINTS
+#include <trace/hooks/sched.h>
 
 static void run_deferred(struct rq *rq);
 static bool task_dead_and_done(struct task_struct *p);
@@ -318,6 +319,18 @@ static struct scx_dispatch_q *find_user_dsq(struct scx_sched *sch, u64 dsq_id)
 {
 	return rhashtable_lookup(&sch->dsq_hash, &dsq_id, dsq_hash_params);
 }
+
+/*
+ * Look up a user DSQ of the root scheduler for vendor kfuncs. The result is
+ * only valid inside the RCU read-side section of the caller.
+ */
+struct scx_dispatch_q *scx_root_find_user_dsq(u64 dsq_id)
+{
+	struct scx_sched *sch = rcu_dereference_all(scx_root);
+
+	return sch ? find_user_dsq(sch, dsq_id) : NULL;
+}
+EXPORT_SYMBOL_GPL(scx_root_find_user_dsq);
 
 static const struct sched_class *scx_setscheduler_class(struct task_struct *p)
 {
@@ -2180,6 +2193,7 @@ static void enqueue_task_scx(struct rq *rq, struct task_struct *p, int core_enq_
 	struct scx_sched *sch = scx_task_sched(p);
 	int sticky_cpu = p->scx.sticky_cpu;
 	u64 enq_flags = core_enq_flags | rq->scx.remote_activate_enq_flags;
+	bool consider_migration = false;
 
 	/*
 	 * An SCX-internal migration ends on arrival. Clear sticky_cpu so @p can
@@ -2218,8 +2232,11 @@ static void enqueue_task_scx(struct rq *rq, struct task_struct *p, int core_enq_
 	rq->scx.nr_running++;
 	add_nr_running(rq, 1);
 
-	if (SCX_HAS_OP(sch, runnable) && !task_on_rq_migrating(p))
-		SCX_CALL_OP_TASK(sch, runnable, rq, p, enq_flags);
+	if (SCX_HAS_OP(sch, runnable)) {
+		trace_android_vh_scx_ops_consider_migration(&consider_migration);
+		if (consider_migration || !task_on_rq_migrating(p))
+			SCX_CALL_OP_TASK(sch, runnable, rq, p, enq_flags);
+	}
 
 	/* Start dl_server if this is the first task being enqueued */
 	if (rq->scx.nr_running == 1)
@@ -2319,6 +2336,7 @@ static bool dequeue_task_scx(struct rq *rq, struct task_struct *p, int core_deq_
 {
 	struct scx_sched *sch = scx_task_sched(p);
 	u64 deq_flags = core_deq_flags;
+	bool consider_migration = false;
 
 	/*
 	 * Set %SCX_DEQ_SCHED_CHANGE when the dequeue is due to a property
@@ -2355,8 +2373,11 @@ static bool dequeue_task_scx(struct rq *rq, struct task_struct *p, int core_deq_
 		p->scx.flags &= ~SCX_TASK_RUN_TRACKED;
 	}
 
-	if (SCX_HAS_OP(sch, quiescent) && !task_on_rq_migrating(p))
-		SCX_CALL_OP_TASK(sch, quiescent, rq, p, deq_flags);
+	if (SCX_HAS_OP(sch, quiescent)) {
+		trace_android_vh_scx_ops_consider_migration(&consider_migration);
+		if (consider_migration || !task_on_rq_migrating(p))
+			SCX_CALL_OP_TASK(sch, quiescent, rq, p, deq_flags);
+	}
 
 	if (deq_flags & SCX_DEQ_SLEEP)
 		p->scx.flags |= SCX_TASK_DEQD_FOR_SLEEP;
@@ -3521,6 +3542,7 @@ do_pick_task_scx(struct rq *rq, struct rq_flags *rf, bool force_scx)
 			/* the slice is consumed, protection ends */
 			scx_task_slice_ended(rq, p);
 			refill_task_slice_dfl(scx_task_sched(p), p);
+			trace_android_vh_scx_fix_prev_slice(p);
 		}
 	} else {
 		p = first_local_task(rq);
@@ -3769,6 +3791,11 @@ static void set_cpus_allowed_scx(struct task_struct *p,
 				 struct affinity_context *ac)
 {
 	struct scx_sched *sch = scx_task_sched(p);
+	int done = 0;
+
+	trace_android_vh_scx_set_cpus_allowed(p, ac, &done);
+	if (done)
+		return;
 
 	set_cpus_allowed_common(p, ac);
 
@@ -4490,6 +4517,8 @@ static void switching_to_scx(struct rq *rq, struct task_struct *p)
 	 */
 	if (!scx_is_cid_type() && SCX_HAS_OP(sch, set_cpumask))
 		scx_call_op_set_cpumask(sch, rq, p, (struct cpumask *)p->cpus_ptr);
+
+	trace_android_vh_switching_to_scx(rq, p);
 }
 
 static void switched_from_scx(struct rq *rq, struct task_struct *p)
@@ -6879,6 +6908,7 @@ static void scx_root_disable(struct scx_sched *sch)
 	 * must be switched out and exited synchronously.
 	 */
 	percpu_down_write(&scx_fork_rwsem);
+	trace_android_vh_scx_ops_enable_state(SCX_DISABLING);
 
 	scx_init_task_enabled = false;
 
@@ -6895,6 +6925,7 @@ static void scx_root_disable(struct scx_sched *sch)
 
 		scoped_guard (sched_change, p, queue_flags) {
 			p->sched_class = new_class;
+			trace_android_vh_scx_task_switch_finish(p, 0);
 		}
 
 		scx_disable_and_exit_task(scx_task_sched(p), p);
@@ -6941,6 +6972,7 @@ static void scx_root_disable(struct scx_sched *sch)
 
 	/* no task is on scx, turn off all the switches and flush in-progress calls */
 	static_branch_disable(&__scx_enabled);
+	trace_android_vh_scx_enabled(0);
 	static_branch_disable(&__scx_is_cid_type);
 	if (sch->ops.flags & SCX_OPS_TID_TO_TASK)
 		static_branch_disable(&__scx_tid_to_task_enabled);
@@ -6992,6 +7024,7 @@ static void scx_root_disable(struct scx_sched *sch)
 	mutex_unlock(&scx_enable_mutex);
 
 	WARN_ON_ONCE(scx_set_enable_state(SCX_DISABLED) != SCX_DISABLING);
+	trace_android_vh_scx_ops_enable_state(SCX_DISABLED);
 done:
 	scx_bypass(sch, false);
 }
@@ -7974,6 +8007,7 @@ static void scx_root_enable_workfn(struct kthread_work *work)
 		WARN_ON_ONCE(scx_set_enable_state(SCX_DISABLED) != SCX_ENABLING);
 		goto err_free_tid_hash;
 	}
+	trace_android_vh_scx_ops_enable_state(SCX_ENABLING);
 
 	if (sch->is_cid_type)
 		static_branch_enable(&__scx_is_cid_type);
@@ -8241,6 +8275,7 @@ static void scx_root_enable_workfn(struct kthread_work *work)
 	 */
 	WRITE_ONCE(scx_switching_all, !(ops->flags & SCX_OPS_SWITCH_PARTIAL));
 	static_branch_enable(&__scx_enabled);
+	trace_android_vh_scx_enabled(1);
 
 	/*
 	 * We're fully committed and can't fail. The task READY -> ENABLED
@@ -8263,6 +8298,7 @@ static void scx_root_enable_workfn(struct kthread_work *work)
 		scoped_guard (sched_change, p, queue_flags) {
 			scx_set_task_slice(p, READ_ONCE(sch->slice_dfl));
 			p->sched_class = new_class;
+			trace_android_vh_scx_task_switch_finish(p, 1);
 		}
 	}
 	scx_task_iter_stop(&sti);
@@ -8275,6 +8311,7 @@ static void scx_root_enable_workfn(struct kthread_work *work)
 		ret = -EBUSY;
 		goto err_disable;
 	}
+	trace_android_vh_scx_ops_enable_state(SCX_ENABLED);
 
 	if (!(ops->flags & SCX_OPS_SWITCH_PARTIAL))
 		static_branch_enable(&__scx_switched_all);

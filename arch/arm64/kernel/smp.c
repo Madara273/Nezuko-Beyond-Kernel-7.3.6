@@ -1165,6 +1165,12 @@ static void ipi_setup_lpi(int ipi, int ncpus)
 	}
 }
 
+int nr_ipi_get(void)
+{
+	return nr_ipi;
+}
+EXPORT_SYMBOL_GPL(nr_ipi_get);
+
 void __init set_smp_ipi_range_percpu(int ipi_base, int n, int ncpus)
 {
 	int i;

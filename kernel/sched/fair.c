@@ -1326,6 +1326,12 @@ found:
 	if (!best || (curr && entity_before(curr, best)))
 		best = curr;
 
+	/* EEVDF search sched entity fail, so picking leftmost */
+	if (unlikely(!best)) {
+		best = __pick_first_entity(cfs_rq);
+		printk_deferred("EEVDF scheduling fail, picking leftmost\n");
+	}
+
 	return best;
 }
 
@@ -1364,6 +1370,12 @@ static void clear_buddies(struct cfs_rq *cfs_rq, struct sched_entity *se);
  */
 static bool update_deadline(struct cfs_rq *cfs_rq, struct sched_entity *se)
 {
+	bool skip_preempt = false;
+
+	trace_android_rvh_update_deadline(cfs_rq, se, &skip_preempt);
+	if (skip_preempt)
+		return false;
+
 	if (vruntime_cmp(se->vruntime, "<", se->deadline))
 		return false;
 
@@ -6941,7 +6953,7 @@ pick_next_entity(struct rq *rq, bool protect)
 	struct sched_entity *se;
 
 	se = pick_eevdf(cfs_rq, protect);
-	if (se->sched_delayed) {
+	if (se && se->sched_delayed) {
 		__dequeue_task(rq, task_of(se), DEQUEUE_SLEEP | DEQUEUE_DELAYED);
 		/*
 		 * Must not reference @se again, see __block_task().
@@ -10593,6 +10605,7 @@ again:
 		goto again;
 
 	p = task_of(se);
+	trace_android_rvh_replace_next_task_fair(rq, &p, rq->donor);
 	return p;
 
 idle:
@@ -14678,8 +14691,13 @@ static inline int find_new_ilb(void)
 {
 	struct cpumask *ilb_cpus;
 	int ilb_cpu, fallback = -1;
+	int new_ilb = nr_cpu_ids;
 
 	lockdep_assert_irqs_disabled();
+
+	trace_android_rvh_find_new_ilb(nohz.idle_cpus_mask, &new_ilb);
+	if (new_ilb != nr_cpu_ids)
+		return new_ilb;
 
 	/*
 	 * Reuse the per-CPU select_rq_mask, which is protected from concurrent

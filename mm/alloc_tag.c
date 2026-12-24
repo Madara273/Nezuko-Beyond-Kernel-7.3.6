@@ -968,7 +968,7 @@ out:
 	mas_unlock(&mas);
 }
 
-static int load_module(struct module *mod, struct codetag *start, struct codetag *stop)
+static int alloc_tag_load_module(struct module *mod, struct codetag *start, struct codetag *stop)
 {
 	/* Allocate module alloc_tag percpu counters */
 	struct alloc_tag *start_tag;
@@ -1328,7 +1328,7 @@ static int __init alloc_tag_init(void)
 		.needs_section_mem	= needs_section_mem,
 		.alloc_section_mem	= reserve_module_tags,
 		.free_section_mem	= release_module_tags,
-		.module_load		= load_module,
+		.module_load		= alloc_tag_load_module,
 		.module_replaced	= replace_module,
 #endif
 	};

@@ -2,6 +2,7 @@
 #ifndef __LINUX_MUTEX_TYPES_H
 #define __LINUX_MUTEX_TYPES_H
 
+#include <linux/android_vendor.h>
 #include <linux/atomic.h>
 #include <linux/lockdep_types.h>
 #include <linux/osq_lock.h>
@@ -51,6 +52,7 @@ context_lock_struct(mutex) {
 #ifdef CONFIG_DEBUG_LOCK_ALLOC
 	struct lockdep_map	dep_map;
 #endif
+	ANDROID_OEM_DATA_ARRAY(1, 2);
 };
 
 #else /* !CONFIG_PREEMPT_RT */
@@ -64,6 +66,7 @@ context_lock_struct(mutex) {
 #ifdef CONFIG_DEBUG_LOCK_ALLOC
 	struct lockdep_map	dep_map;
 #endif
+	ANDROID_OEM_DATA_ARRAY(1, 2);
 };
 
 #endif /* CONFIG_PREEMPT_RT */

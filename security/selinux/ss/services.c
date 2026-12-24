@@ -2192,6 +2192,18 @@ static void security_load_policycaps(struct selinux_policy *policy)
 			pr_info("SELinux:  unknown policy capability %u\n",
 				i);
 	}
+
+	/*
+	 * Policies which declare netlink_xperm still carry the classic netlink
+	 * permissions for older kernels, but vendor domains are often missing
+	 * the new nlmsg permission. Stick to the classic permissions.
+	 */
+	WRITE_ONCE(selinux_state.policycap[POLICYDB_CAP_NETLINK_XPERM], false);
+
+	WRITE_ONCE(selinux_state.android_netlink_route, p->android_netlink_route);
+	WRITE_ONCE(selinux_state.android_netlink_getneigh,
+			p->android_netlink_getneigh);
+	selinux_nlmsg_init();
 }
 
 static int security_preserve_bools(struct selinux_policy *oldpolicy,

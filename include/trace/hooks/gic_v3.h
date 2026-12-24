@@ -12,6 +12,7 @@
  * Following tracepoints are not exported in tracefs and provide a
  * mechanism for vendor modules to hook and extend functionality
  */
+struct gic_chip_data;
 struct irq_data;
 struct cpumask;
 DECLARE_RESTRICTED_HOOK(android_rvh_gic_v3_set_affinity,
@@ -20,6 +21,10 @@ DECLARE_RESTRICTED_HOOK(android_rvh_gic_v3_set_affinity,
 		 void __iomem *rbase, u64 redist_stride),
 	TP_ARGS(d, mask_val, affinity, force, base, rbase, redist_stride),
 	1);
+
+DECLARE_HOOK(android_vh_gic_v3_suspend,
+	TP_PROTO(struct gic_chip_data *gd, int *ret),
+	TP_ARGS(gd, ret));
 
 #endif /* _TRACE_HOOK_GIC_V3_H */
 /* This part must be outside protection */

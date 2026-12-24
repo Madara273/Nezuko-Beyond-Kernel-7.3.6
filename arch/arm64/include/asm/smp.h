@@ -70,6 +70,7 @@ enum ipi_msg_type {
 /*
  * Register IPI interrupts with the arch SMP code
  */
+extern int nr_ipi_get(void);
 extern void set_smp_ipi_range_percpu(int ipi_base, int nr_ipi, int ncpus);
 
 static inline void set_smp_ipi_range(int ipi_base, int n)

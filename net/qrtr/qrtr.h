@@ -4,6 +4,7 @@
 
 #include <linux/types.h>
 
+struct notifier_block;
 struct sk_buff;
 
 /* endpoint node id auto assignment */
@@ -45,8 +46,6 @@ int qrtr_endpoint_register(struct qrtr_endpoint *ep, unsigned int net_id,
 
 void qrtr_endpoint_unregister(struct qrtr_endpoint *ep);
 
-void qrtr_endpoint_hello(struct qrtr_endpoint *ep);
-
 int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len);
 
 int qrtr_ns_init(void);
@@ -62,4 +61,6 @@ int qrtr_get_service_instance_id(unsigned int node_id, unsigned int port_id);
 #endif
 
 void qrtr_print_wakeup_reason(const void *data);
+int qrtr_register_wakeup_notifier(struct notifier_block *nb);
+int qrtr_unregister_wakeup_notifier(struct notifier_block *nb);
 #endif

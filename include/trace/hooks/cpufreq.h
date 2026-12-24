@@ -34,6 +34,10 @@ DECLARE_HOOK(android_vh_cpufreq_target,
 		unsigned int old_target_freq),
 	TP_ARGS(policy, target_freq, old_target_freq));
 
+DECLARE_HOOK(android_vh_cpufreq_acct_update_power,
+	TP_PROTO(u64 cputime, struct task_struct *p, unsigned int state),
+	TP_ARGS(cputime, p, state));
+
 #endif /* _TRACE_HOOK_CPUFREQ_H */
 /* This part must be outside protection */
 #include <trace/define_trace.h>
