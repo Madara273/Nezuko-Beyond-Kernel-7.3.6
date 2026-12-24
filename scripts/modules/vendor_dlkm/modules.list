@@ -449,6 +449,8 @@ usb_f_ccid.ko
 usb_f_cdev.ko
 usb_f_gsi.ko
 usb_f_qdss.ko
+usbip-core.ko
+usbip-host.ko
 wcd9378_dlkm.ko
 wcd9378_slave_dlkm.ko
 wcd938x_dlkm.ko
