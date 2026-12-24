@@ -601,3 +601,6 @@ qts.ko
 msm_video.ko
 msm_kgsl.ko
 ntfs.ko
+tcp_prague.ko
+sch_cake.ko
+sch_dualpi2.ko

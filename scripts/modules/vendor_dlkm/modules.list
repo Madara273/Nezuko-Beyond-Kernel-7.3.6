@@ -372,6 +372,8 @@ rmnet_shs.ko
 rmnet_wlan.ko
 rproc_qcom_common.ko
 saupwk.ko
+sch_cake.ko
+sch_dualpi2.ko
 sdca_registers_dlkm.ko
 simple_amp_dlkm.ko
 slc_mpam.ko
@@ -411,6 +413,7 @@ synx-driver.ko
 sys_pm_vx.ko
 sysmon_subsystem_stats.ko
 tango32.ko
+tcp_prague.ko
 test-kit.ko
 thermal_config.ko
 thermal_pause.ko
