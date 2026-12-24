@@ -90,6 +90,9 @@
 
 #include "pgalloc-track.h"
 #include "internal.h"
+#ifdef CONFIG_KSU_SUSFS_SUS_MAP
+#include <linux/susfs_def.h>
+#endif
 #include "swap.h"
 
 #if defined(LAST_CPUPID_NOT_IN_PAGE_FLAGS) && !defined(CONFIG_COMPILE_TEST)
@@ -7422,6 +7425,14 @@ static int __access_remote_vm(struct mm_struct *mm, unsigned long addr,
 		struct vm_area_struct *vma = NULL;
 		struct page *page = get_user_page_vma_remote(mm, addr,
 							     gup_flags, &vma);
+
+#ifdef CONFIG_KSU_SUSFS_SUS_MAP
+		if (!IS_ERR(page) && vma && vma->vm_file &&
+		    SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file))) {
+			put_page(page);
+			break;
+		}
+#endif
 
 		if (IS_ERR(page)) {
 			/* We might need to expand the stack to access it */

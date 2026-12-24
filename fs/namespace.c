@@ -37,6 +37,9 @@
 
 #include "pnode.h"
 #include "internal.h"
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+#include <linux/susfs_def.h>
+#endif
 
 /* Maximum number of mounts in a mount namespace */
 static unsigned int sysctl_mount_max __read_mostly = 100000;
@@ -224,6 +227,27 @@ struct mnt_cover {
 	struct rcu_head rcu;
 };
 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+extern bool susfs_is_current_ksu_domain(void);
+DECLARE_STATIC_KEY_TRUE(susfs_is_sdcard_android_data_not_decrypted);
+
+static DEFINE_IDA(susfs_mnt_group_ida);
+
+/* Mounts made by KernelSU get ids from a range of their own. */
+static int susfs_mnt_alloc_ksu_id(struct mount *mnt)
+{
+	int res;
+
+	xa_lock(&mnt_id_xa);
+	res = __xa_alloc(&mnt_id_xa, &mnt->mnt_id, mnt,
+			 XA_LIMIT(DEFAULT_KSU_MNT_ID, INT_MAX), GFP_KERNEL);
+	if (!res)
+		mnt->mnt_id_unique = ++mnt_id_ctr;
+	xa_unlock(&mnt_id_xa);
+	return res;
+}
+#endif
+
 static int mnt_alloc_id(struct mount *mnt)
 {
 	int res;
@@ -238,6 +262,11 @@ static int mnt_alloc_id(struct mount *mnt)
 
 static void mnt_free_id(struct mount *mnt)
 {
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	/* The id still belongs to the mount this one was copied from. */
+	if (mnt->mnt_t_flags & T_KSU_UNSHARED)
+		return;
+#endif
 	xa_erase(&mnt_id_xa, mnt->mnt_id);
 }
 
@@ -246,7 +275,15 @@ static void mnt_free_id(struct mount *mnt)
  */
 static int mnt_alloc_group_id(struct mount *mnt)
 {
-	int res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
+	int res;
+
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (susfs_is_current_ksu_domain())
+		res = ida_alloc_min(&susfs_mnt_group_ida,
+				    DEFAULT_KSU_MNT_GROUP_ID, GFP_KERNEL);
+	else
+#endif
+	res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
 
 	if (res < 0)
 		return res;
@@ -259,6 +296,13 @@ static int mnt_alloc_group_id(struct mount *mnt)
  */
 void mnt_release_group_id(struct mount *mnt)
 {
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (mnt->mnt_group_id >= DEFAULT_KSU_MNT_GROUP_ID) {
+		ida_free(&susfs_mnt_group_ida, mnt->mnt_group_id);
+		mnt->mnt_group_id = 0;
+		return;
+	}
+#endif
 	ida_free(&mnt_group_ida, mnt->mnt_group_id);
 	mnt->mnt_group_id = 0;
 }
@@ -311,7 +355,15 @@ int mnt_get_count(struct mount *mnt)
 #endif
 }
 
-static struct mount *alloc_vfsmnt(const char *name)
+/* How alloc_vfsmnt() picks the mount id */
+enum mnt_id_source {
+	MNT_ID_NEW,		/* a normal new id */
+	MNT_ID_KSU,		/* an id from the KernelSU range */
+	MNT_ID_KSU_UNSHARED,	/* the id of the copied mount */
+};
+
+static struct mount *alloc_vfsmnt(const char *name, enum mnt_id_source source,
+				  const struct mount *old)
 {
 	struct mount *mnt = kmem_cache_zalloc(mnt_cache, GFP_KERNEL);
 	if (mnt) {
@@ -321,6 +373,18 @@ static struct mount *alloc_vfsmnt(const char *name)
 		if (!mnt->mnt_cover)
 			goto out_free_cache;
 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+		if (source == MNT_ID_KSU_UNSHARED) {
+			mnt->mnt_id = old->mnt_id;
+			xa_lock(&mnt_id_xa);
+			mnt->mnt_id_unique = ++mnt_id_ctr;
+			xa_unlock(&mnt_id_xa);
+			mnt->mnt_t_flags = T_KSU_UNSHARED;
+			err = 0;
+		} else if (source == MNT_ID_KSU) {
+			err = susfs_mnt_alloc_ksu_id(mnt);
+		} else
+#endif
 		err = mnt_alloc_id(mnt);
 		if (err)
 			goto out_free_cache;
@@ -1259,12 +1323,19 @@ static void setup_mnt(struct mount *m, struct dentry *root)
  */
 struct vfsmount *vfs_create_mount(struct fs_context *fc)
 {
+	enum mnt_id_source source = MNT_ID_NEW;
 	struct mount *mnt;
 
 	if (!fc->root)
 		return ERR_PTR(-EINVAL);
 
-	mnt = alloc_vfsmnt(fc->source);
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	/* The check ends once /sdcard/Android is there, for speed. */
+	if (static_branch_likely(&susfs_is_sdcard_android_data_not_decrypted) &&
+	    susfs_is_current_ksu_domain())
+		source = MNT_ID_KSU;
+#endif
+	mnt = alloc_vfsmnt(fc->source, source, NULL);
 	if (!mnt)
 		return ERR_PTR(-ENOMEM);
 
@@ -1329,16 +1400,24 @@ EXPORT_SYMBOL_GPL(vfs_kern_mount);
 static struct mount *clone_mnt(struct mount *old, struct dentry *root,
 					int flag)
 {
+	enum mnt_id_source source = MNT_ID_NEW;
 	struct mount *mnt;
 	int err;
 
-	mnt = alloc_vfsmnt(old->mnt_devname);
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (static_branch_likely(&susfs_is_sdcard_android_data_not_decrypted) &&
+	    susfs_is_current_ksu_domain())
+		source = flag & CL_COPY_MNT_NS ? MNT_ID_KSU_UNSHARED : MNT_ID_KSU;
+	else if (old->mnt_id >= DEFAULT_KSU_MNT_ID)
+		source = MNT_ID_KSU;
+#endif
+	mnt = alloc_vfsmnt(old->mnt_devname, source, old);
 	if (!mnt)
 		return ERR_PTR(-ENOMEM);
 
 	mnt->mnt.mnt_flags = READ_ONCE(old->mnt.mnt_flags) &
 			     ~MNT_INTERNAL_FLAGS;
-	mnt->mnt_t_flags = old->mnt_t_flags & T_UNBINDABLE;
+	mnt->mnt_t_flags |= old->mnt_t_flags & T_UNBINDABLE;
 
 	if (flag & (CL_SLAVE | CL_PRIVATE))
 		mnt->mnt_group_id = 0; /* not a peer of original */
@@ -4427,6 +4506,9 @@ struct mnt_namespace *copy_mnt_ns(u64 flags, struct mnt_namespace *ns,
 		copy_flags = CL_COPY_UNBINDABLE | CL_EXPIRE;
 	if (user_ns != ns->user_ns)
 		copy_flags |= CL_SLAVE;
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	copy_flags |= CL_COPY_MNT_NS;
+#endif
 
 	if (flags & CLONE_EMPTY_MNTNS)
 		new = clone_mnt(old, old->mnt.mnt_root, copy_flags);
@@ -6778,3 +6860,40 @@ static int __init init_fs_namespace_sysctls(void)
 fs_initcall(init_fs_namespace_sysctls);
 
 #endif /* CONFIG_SYSCTL */
+
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+int susfs_get_non_sus_mnt_id_from_mnt(struct mount *mnt);
+struct vfsmount *susfs_get_non_sus_vfsmnt_from_vfsmnt(struct vfsmount *vfsmnt);
+
+/* The nearest mount above @mnt that KernelSU did not make; needs mount_lock. */
+static struct mount *susfs_non_sus_mount(struct mount *mnt)
+{
+	while (mnt->mnt_id >= DEFAULT_KSU_MNT_ID && mnt->mnt_parent &&
+	       mnt != mnt->mnt_parent)
+		mnt = mnt->mnt_parent;
+	return mnt;
+}
+
+int susfs_get_non_sus_mnt_id_from_mnt(struct mount *mnt)
+{
+	int id;
+
+	lock_mount_hash();
+	id = susfs_non_sus_mount(mnt)->mnt_id;
+	unlock_mount_hash();
+	return id;
+}
+
+/* Takes a reference on the returned mount and on its root. */
+struct vfsmount *susfs_get_non_sus_vfsmnt_from_vfsmnt(struct vfsmount *vfsmnt)
+{
+	struct mount *mnt;
+
+	lock_mount_hash();
+	mnt = susfs_non_sus_mount(real_mount(vfsmnt));
+	mntget(&mnt->mnt);
+	dget(mnt->mnt.mnt_root);
+	unlock_mount_hash();
+	return &mnt->mnt;
+}
+#endif

@@ -46,6 +46,34 @@
 #include "internal.h"
 #include "mount.h"
 
+#ifdef CONFIG_KSU_SUSFS
+#include <linux/susfs_def.h>
+#endif
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+extern struct filename *susfs_open_redirect_spoof_do_sys_openat(struct inode *inode);
+extern int susfs_open_redirect_spoof_vfs_readlink(struct inode *inode, char __user *buffer, int buflen);
+#endif
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+extern bool susfs_is_inode_sus_path(struct inode *inode);
+extern const struct qstr susfs_fake_qstr_name;
+
+/* True when the current app must not see the inode behind @dentry. */
+static inline bool susfs_hide_dentry(const struct dentry *dentry)
+{
+	struct inode *inode;
+
+	if (IS_ERR_OR_NULL(dentry))
+		return false;
+	inode = READ_ONCE(dentry->d_inode);
+	return inode && susfs_is_inode_sus_path(inode);
+}
+#else
+static inline bool susfs_hide_dentry(const struct dentry *dentry)
+{
+	return false;
+}
+#endif
+
 /* [Feb-1997 T. Schoebel-Theuer]
  * Fundamental changes in the pathname lookup mechanisms (namei)
  * were necessary because of omirr.  The reason is that omirr needs
@@ -1821,6 +1849,10 @@ static struct dentry *lookup_one_qstr_excl(const struct qstr *name,
 found:
 	if (IS_ERR(dentry))
 		return dentry;
+	if (unlikely(susfs_hide_dentry(dentry))) {
+		dput(dentry);
+		return ERR_PTR(flags & LOOKUP_CREATE ? -EACCES : -ENOENT);
+	}
 	if (d_is_negative(dentry) && !(flags & LOOKUP_CREATE)) {
 		dput(dentry);
 		return ERR_PTR(-ENOENT);
@@ -1858,7 +1890,7 @@ static struct dentry *lookup_fast(struct nameidata *nd)
 	 */
 	if (nd->flags & LOOKUP_RCU) {
 		dentry = __d_lookup_rcu(parent, &nd->last, &nd->next_seq);
-		if (unlikely(!dentry)) {
+		if (unlikely(!dentry || susfs_hide_dentry(dentry))) {
 			if (!try_to_unlazy(nd))
 				return ERR_PTR(-ECHILD);
 			return NULL;
@@ -1884,6 +1916,10 @@ static struct dentry *lookup_fast(struct nameidata *nd)
 		dentry = __d_lookup(parent, &nd->last);
 		if (unlikely(!dentry))
 			return NULL;
+		if (unlikely(susfs_hide_dentry(dentry))) {
+			dput(dentry);
+			return NULL;
+		}
 		status = d_revalidate(nd->inode, &nd->last, dentry, nd->flags);
 	}
 	if (unlikely(status <= 0)) {
@@ -2286,6 +2322,14 @@ static __always_inline const char *walk_component(struct nameidata *nd, int flag
 		return ERR_CAST(dentry);
 	if (unlikely(!dentry)) {
 		dentry = lookup_slow(&nd->last, nd->path.dentry, nd->flags);
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+		if (unlikely(susfs_hide_dentry(dentry))) {
+			/* Go on with a name nobody uses: the path is missing. */
+			dput(dentry);
+			dentry = lookup_slow(&susfs_fake_qstr_name,
+					     nd->path.dentry, nd->flags);
+		}
+#endif
 		if (IS_ERR(dentry))
 			return ERR_CAST(dentry);
 	}
@@ -2610,6 +2654,9 @@ static int link_path_walk(const char *name, struct nameidata *nd)
 		err = may_lookup(idmap, nd);
 		if (unlikely(err))
 			return err;
+		/* The walk starts below a hidden directory or crossed into it. */
+		if (unlikely(susfs_hide_dentry(nd->path.dentry)))
+			return -ENOENT;
 
 		nd->last.name = name;
 		name = hash_name(nd, name, &lastword);
@@ -4773,6 +4820,12 @@ static const char *open_last_lookups(struct nameidata *nd,
 	if (IS_ERR(dentry))
 		return ERR_CAST(dentry);
 
+	if (unlikely(!(file->f_mode & (FMODE_OPENED | FMODE_CREATED)) &&
+		     susfs_hide_dentry(dentry))) {
+		dput(dentry);
+		return ERR_PTR(open_flag & O_CREAT ? -EACCES : -ENOENT);
+	}
+
 	if (file->f_mode & (FMODE_OPENED | FMODE_CREATED)) {
 		dput(nd->path.dentry);
 		nd->path.dentry = dentry;
@@ -4787,6 +4840,33 @@ finish_lookup:
 		nd->flags &= ~(LOOKUP_OPEN|LOOKUP_CREATE|LOOKUP_EXCL);
 	return res;
 }
+
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+/*
+ * Replace @path by the target of its open redirect, if there is one for the
+ * current process. Returns 0 when nothing had to be changed as well.
+ */
+static int susfs_redirect_path(int dfd, unsigned int flags, struct path *path)
+{
+	struct inode *inode = d_backing_inode(path->dentry);
+	struct filename *target;
+	struct path redirected;
+	int error;
+
+	if (likely(!SUSFS_IS_INODE_OPEN_REDIRECT_WITHOUT_UID_CHECK(inode)))
+		return 0;
+	target = susfs_open_redirect_spoof_do_sys_openat(inode);
+	if (IS_ERR_OR_NULL(target))
+		return 0;
+	error = filename_lookup(dfd, target, flags, &redirected, NULL);
+	putname(target);
+	if (error)
+		return error;
+	path_put(path);
+	*path = redirected;
+	return 0;
+}
+#endif
 
 /*
  * Handle the last step of open()
@@ -4804,6 +4884,15 @@ static int do_open(struct nameidata *nd,
 		error = complete_walk(nd);
 		if (error)
 			return error;
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+		/* Resolve once, before opening or truncating the original inode. */
+		error = susfs_redirect_path(nd->dfd, nd->flags &
+					    (LOOKUP_FOLLOW | LOOKUP_DIRECTORY),
+					    &nd->path);
+		if (error)
+			return error;
+		nd->inode = d_backing_inode(nd->path.dentry);
+#endif
 	}
 	if (!(file->f_mode & FMODE_CREATED))
 		audit_inode(nd->name, nd->path.dentry, 0);
@@ -4956,6 +5045,11 @@ static int do_tmpfile(struct nameidata *nd, unsigned flags,
 
 	if (unlikely(error))
 		return error;
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	error = susfs_redirect_path(nd->dfd, flags | LOOKUP_DIRECTORY, &path);
+	if (unlikely(error))
+		goto out;
+#endif
 	error = mnt_want_write(path.mnt);
 	if (unlikely(error))
 		goto out;
@@ -4975,6 +5069,13 @@ static int do_o_path(struct nameidata *nd, unsigned flags, struct file *file)
 	struct path path;
 	int error = path_lookupat(nd, flags, &path);
 	if (!error) {
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+		error = susfs_redirect_path(nd->dfd, flags, &path);
+		if (unlikely(error)) {
+			path_put(&path);
+			return error;
+		}
+#endif
 		audit_inode(nd->name, path.dentry, 0);
 		error = vfs_open(&path, file);
 		path_put(&path);
@@ -6403,6 +6504,12 @@ int vfs_readlink(struct dentry *dentry, char __user *buffer, int buflen)
 	DEFINE_DELAYED_CALL(done);
 	const char *link;
 	int res;
+
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	if (SUSFS_IS_INODE_OPEN_REDIRECT(inode) &&
+	    !susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen))
+		return 0;
+#endif
 
 	if (inode->i_opflags & IOP_CACHED_LINK)
 		return readlink_copy(buffer, buflen, inode->i_link, inode->i_linklen);
