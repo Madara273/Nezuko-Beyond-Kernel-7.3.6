@@ -26,6 +26,7 @@
 #define CL_MAKE_SHARED 		0x08
 #define CL_PRIVATE 		0x10
 #define CL_COPY_MNT_NS_FILE	0x40
+#define CL_COPY_MNT_NS		0x80	/* used by copy_mnt_ns() */
 
 /*
  * EXCL[namespace_sem]

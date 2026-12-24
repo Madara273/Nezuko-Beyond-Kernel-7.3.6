@@ -115,6 +115,7 @@ enum {
 	T_UNBINDABLE		= 2, /* mount is unbindable */
 	T_MARKED		= 4, /* internal mark for propagate_... */
 	T_UMOUNT_CANDIDATE	= 8, /* for propagate_umount */
+	T_KSU_UNSHARED		= 1 << 30, /* mnt_id is shared with the copied mount */
 
 	/*
 	 * T_SHARED_MASK is the set of flags that should be cleared when a

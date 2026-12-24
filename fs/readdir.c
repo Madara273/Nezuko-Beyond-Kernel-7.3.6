@@ -22,6 +22,26 @@
 #include <linux/compat.h>
 #include <linux/uaccess.h>
 
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+extern bool susfs_is_inode_sus_path(struct inode *inode);
+
+/* True when the current app must not see the entry with this inode number. */
+static bool susfs_hide_dirent(struct super_block *sb, u64 ino)
+{
+	struct inode *inode;
+	bool hide;
+
+	if (current_uid().val % 100000 < 10000)
+		return false;
+	inode = ilookup(sb, ino);
+	if (!inode)
+		return false;
+	hide = susfs_is_inode_sus_path(inode);
+	iput(inode);
+	return hide;
+}
+#endif
+
 #define dirent_size(dirent, len) offsetof(typeof(*(dirent)), d_name[len])
 
 /*
@@ -181,6 +201,9 @@ struct old_linux_dirent {
 
 struct readdir_callback {
 	struct dir_context ctx;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	struct super_block *sb;
+#endif
 	struct old_linux_dirent __user * dirent;
 	int result;
 };
@@ -193,6 +216,10 @@ static bool fillonedir(struct dir_context *ctx, const char *name, int namlen,
 	struct old_linux_dirent __user * dirent;
 	unsigned long d_ino;
 
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	if (unlikely(susfs_hide_dirent(buf->sb, ino)))
+		return true;
+#endif
 	if (buf->result)
 		return false;
 	buf->result = verify_dirent_name(name, namlen);
@@ -230,6 +257,9 @@ SYSCALL_DEFINE3(old_readdir, unsigned int, fd,
 
 	if (fd_empty(f))
 		return -EBADF;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	buf.sb = file_inode(fd_file(f))->i_sb;
+#endif
 
 	error = iterate_dir(fd_file(f), &buf.ctx);
 	if (buf.result)
@@ -253,6 +283,9 @@ struct linux_dirent {
 
 struct getdents_callback {
 	struct dir_context ctx;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	struct super_block *sb;
+#endif
 	struct linux_dirent __user * current_dir;
 	int prev_reclen;
 	int error;
@@ -272,6 +305,10 @@ static bool filldir(struct dir_context *ctx, const char *name, int namlen,
 	BUILD_BUG_ON(FILLDIR_FLAG_NOINTR & S_DT_MASK);
 	d_type &= S_DT_MASK;
 
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	if (unlikely(susfs_hide_dirent(buf->sb, ino)))
+		return true;
+#endif
 	buf->error = verify_dirent_name(name, namlen);
 	if (unlikely(buf->error))
 		return false;
@@ -320,6 +357,9 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
 
 	if (fd_empty(f))
 		return -EBADF;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	buf.sb = file_inode(fd_file(f))->i_sb;
+#endif
 
 	error = iterate_dir(fd_file(f), &buf.ctx);
 	if (error >= 0)
@@ -338,6 +378,9 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
 
 struct getdents_callback64 {
 	struct dir_context ctx;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	struct super_block *sb;
+#endif
 	struct linux_dirent64 __user * current_dir;
 	int prev_reclen;
 	int error;
@@ -356,6 +399,10 @@ static bool filldir64(struct dir_context *ctx, const char *name, int namlen,
 	BUILD_BUG_ON(FILLDIR_FLAG_NOINTR & S_DT_MASK);
 	d_type &= S_DT_MASK;
 
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	if (unlikely(susfs_hide_dirent(buf->sb, ino)))
+		return true;
+#endif
 	buf->error = verify_dirent_name(name, namlen);
 	if (unlikely(buf->error))
 		return false;
@@ -400,6 +447,9 @@ SYSCALL_DEFINE3(getdents64, unsigned int, fd,
 
 	if (fd_empty(f))
 		return -EBADF;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	buf.sb = file_inode(fd_file(f))->i_sb;
+#endif
 
 	error = iterate_dir(fd_file(f), &buf.ctx);
 	if (error >= 0)
@@ -427,6 +477,9 @@ struct compat_old_linux_dirent {
 
 struct compat_readdir_callback {
 	struct dir_context ctx;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	struct super_block *sb;
+#endif
 	struct compat_old_linux_dirent __user *dirent;
 	int result;
 };
@@ -440,6 +493,10 @@ static bool compat_fillonedir(struct dir_context *ctx, const char *name,
 	struct compat_old_linux_dirent __user *dirent;
 	compat_ulong_t d_ino;
 
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	if (unlikely(susfs_hide_dirent(buf->sb, ino)))
+		return true;
+#endif
 	if (buf->result)
 		return false;
 	buf->result = verify_dirent_name(name, namlen);
@@ -477,6 +534,9 @@ COMPAT_SYSCALL_DEFINE3(old_readdir, unsigned int, fd,
 
 	if (fd_empty(f))
 		return -EBADF;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	buf.sb = file_inode(fd_file(f))->i_sb;
+#endif
 
 	error = iterate_dir(fd_file(f), &buf.ctx);
 	if (buf.result)
@@ -494,6 +554,9 @@ struct compat_linux_dirent {
 
 struct compat_getdents_callback {
 	struct dir_context ctx;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	struct super_block *sb;
+#endif
 	struct compat_linux_dirent __user *current_dir;
 	int prev_reclen;
 	int error;
@@ -513,6 +576,10 @@ static bool compat_filldir(struct dir_context *ctx, const char *name, int namlen
 	BUILD_BUG_ON(FILLDIR_FLAG_NOINTR & S_DT_MASK);
 	d_type &= S_DT_MASK;
 
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	if (unlikely(susfs_hide_dirent(buf->sb, ino)))
+		return true;
+#endif
 	buf->error = verify_dirent_name(name, namlen);
 	if (unlikely(buf->error))
 		return false;
@@ -560,6 +627,9 @@ COMPAT_SYSCALL_DEFINE3(getdents, unsigned int, fd,
 
 	if (fd_empty(f))
 		return -EBADF;
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	buf.sb = file_inode(fd_file(f))->i_sb;
+#endif
 
 	error = iterate_dir(fd_file(f), &buf.ctx);
 	if (error >= 0)

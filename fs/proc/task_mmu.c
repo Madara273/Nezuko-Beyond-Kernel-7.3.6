@@ -28,6 +28,16 @@
 #include <asm/tlb.h>
 #include <asm/tlbflush.h>
 #include "internal.h"
+#ifdef CONFIG_KSU_SUSFS
+#include <linux/susfs_def.h>
+#endif
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+extern void susfs_sus_kstat_spoof_show_map_vma(struct inode *inode, dev_t *out_dev, unsigned long *out_ino);
+#endif
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+extern struct srcu_struct susfs_srcu_open_redirect;
+extern int susfs_open_redirect_spoof_show_map_vma_srcu(struct inode *inode, unsigned long *out_ino, dev_t *out_dev, char **out_spoofed_name);
+#endif
 
 #define SENTINEL_VMA_END	-1
 #define SENTINEL_VMA_GATE	-2
@@ -505,10 +515,48 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
 
 	if (vma->vm_file) {
 		const struct inode *inode = file_user_inode(vma->vm_file);
+#ifdef CONFIG_KSU_SUSFS
+		struct inode *sinode = file_inode(vma->vm_file);
+		unsigned long sino;
+#endif
 
 		dev = inode->i_sb->s_dev;
 		ino = inode->i_ino;
 		pgoff = ((loff_t)vma->vm_pgoff) << PAGE_SHIFT;
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+		if (SUSFS_IS_INODE_OPEN_REDIRECT(sinode)) {
+			char *name = NULL;
+			int idx = srcu_read_lock(&susfs_srcu_open_redirect);
+
+			sino = ino;
+			if (!susfs_open_redirect_spoof_show_map_vma_srcu(sinode,
+						&sino, &dev, &name)) {
+				show_vma_header_prefix(m, vma->vm_start,
+						vma->vm_end, flags, pgoff, dev,
+						sino);
+				seq_pad(m, ' ');
+				if (name)
+					seq_puts(m, name);
+				seq_putc(m, '\n');
+				srcu_read_unlock(&susfs_srcu_open_redirect, idx);
+				return;
+			}
+			srcu_read_unlock(&susfs_srcu_open_redirect, idx);
+		}
+#endif
+#ifdef CONFIG_KSU_SUSFS_SUS_MAP
+		if (SUSFS_IS_INODE_SUS_MAP(sinode)) {
+			show_vma_header_prefix(m, vma->vm_start, vma->vm_end, 0,
+					       pgoff, dev, ino);
+			seq_putc(m, '\n');
+			return;
+		}
+#endif
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+		sino = ino;
+		susfs_sus_kstat_spoof_show_map_vma(sinode, &dev, &sino);
+		ino = sino;
+#endif
 	}
 
 	start = vma->vm_start;
@@ -1374,6 +1422,11 @@ static void smap_gather_stats(struct proc_maps_private *priv,
 {
 	const struct mm_walk_ops *ops = get_smaps_walk_ops(priv);
 
+#ifdef CONFIG_KSU_SUSFS_SUS_MAP
+	if (vma->vm_file && SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file)))
+		return;
+#endif
+
 	/* Invalid start */
 	if (start >= vma->vm_end)
 		return;
@@ -1463,6 +1516,19 @@ static int show_smap(struct seq_file *m, void *v)
 	struct vm_area_struct *vma = v;
 	struct mem_size_stats mss = {};
 
+#ifdef CONFIG_KSU_SUSFS_SUS_MAP
+	if (vma->vm_file && SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file))) {
+		show_map_vma(m, vma);
+		SEQ_PUT_DEC("Size:           ", vma->vm_end - vma->vm_start);
+		SEQ_PUT_DEC(" kB\nKernelPageSize: ", vma_kernel_pagesize(vma));
+		SEQ_PUT_DEC(" kB\nMMUPageSize:    ", vma_mmu_pagesize(vma));
+		seq_puts(m, " kB\n");
+		__show_smap(m, &mss, false);
+		seq_printf(m, "THPeligible:    %8u\n", 0);
+		seq_puts(m, "VmFlags: mr mw me \n");
+		return 0;
+	}
+#endif
 	smap_gather_stats(priv, vma, &mss, 0);
 
 	show_map_vma(m, vma);
@@ -2374,6 +2440,27 @@ static ssize_t pagemap_read(struct file *file, char __user *buf,
 		if (ret)
 			goto out_free;
 		ret = walk_page_range(mm, start_vaddr, end, &pagemap_ops, &pm);
+#ifdef CONFIG_KSU_SUSFS_SUS_MAP
+		if (pm.pos) {
+			struct vm_area_struct *vma;
+			VMA_ITERATOR(vmi, mm, start_vaddr);
+
+			for_each_vma_range(vmi, vma, end) {
+				unsigned long from, to;
+
+				if (!vma->vm_file ||
+				    !SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file)))
+					continue;
+				from = max(vma->vm_start, start_vaddr) - start_vaddr;
+				to = min(vma->vm_end, end) - start_vaddr;
+				from >>= PAGE_SHIFT;
+				to = min_t(unsigned long, to >> PAGE_SHIFT, pm.pos);
+				if (from < to)
+					memset(pm.buffer + from, 0,
+					       (to - from) * PM_ENTRY_BYTES);
+			}
+		}
+#endif
 		mmap_read_unlock(mm);
 		start_vaddr = end;
 
