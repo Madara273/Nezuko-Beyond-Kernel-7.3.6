@@ -53,15 +53,4 @@
 #define GPU_CC_GX_BCR						7
 #define GPU_CC_XO_BCR						8
 
-/* GPU_CC resets */
-#define GPU_CC_ACD_BCR                                          0
-#define GPU_CC_CB_BCR                                           1
-#define GPU_CC_CX_BCR                                           2
-#define GPU_CC_FAST_HUB_BCR                                     3
-#define GPU_CC_FF_BCR                                           4
-#define GPU_CC_GFX3D_AON_BCR                                    5
-#define GPU_CC_GMU_BCR                                          6
-#define GPU_CC_GX_BCR                                           7
-#define GPU_CC_XO_BCR                                           8
-
 #endif

@@ -2,16 +2,13 @@
 /*
  * Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
  * Copyright (c) 2022, Linaro Ltd
- * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 #include <linux/auxiliary_bus.h>
 #include <linux/devm-helpers.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
-#include <linux/nvmem-consumer.h>
 #include <linux/of_device.h>
 #include <linux/power_supply.h>
-#include <linux/property.h>
 #include <linux/soc/qcom/pdr.h>
 #include <linux/soc/qcom/pmic_glink.h>
 #include <linux/math.h>
@@ -21,10 +18,8 @@
 #define BATTMGR_STRING_LEN	128
 
 enum qcom_battmgr_variant {
-	QCOM_BATTMGR_SC8280XP,
 	QCOM_BATTMGR_SM8350,
-	QCOM_BATTMGR_SM8550,
-	QCOM_BATTMGR_X1E80100,
+	QCOM_BATTMGR_SC8280XP,
 };
 
 #define BATTMGR_BAT_STATUS		0x1
@@ -71,9 +66,6 @@ enum qcom_battmgr_variant {
 #define BATT_RESISTANCE			21
 #define BATT_POWER_NOW			22
 #define BATT_POWER_AVG			23
-#define BATT_CHG_CTRL_EN		24
-#define BATT_CHG_CTRL_START_THR		25
-#define BATT_CHG_CTRL_END_THR		26
 
 #define BATTMGR_USB_PROPERTY_GET	0x32
 #define BATTMGR_USB_PROPERTY_SET	0x33
@@ -97,13 +89,6 @@ enum qcom_battmgr_variant {
 #define WLS_CURR_MAX			4
 #define WLS_TYPE			5
 #define WLS_BOOST_EN			6
-
-#define BATTMGR_CHG_CTRL_LIMIT_EN	0x48
-#define CHARGE_CTRL_START_THR_MIN	50
-#define CHARGE_CTRL_START_THR_MAX	95
-#define CHARGE_CTRL_END_THR_MIN		55
-#define CHARGE_CTRL_END_THR_MAX		100
-#define CHARGE_CTRL_DELTA_SOC		5
 
 struct qcom_battmgr_enable_request {
 	struct pmic_glink_hdr hdr;
@@ -137,13 +122,6 @@ struct qcom_battmgr_discharge_time_request {
 	__le32 battery_id;
 	__le32 rate; /* 0 for current rate */
 	__le32 reserved;
-};
-
-struct qcom_battmgr_charge_ctrl_request {
-	struct pmic_glink_hdr hdr;
-	__le32 enable;
-	__le32 target_soc;
-	__le32 delta_soc;
 };
 
 struct qcom_battmgr_message {
@@ -258,8 +236,6 @@ struct qcom_battmgr_info {
 	unsigned int capacity_warning;
 	unsigned int cycle_count;
 	unsigned int charge_count;
-	unsigned int charge_ctrl_start;
-	unsigned int charge_ctrl_end;
 	char model_number[BATTMGR_STRING_LEN];
 	char serial_number[BATTMGR_STRING_LEN];
 	char oem_info[BATTMGR_STRING_LEN];
@@ -279,8 +255,6 @@ struct qcom_battmgr_status {
 	unsigned int voltage_now;
 	unsigned int voltage_ocv;
 	unsigned int temperature;
-	unsigned int resistance;
-	unsigned int soh_percent;
 
 	unsigned int discharge_time;
 	unsigned int charge_time;
@@ -445,11 +419,7 @@ static const u8 sm8350_bat_prop_map[] = {
 	[POWER_SUPPLY_PROP_MODEL_NAME] = BATT_MODEL_NAME,
 	[POWER_SUPPLY_PROP_TIME_TO_FULL_AVG] = BATT_TTF_AVG,
 	[POWER_SUPPLY_PROP_TIME_TO_EMPTY_AVG] = BATT_TTE_AVG,
-	[POWER_SUPPLY_PROP_INTERNAL_RESISTANCE] = BATT_RESISTANCE,
-	[POWER_SUPPLY_PROP_STATE_OF_HEALTH] = BATT_SOH,
 	[POWER_SUPPLY_PROP_POWER_NOW] = BATT_POWER_NOW,
-	[POWER_SUPPLY_PROP_CHARGE_CONTROL_START_THRESHOLD] = BATT_CHG_CTRL_START_THR,
-	[POWER_SUPPLY_PROP_CHARGE_CONTROL_END_THRESHOLD] = BATT_CHG_CTRL_END_THR,
 };
 
 static int qcom_battmgr_bat_sm8350_update(struct qcom_battmgr *battmgr,
@@ -520,8 +490,7 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
 	if (!battmgr->service_up)
 		return -EAGAIN;
 
-	if (battmgr->variant == QCOM_BATTMGR_SC8280XP ||
-	    battmgr->variant == QCOM_BATTMGR_X1E80100)
+	if (battmgr->variant == QCOM_BATTMGR_SC8280XP)
 		ret = qcom_battmgr_bat_sc8280xp_update(battmgr, psp);
 	else
 		ret = qcom_battmgr_bat_sm8350_update(battmgr, psp);
@@ -609,30 +578,16 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
 		val->intval = battmgr->status.capacity;
 		break;
 	case POWER_SUPPLY_PROP_CAPACITY:
-		if (battmgr->status.percent == (unsigned int)-1)
-			return -ENODATA;
 		val->intval = battmgr->status.percent;
 		break;
 	case POWER_SUPPLY_PROP_TEMP:
 		val->intval = battmgr->status.temperature;
-		break;
-	case POWER_SUPPLY_PROP_INTERNAL_RESISTANCE:
-		val->intval = battmgr->status.resistance;
-		break;
-	case POWER_SUPPLY_PROP_STATE_OF_HEALTH:
-		val->intval = battmgr->status.soh_percent;
 		break;
 	case POWER_SUPPLY_PROP_TIME_TO_EMPTY_AVG:
 		val->intval = battmgr->status.discharge_time;
 		break;
 	case POWER_SUPPLY_PROP_TIME_TO_FULL_AVG:
 		val->intval = battmgr->status.charge_time;
-		break;
-	case POWER_SUPPLY_PROP_CHARGE_CONTROL_START_THRESHOLD:
-		val->intval = battmgr->info.charge_ctrl_start;
-		break;
-	case POWER_SUPPLY_PROP_CHARGE_CONTROL_END_THRESHOLD:
-		val->intval = battmgr->info.charge_ctrl_end;
 		break;
 	case POWER_SUPPLY_PROP_MANUFACTURE_YEAR:
 		val->intval = battmgr->info.year;
@@ -659,144 +614,10 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
 	return 0;
 }
 
-static int qcom_battmgr_set_charge_control(struct qcom_battmgr *battmgr,
-					   u32 target_soc, u32 delta_soc)
-{
-	struct qcom_battmgr_charge_ctrl_request request = {
-		.hdr.owner = cpu_to_le32(PMIC_GLINK_OWNER_BATTMGR),
-		.hdr.type = cpu_to_le32(PMIC_GLINK_REQ_RESP),
-		.hdr.opcode = cpu_to_le32(BATTMGR_CHG_CTRL_LIMIT_EN),
-		.enable = cpu_to_le32(1),
-		.target_soc = cpu_to_le32(target_soc),
-		.delta_soc = cpu_to_le32(delta_soc),
-	};
-
-	return qcom_battmgr_request(battmgr, &request, sizeof(request));
-}
-
-static int qcom_battmgr_set_charge_start_threshold(struct qcom_battmgr *battmgr, int start_soc)
-{
-	u32 target_soc, delta_soc;
-	int ret;
-
-	start_soc = clamp(start_soc, CHARGE_CTRL_START_THR_MIN, CHARGE_CTRL_START_THR_MAX);
-
-	/*
-	 * If the new start threshold is larger than the old end threshold,
-	 * move the end threshold one step (DELTA_SOC) after the new start
-	 * threshold.
-	 */
-	if (start_soc > battmgr->info.charge_ctrl_end) {
-		target_soc = start_soc + CHARGE_CTRL_DELTA_SOC;
-		target_soc = min_t(u32, target_soc, CHARGE_CTRL_END_THR_MAX);
-		delta_soc = target_soc - start_soc;
-		delta_soc = min_t(u32, delta_soc, CHARGE_CTRL_DELTA_SOC);
-	} else {
-		target_soc =  battmgr->info.charge_ctrl_end;
-		delta_soc = battmgr->info.charge_ctrl_end - start_soc;
-	}
-
-	mutex_lock(&battmgr->lock);
-	ret = qcom_battmgr_set_charge_control(battmgr, target_soc, delta_soc);
-	mutex_unlock(&battmgr->lock);
-	if (!ret) {
-		battmgr->info.charge_ctrl_start = start_soc;
-		battmgr->info.charge_ctrl_end = target_soc;
-	}
-
-	return 0;
-}
-
-static int qcom_battmgr_set_charge_end_threshold(struct qcom_battmgr *battmgr, int end_soc)
-{
-	u32 delta_soc = CHARGE_CTRL_DELTA_SOC;
-	int ret;
-
-	end_soc = clamp(end_soc, CHARGE_CTRL_END_THR_MIN, CHARGE_CTRL_END_THR_MAX);
-
-	if (battmgr->info.charge_ctrl_start && end_soc > battmgr->info.charge_ctrl_start)
-		delta_soc = end_soc - battmgr->info.charge_ctrl_start;
-
-	mutex_lock(&battmgr->lock);
-	ret = qcom_battmgr_set_charge_control(battmgr, end_soc, delta_soc);
-	mutex_unlock(&battmgr->lock);
-	if (!ret) {
-		battmgr->info.charge_ctrl_start = end_soc - delta_soc;
-		battmgr->info.charge_ctrl_end = end_soc;
-	}
-
-	return 0;
-}
-
-static int qcom_battmgr_charge_control_thresholds_init(struct qcom_battmgr *battmgr)
-{
-	int ret;
-	u8 en, end_soc, start_soc, delta_soc;
-
-	ret = nvmem_cell_read_u8(battmgr->dev->parent, "charge_limit_en", &en);
-	if (!ret && en != 0) {
-		ret = nvmem_cell_read_u8(battmgr->dev->parent, "charge_limit_end", &end_soc);
-		if (ret < 0)
-			return ret;
-
-		ret = nvmem_cell_read_u8(battmgr->dev->parent, "charge_limit_delta", &delta_soc);
-		if (ret < 0)
-			return ret;
-
-		if (delta_soc >= end_soc)
-			return -EINVAL;
-
-		start_soc = end_soc - delta_soc;
-		end_soc = clamp(end_soc, CHARGE_CTRL_END_THR_MIN, CHARGE_CTRL_END_THR_MAX);
-		start_soc = clamp(start_soc, CHARGE_CTRL_START_THR_MIN, CHARGE_CTRL_START_THR_MAX);
-
-		battmgr->info.charge_ctrl_start = start_soc;
-		battmgr->info.charge_ctrl_end = end_soc;
-	}
-
-	return 0;
-}
-
-static int qcom_battmgr_bat_is_writeable(struct power_supply *psy,
-					 enum power_supply_property psp)
-{
-	switch (psp) {
-	case POWER_SUPPLY_PROP_CHARGE_CONTROL_START_THRESHOLD:
-	case POWER_SUPPLY_PROP_CHARGE_CONTROL_END_THRESHOLD:
-		return 1;
-	default:
-		return 0;
-	}
-
-	return 0;
-}
-
-static int qcom_battmgr_bat_set_property(struct power_supply *psy,
-					 enum power_supply_property psp,
-					 const union power_supply_propval *pval)
-{
-	struct qcom_battmgr *battmgr = power_supply_get_drvdata(psy);
-
-	if (!battmgr->service_up)
-		return -EAGAIN;
-
-	switch (psp) {
-	case POWER_SUPPLY_PROP_CHARGE_CONTROL_START_THRESHOLD:
-		return qcom_battmgr_set_charge_start_threshold(battmgr, pval->intval);
-	case POWER_SUPPLY_PROP_CHARGE_CONTROL_END_THRESHOLD:
-		return qcom_battmgr_set_charge_end_threshold(battmgr, pval->intval);
-	default:
-		return -EINVAL;
-	}
-
-	return 0;
-}
-
 static const enum power_supply_property sc8280xp_bat_props[] = {
 	POWER_SUPPLY_PROP_STATUS,
 	POWER_SUPPLY_PROP_PRESENT,
 	POWER_SUPPLY_PROP_TECHNOLOGY,
-	POWER_SUPPLY_PROP_CAPACITY,
 	POWER_SUPPLY_PROP_CYCLE_COUNT,
 	POWER_SUPPLY_PROP_VOLTAGE_MAX_DESIGN,
 	POWER_SUPPLY_PROP_VOLTAGE_NOW,
@@ -826,44 +647,6 @@ static const struct power_supply_desc sc8280xp_bat_psy_desc = {
 	.get_property = qcom_battmgr_bat_get_property,
 };
 
-static const enum power_supply_property x1e80100_bat_props[] = {
-	POWER_SUPPLY_PROP_STATUS,
-	POWER_SUPPLY_PROP_PRESENT,
-	POWER_SUPPLY_PROP_TECHNOLOGY,
-	POWER_SUPPLY_PROP_CAPACITY,
-	POWER_SUPPLY_PROP_CYCLE_COUNT,
-	POWER_SUPPLY_PROP_VOLTAGE_MAX_DESIGN,
-	POWER_SUPPLY_PROP_VOLTAGE_NOW,
-	POWER_SUPPLY_PROP_POWER_NOW,
-	POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN,
-	POWER_SUPPLY_PROP_CHARGE_FULL,
-	POWER_SUPPLY_PROP_CHARGE_EMPTY,
-	POWER_SUPPLY_PROP_CHARGE_NOW,
-	POWER_SUPPLY_PROP_ENERGY_FULL_DESIGN,
-	POWER_SUPPLY_PROP_ENERGY_FULL,
-	POWER_SUPPLY_PROP_ENERGY_EMPTY,
-	POWER_SUPPLY_PROP_ENERGY_NOW,
-	POWER_SUPPLY_PROP_TEMP,
-	POWER_SUPPLY_PROP_MANUFACTURE_YEAR,
-	POWER_SUPPLY_PROP_MANUFACTURE_MONTH,
-	POWER_SUPPLY_PROP_MANUFACTURE_DAY,
-	POWER_SUPPLY_PROP_MODEL_NAME,
-	POWER_SUPPLY_PROP_MANUFACTURER,
-	POWER_SUPPLY_PROP_SERIAL_NUMBER,
-	POWER_SUPPLY_PROP_CHARGE_CONTROL_START_THRESHOLD,
-	POWER_SUPPLY_PROP_CHARGE_CONTROL_END_THRESHOLD,
-};
-
-static const struct power_supply_desc x1e80100_bat_psy_desc = {
-	.name = "qcom-battmgr-bat",
-	.type = POWER_SUPPLY_TYPE_BATTERY,
-	.properties = x1e80100_bat_props,
-	.num_properties = ARRAY_SIZE(x1e80100_bat_props),
-	.get_property = qcom_battmgr_bat_get_property,
-	.set_property = qcom_battmgr_bat_set_property,
-	.property_is_writeable = qcom_battmgr_bat_is_writeable,
-};
-
 static const enum power_supply_property sm8350_bat_props[] = {
 	POWER_SUPPLY_PROP_STATUS,
 	POWER_SUPPLY_PROP_HEALTH,
@@ -883,8 +666,6 @@ static const enum power_supply_property sm8350_bat_props[] = {
 	POWER_SUPPLY_PROP_MODEL_NAME,
 	POWER_SUPPLY_PROP_TIME_TO_FULL_AVG,
 	POWER_SUPPLY_PROP_TIME_TO_EMPTY_AVG,
-	POWER_SUPPLY_PROP_INTERNAL_RESISTANCE,
-	POWER_SUPPLY_PROP_STATE_OF_HEALTH,
 	POWER_SUPPLY_PROP_POWER_NOW,
 };
 
@@ -894,42 +675,6 @@ static const struct power_supply_desc sm8350_bat_psy_desc = {
 	.properties = sm8350_bat_props,
 	.num_properties = ARRAY_SIZE(sm8350_bat_props),
 	.get_property = qcom_battmgr_bat_get_property,
-};
-
-static const enum power_supply_property sm8550_bat_props[] = {
-	POWER_SUPPLY_PROP_STATUS,
-	POWER_SUPPLY_PROP_HEALTH,
-	POWER_SUPPLY_PROP_PRESENT,
-	POWER_SUPPLY_PROP_CHARGE_TYPE,
-	POWER_SUPPLY_PROP_CAPACITY,
-	POWER_SUPPLY_PROP_VOLTAGE_OCV,
-	POWER_SUPPLY_PROP_VOLTAGE_NOW,
-	POWER_SUPPLY_PROP_VOLTAGE_MAX,
-	POWER_SUPPLY_PROP_CURRENT_NOW,
-	POWER_SUPPLY_PROP_TEMP,
-	POWER_SUPPLY_PROP_TECHNOLOGY,
-	POWER_SUPPLY_PROP_CHARGE_COUNTER,
-	POWER_SUPPLY_PROP_CYCLE_COUNT,
-	POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN,
-	POWER_SUPPLY_PROP_CHARGE_FULL,
-	POWER_SUPPLY_PROP_MODEL_NAME,
-	POWER_SUPPLY_PROP_TIME_TO_FULL_AVG,
-	POWER_SUPPLY_PROP_TIME_TO_EMPTY_AVG,
-	POWER_SUPPLY_PROP_INTERNAL_RESISTANCE,
-	POWER_SUPPLY_PROP_STATE_OF_HEALTH,
-	POWER_SUPPLY_PROP_POWER_NOW,
-	POWER_SUPPLY_PROP_CHARGE_CONTROL_START_THRESHOLD,
-	POWER_SUPPLY_PROP_CHARGE_CONTROL_END_THRESHOLD,
-};
-
-static const struct power_supply_desc sm8550_bat_psy_desc = {
-	.name = "qcom-battmgr-bat",
-	.type = POWER_SUPPLY_TYPE_BATTERY,
-	.properties = sm8550_bat_props,
-	.num_properties = ARRAY_SIZE(sm8550_bat_props),
-	.get_property = qcom_battmgr_bat_get_property,
-	.set_property = qcom_battmgr_bat_set_property,
-	.property_is_writeable = qcom_battmgr_bat_is_writeable,
 };
 
 static int qcom_battmgr_ac_get_property(struct power_supply *psy,
@@ -1007,8 +752,7 @@ static int qcom_battmgr_usb_get_property(struct power_supply *psy,
 	if (!battmgr->service_up)
 		return -EAGAIN;
 
-	if (battmgr->variant == QCOM_BATTMGR_SC8280XP ||
-	    battmgr->variant == QCOM_BATTMGR_X1E80100)
+	if (battmgr->variant == QCOM_BATTMGR_SC8280XP)
 		ret = qcom_battmgr_bat_sc8280xp_update(battmgr, psp);
 	else
 		ret = qcom_battmgr_usb_sm8350_update(battmgr, psp);
@@ -1130,8 +874,7 @@ static int qcom_battmgr_wls_get_property(struct power_supply *psy,
 	if (!battmgr->service_up)
 		return -EAGAIN;
 
-	if (battmgr->variant == QCOM_BATTMGR_SC8280XP ||
-	    battmgr->variant == QCOM_BATTMGR_X1E80100)
+	if (battmgr->variant == QCOM_BATTMGR_SC8280XP)
 		ret = qcom_battmgr_bat_sc8280xp_update(battmgr, psp);
 	else
 		ret = qcom_battmgr_wls_sm8350_update(battmgr, psp);
@@ -1239,11 +982,11 @@ static void qcom_battmgr_sc8280xp_strcpy(char *dest, const char *src)
 
 static unsigned int qcom_battmgr_sc8280xp_parse_technology(const char *chemistry)
 {
-	if ((!strncmp(chemistry, "LIO", 3)) ||
-	    (!strncmp(chemistry, "OOI", 3)))
+	if ((!strncmp(chemistry, "LIO", BATTMGR_CHEMISTRY_LEN)) ||
+	    (!strncmp(chemistry, "OOI", BATTMGR_CHEMISTRY_LEN)))
 		return POWER_SUPPLY_TECHNOLOGY_LION;
-	if (!strncmp(chemistry, "LIP", 3) ||
-	    !strncmp(chemistry, "LiP", 3))
+	if (!strncmp(chemistry, "LIP", BATTMGR_CHEMISTRY_LEN) ||
+	    !strncmp(chemistry, "LiP", BATTMGR_CHEMISTRY_LEN))
 		return POWER_SUPPLY_TECHNOLOGY_LIPO;
 
 	pr_err("Unknown battery technology '%s'\n", chemistry);
@@ -1353,35 +1096,12 @@ static void qcom_battmgr_sc8280xp_callback(struct qcom_battmgr *battmgr,
 						 source == BATTMGR_CHARGING_SOURCE_USB);
 		qcom_battmgr_sc8280xp_set_online(battmgr->wls_psy, &battmgr->wireless.online,
 						 source == BATTMGR_CHARGING_SOURCE_WIRELESS);
-		if (battmgr->info.last_full_capacity != 0) {
-			/*
-			 * 100 * battmgr->status.capacity can overflow a 32bit
-			 * unsigned integer. FW readings are in m{W/A}h, which
-			 * are multiplied by 1000 converting them to u{W/A}h,
-			 * the format the power_supply API expects.
-			 * To avoid overflow use the original value for dividend
-			 * and convert the divider back to m{W/A}h, which can be
-			 * done without any loss of precision.
-			 */
-			battmgr->status.percent =
-				(100 * le32_to_cpu(resp->status.capacity)) /
-				(battmgr->info.last_full_capacity / 1000);
-		} else {
-			/*
-			 * Let the sysfs handler know no data is available at
-			 * this time.
-			 */
-			battmgr->status.percent = (unsigned int)-1;
-		}
 		break;
 	case BATTMGR_BAT_DISCHARGE_TIME:
 		battmgr->status.discharge_time = le32_to_cpu(resp->time);
 		break;
 	case BATTMGR_BAT_CHARGE_TIME:
 		battmgr->status.charge_time = le32_to_cpu(resp->time);
-		break;
-	case BATTMGR_CHG_CTRL_LIMIT_EN:
-		battmgr->error = 0;
 		break;
 	default:
 		dev_warn(battmgr->dev, "unknown message %#x\n", opcode);
@@ -1447,9 +1167,6 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
 		case BATT_CAPACITY:
 			battmgr->status.percent = le32_to_cpu(resp->intval.value) / 100;
 			break;
-		case BATT_SOH:
-			battmgr->status.soh_percent = le32_to_cpu(resp->intval.value);
-			break;
 		case BATT_VOLT_OCV:
 			battmgr->status.voltage_ocv = le32_to_cpu(resp->intval.value);
 			break;
@@ -1490,17 +1207,8 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
 		case BATT_TTE_AVG:
 			battmgr->status.discharge_time = le32_to_cpu(resp->intval.value);
 			break;
-		case BATT_RESISTANCE:
-			battmgr->status.resistance = le32_to_cpu(resp->intval.value);
-			break;
 		case BATT_POWER_NOW:
 			battmgr->status.power_now = le32_to_cpu(resp->intval.value);
-			break;
-		case BATT_CHG_CTRL_START_THR:
-			battmgr->info.charge_ctrl_start = le32_to_cpu(resp->intval.value);
-			break;
-		case BATT_CHG_CTRL_END_THR:
-			battmgr->info.charge_ctrl_end = le32_to_cpu(resp->intval.value);
 			break;
 		default:
 			dev_warn(battmgr->dev, "unknown property %#x\n", property);
@@ -1584,7 +1292,6 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
 		}
 		break;
 	case BATTMGR_REQUEST_NOTIFICATION:
-	case BATTMGR_CHG_CTRL_LIMIT_EN:
 		battmgr->error = 0;
 		break;
 	default:
@@ -1604,8 +1311,7 @@ static void qcom_battmgr_callback(const void *data, size_t len, void *priv)
 
 	if (opcode == BATTMGR_NOTIFICATION)
 		qcom_battmgr_notification(battmgr, data, len);
-	else if (battmgr->variant == QCOM_BATTMGR_SC8280XP ||
-		 battmgr->variant == QCOM_BATTMGR_X1E80100)
+	else if (battmgr->variant == QCOM_BATTMGR_SC8280XP)
 		qcom_battmgr_sc8280xp_callback(battmgr, data, len);
 	else
 		qcom_battmgr_sm8350_callback(battmgr, data, len);
@@ -1639,12 +1345,9 @@ static void qcom_battmgr_pdr_notify(void *priv, int state)
 }
 
 static const struct of_device_id qcom_battmgr_of_variants[] = {
-	{ .compatible = "qcom,glymur-pmic-glink", .data = (void *)QCOM_BATTMGR_X1E80100 },
-	{ .compatible = "qcom,kaanapali-pmic-glink", .data = (void *)QCOM_BATTMGR_SM8550 },
 	{ .compatible = "qcom,sc8180x-pmic-glink", .data = (void *)QCOM_BATTMGR_SC8280XP },
 	{ .compatible = "qcom,sc8280xp-pmic-glink", .data = (void *)QCOM_BATTMGR_SC8280XP },
-	{ .compatible = "qcom,sm8550-pmic-glink", .data = (void *)QCOM_BATTMGR_SM8550 },
-	{ .compatible = "qcom,x1e80100-pmic-glink", .data = (void *)QCOM_BATTMGR_X1E80100 },
+	{ .compatible = "qcom,x1e80100-pmic-glink", .data = (void *)QCOM_BATTMGR_SC8280XP },
 	/* Unmatched devices falls back to QCOM_BATTMGR_SM8350 */
 	{}
 };
@@ -1654,7 +1357,6 @@ static char *qcom_battmgr_battery[] = { "battery" };
 static int qcom_battmgr_probe(struct auxiliary_device *adev,
 			      const struct auxiliary_device_id *id)
 {
-	const struct power_supply_desc *psy_desc;
 	struct power_supply_config psy_cfg_supply = {};
 	struct power_supply_config psy_cfg = {};
 	const struct of_device_id *match;
@@ -1669,10 +1371,10 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
 	battmgr->dev = dev;
 
 	psy_cfg.drv_data = battmgr;
-	psy_cfg.fwnode = dev_fwnode(&adev->dev);
+	psy_cfg.of_node = adev->dev.of_node;
 
 	psy_cfg_supply.drv_data = battmgr;
-	psy_cfg_supply.fwnode = dev_fwnode(&adev->dev);
+	psy_cfg_supply.of_node = adev->dev.of_node;
 	psy_cfg_supply.supplied_to = qcom_battmgr_battery;
 	psy_cfg_supply.num_supplicants = 1;
 
@@ -1685,19 +1387,8 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
 	else
 		battmgr->variant = QCOM_BATTMGR_SM8350;
 
-	ret = qcom_battmgr_charge_control_thresholds_init(battmgr);
-	if (ret < 0)
-		return dev_err_probe(dev, ret,
-				     "failed to init battery charge control thresholds\n");
-
-	if (battmgr->variant == QCOM_BATTMGR_SC8280XP ||
-	    battmgr->variant == QCOM_BATTMGR_X1E80100) {
-		if (battmgr->variant == QCOM_BATTMGR_X1E80100)
-			psy_desc = &x1e80100_bat_psy_desc;
-		else
-			psy_desc = &sc8280xp_bat_psy_desc;
-
-		battmgr->bat_psy = devm_power_supply_register(dev, psy_desc, &psy_cfg);
+	if (battmgr->variant == QCOM_BATTMGR_SC8280XP) {
+		battmgr->bat_psy = devm_power_supply_register(dev, &sc8280xp_bat_psy_desc, &psy_cfg);
 		if (IS_ERR(battmgr->bat_psy))
 			return dev_err_probe(dev, PTR_ERR(battmgr->bat_psy),
 					     "failed to register battery power supply\n");
@@ -1717,12 +1408,7 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
 			return dev_err_probe(dev, PTR_ERR(battmgr->wls_psy),
 					     "failed to register wireless charing power supply\n");
 	} else {
-		if (battmgr->variant == QCOM_BATTMGR_SM8550)
-			psy_desc = &sm8550_bat_psy_desc;
-		else
-			psy_desc = &sm8350_bat_psy_desc;
-
-		battmgr->bat_psy = devm_power_supply_register(dev, psy_desc, &psy_cfg);
+		battmgr->bat_psy = devm_power_supply_register(dev, &sm8350_bat_psy_desc, &psy_cfg);
 		if (IS_ERR(battmgr->bat_psy))
 			return dev_err_probe(dev, PTR_ERR(battmgr->bat_psy),
 					     "failed to register battery power supply\n");

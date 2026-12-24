@@ -2683,7 +2683,7 @@ static int battery_chg_probe(struct platform_device *pdev)
 	}
 
 	pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	tcd = devm_thermal_of_cooling_device_register(dev, dev->of_node,
+	tcd = devm_thermal_of_child_cooling_device_register(dev, dev->of_node,
 			(char *)pst->psy->desc->name, bcdev, &battery_tcd_ops);
 	if (IS_ERR_OR_NULL(tcd)) {
 		rc = PTR_ERR_OR_ZERO(tcd);

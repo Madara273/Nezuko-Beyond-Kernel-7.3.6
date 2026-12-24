@@ -34,6 +34,7 @@ struct qcom_sg_buffer {
 	struct deferred_freelist_item deferred_free;
 	void (*free)(struct qcom_sg_buffer *buffer);
 	struct kref kref;
+	u64 ino;
 };
 
 struct dma_heap_attachment {

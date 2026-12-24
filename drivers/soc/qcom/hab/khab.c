@@ -30,7 +30,7 @@ int32_t habmm_socket_close(int32_t handle)
 	 * this function in interrupt context. Otherwise you may
 	 * run into serious deadlock issues.
 	 */
-	WARN_ON(in_irq() || in_serving_softirq());
+	WARN_ON(in_hardirq() || in_serving_softirq());
 
 	return hab_vchan_close(hab_driver.kctx, handle);
 }

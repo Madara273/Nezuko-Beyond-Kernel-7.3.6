@@ -9,6 +9,7 @@
 #include <linux/sync_file.h>
 #include <linux/uaccess.h>
 #include <linux/vmalloc.h>
+#include <linux/nezuko_fence.h>
 
 #include "synx_debugfs.h"
 
@@ -272,7 +273,7 @@ const char *synx_test_fence_driver_name(struct dma_fence *fence)
 void synx_test_fence_release(struct dma_fence *fence)
 {
 	/* release the memory allocated during create */
-	kfree(fence->lock);
+	kfree(fence->extern_lock);
 	kfree(fence);
 	dprintk(SYNX_MEM, "Released backing fence %pK\n", fence);
 }
@@ -390,7 +391,7 @@ static struct dma_fence *synx_dma_fence_util_init(u64 context)
 	dma_fence_init(fence, &synx_test_fence_ops, fence_lock, context, seq);
 
 	/* move synx to ACTIVE state and register cb */
-	dma_fence_enable_sw_signaling(fence);
+	dma_fence_enable_signaling(fence);
 
 	fence_cb = kzalloc(sizeof(*fence_cb), GFP_KERNEL);
 	if (IS_ERR_OR_NULL(fence_cb)) {
@@ -492,10 +493,10 @@ static int synx_dma_array_fence_create(struct synx_dma_array_create_params *para
 
 	// Create a dma array
 	if (params->flags == SYNX_DMA_ARRAY_SIGNAL_ANY)
-		new_array = dma_fence_array_create(params->num_fences, fences,
+		new_array = nezuko_fence_array_create(params->num_fences, fences,
 			context, seq, true);
 	else
-		new_array = dma_fence_array_create(params->num_fences, fences,
+		new_array = nezuko_fence_array_create(params->num_fences, fences,
 			context, seq, false);
 
 	if (IS_ERR_OR_NULL(new_array)) {
@@ -509,7 +510,7 @@ static int synx_dma_array_fence_create(struct synx_dma_array_create_params *para
 	fence = &new_array->base;
 
 	/* move synx to ACTIVE state and register cb */
-	dma_fence_enable_sw_signaling(fence);
+	dma_fence_enable_signaling(fence);
 
 	fence_cb = kzalloc(sizeof(*fence_cb), GFP_KERNEL);
 
@@ -791,7 +792,7 @@ static int synx_handle_dma_signal(
 			(struct dma_fence *)params.indv.dma_fence,
 			dma_signal_info.indv.dma_fd);
 
-		spin_lock_irqsave(((struct dma_fence *)params.indv.dma_fence)->lock, flags);
+		dma_fence_lock_irqsave((struct dma_fence *)params.indv.dma_fence, flags);
 		if (!dma_fence_is_signaled((struct dma_fence *)params.indv.dma_fence)) {
 			/*
 			 * Treating SYNX_STATE_SIGNALED_SUCESS and 0
@@ -803,7 +804,7 @@ static int synx_handle_dma_signal(
 
 			dma_fence_signal_locked((struct dma_fence *)params.indv.dma_fence);
 		}
-		spin_unlock_irqrestore(((struct dma_fence *)params.indv.dma_fence)->lock, flags);
+		dma_fence_unlock_irqrestore((struct dma_fence *)params.indv.dma_fence, flags);
 
 		// Put the reference taken by file_get_fence
 		dma_fence_put((struct dma_fence *)params.indv.dma_fence);

@@ -147,12 +147,12 @@ static dma_addr_t __fast_smmu_alloc_iova(struct dma_fast_smmu_mapping *mapping,
 	bit = bitmap_find_next_zero_area(mapping->clean_bitmap,
 					  mapping->num_4k_pages,
 					  mapping->next_start, nbits, align);
-	if (unlikely(bit > mapping->num_4k_pages)) {
+	if (unlikely(bit >= mapping->num_4k_pages)) {
 		/* try wrapping */
 		bit = bitmap_find_next_zero_area(
 			mapping->clean_bitmap, mapping->num_4k_pages, 0, nbits,
 			align);
-		if (unlikely(bit > mapping->num_4k_pages)) {
+		if (unlikely(bit >= mapping->num_4k_pages)) {
 			/*
 			 * If we just re-allocated a VA whose TLB hasn't been
 			 * invalidated since it was last used and unmapped, we
@@ -179,7 +179,7 @@ static dma_addr_t __fast_smmu_alloc_iova(struct dma_fast_smmu_mapping *mapping,
 							mapping->num_4k_pages,
 								 0, nbits,
 								 align);
-				if (unlikely(bit > mapping->num_4k_pages))
+				if (unlikely(bit >= mapping->num_4k_pages))
 					return DMA_MAPPING_ERROR;
 
 			} else {
@@ -212,15 +212,14 @@ static void __fast_smmu_free_iova(struct dma_fast_smmu_mapping *mapping,
 	mapping->have_stale_tlbs = true;
 }
 
-static dma_addr_t fast_smmu_map_page(struct device *dev, struct page *page,
-				   unsigned long offset, size_t size,
+static dma_addr_t fast_smmu_map_page(struct device *dev,
+				   phys_addr_t phys_plus_off, size_t size,
 				   enum dma_data_direction dir,
 				   unsigned long attrs)
 {
 	struct dma_fast_smmu_mapping *mapping = dev_get_mapping(dev);
 	dma_addr_t iova;
 	unsigned long flags;
-	phys_addr_t phys_plus_off = page_to_phys(page) + offset;
 	phys_addr_t phys_to_map = round_down(phys_plus_off, FAST_PAGE_SIZE);
 	unsigned long offset_from_phys_to_map = phys_plus_off & ~FAST_PAGE_MASK;
 	size_t len = ALIGN(size + offset_from_phys_to_map, FAST_PAGE_SIZE);
@@ -770,6 +769,25 @@ static void fast_smmu_dma_unmap_resource(
 	spin_unlock_irqrestore(&mapping->lock, flags);
 }
 
+static dma_addr_t fast_smmu_map_phys(struct device *dev, phys_addr_t phys,
+				     size_t size, enum dma_data_direction dir,
+				     unsigned long attrs)
+{
+	if (attrs & DMA_ATTR_MMIO)
+		return fast_smmu_dma_map_resource(dev, phys, size, dir, attrs);
+	return fast_smmu_map_page(dev, phys, size, dir, attrs);
+}
+
+static void fast_smmu_unmap_phys(struct device *dev, dma_addr_t iova,
+				 size_t size, enum dma_data_direction dir,
+				 unsigned long attrs)
+{
+	if (attrs & DMA_ATTR_MMIO)
+		fast_smmu_dma_unmap_resource(dev, iova, size, dir, attrs);
+	else
+		fast_smmu_unmap_page(dev, iova, size, dir, attrs);
+}
+
 static void __fast_smmu_mapped_over_stale(struct dma_fast_smmu_mapping *fast,
 					  void *priv)
 {
@@ -812,16 +830,14 @@ static const struct dma_map_ops fast_smmu_dma_ops = {
 	.free = fast_smmu_free,
 	.mmap = fast_smmu_mmap_attrs,
 	.get_sgtable = fast_smmu_get_sgtable,
-	.map_page = fast_smmu_map_page,
-	.unmap_page = fast_smmu_unmap_page,
+	.map_phys = fast_smmu_map_phys,
+	.unmap_phys = fast_smmu_unmap_phys,
 	.sync_single_for_cpu = fast_smmu_sync_single_for_cpu,
 	.sync_single_for_device = fast_smmu_sync_single_for_device,
 	.map_sg = fast_smmu_map_sg,
 	.unmap_sg = fast_smmu_unmap_sg,
 	.sync_sg_for_cpu = fast_smmu_sync_sg_for_cpu,
 	.sync_sg_for_device = fast_smmu_sync_sg_for_device,
-	.map_resource = fast_smmu_dma_map_resource,
-	.unmap_resource = fast_smmu_dma_unmap_resource,
 };
 
 /**

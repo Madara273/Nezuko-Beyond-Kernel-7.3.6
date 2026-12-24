@@ -43,7 +43,7 @@
  *                           <--- shrink
  */
 
-MODULE_IMPORT_NS(DMA_BUF);
+MODULE_IMPORT_NS("DMA_BUF");
 
 /* Just to protect muliple rcu writers */
 static DEFINE_SPINLOCK(dbuf_cache_lock);
@@ -81,7 +81,7 @@ static void aizerofs_scene_timeout_callback(struct timer_list *t)
 
 int aizerofs_set_scene(unsigned long arg)
 {
-	del_timer(&aizerofs_scene_timer);
+	timer_delete(&aizerofs_scene_timer);
 
 	aizerofs_scene = (int)arg;
 	pr_debug("%s aizerofs_scene:%d!\n", __func__, aizerofs_scene);

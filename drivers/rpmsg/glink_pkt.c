@@ -762,7 +762,7 @@ static int glink_pkt_zerocopy_done(struct glink_pkt_device *gpdev,
 	spin_unlock_irqrestore(&gpdev->queue_lock, flags);
 
 	if (cb && cb->address == address)
-		zap_vma_ptes(vma, address, cb->length);
+		zap_special_vma_range(vma, address, cb->length);
 	mmap_read_unlock(current->mm);
 	if (!skb)
 		return -EINVAL;
@@ -902,7 +902,7 @@ static int glink_pkt_zerocopy_receive(struct glink_pkt_device *gpdev,
 		rc = -EINVAL;
 		goto free_trailing;
 	}
-	zap_vma_ptes(vma, address, total_bytes_to_map);
+	zap_special_vma_range(vma, address, total_bytes_to_map);
 
 	pages_to_map = total_bytes_to_map / PAGE_SIZE;
 
@@ -955,7 +955,7 @@ static int glink_pkt_zerocopy_receive(struct glink_pkt_device *gpdev,
 	return 0;
 
 zap_pages:
-	zap_vma_ptes(vma, zc->address, total_bytes_to_map);
+	zap_special_vma_range(vma, zc->address, total_bytes_to_map);
 free_trailing:
 	if (trailing_page)
 		free_page(trailing_page);
@@ -1131,7 +1131,7 @@ static void glink_pkt_release_device(struct device *dev)
 		       gpdev->ch_name, current->comm,
 		       task_pid_nr(current), refcount_read(&gpdev->refcount));
 
-	ida_simple_remove(&glink_pkt_minor_ida, MINOR(gpdev->dev.devt));
+	ida_free(&glink_pkt_minor_ida, MINOR(gpdev->dev.devt));
 	cdev_del(&gpdev->cdev);
 	kfree(gpdev);
 }
@@ -1192,7 +1192,7 @@ static int glink_pkt_create_device(struct device *parent,
 	ret = glink_pkt_parse_devicetree(np, gpdev);
 	if (ret < 0) {
 		GLINK_PKT_ERR("failed to parse dt ret:%d\n", ret);
-		ida_simple_remove(&glink_pkt_minor_ida, MINOR(dev->devt));
+		ida_free(&glink_pkt_minor_ida, MINOR(dev->devt));
 		kfree(gpdev);
 		return ret;
 	}
@@ -1234,7 +1234,7 @@ static int glink_pkt_create_device(struct device *parent,
 	if (ret) {
 		GLINK_PKT_ERR("cdev_add failed for %s ret:%d\n",
 			      gpdev->dev_name, ret);
-		ida_simple_remove(&glink_pkt_minor_ida, MINOR(dev->devt));
+		ida_free(&glink_pkt_minor_ida, MINOR(dev->devt));
 		kfree(gpdev);
 		return ret;
 	}

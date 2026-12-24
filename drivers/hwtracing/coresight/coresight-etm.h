@@ -226,11 +226,10 @@ struct etm_config {
  * @etmccr:	value of register ETMCCR.
  * @etmccer:	value of register ETMCCER.
  * @traceid:	value of the current ID for this component.
- * @curr_config:	structure holding current running configuration.
- * @config:	structure holding sysfs mode configuration.
+ * @config:	structure holding configuration parameters.
  */
 struct etm_drvdata {
-	struct csdev_access		csa;
+	void __iomem			*base;
 	struct clk			*atclk;
 	struct coresight_device		*csdev;
 	spinlock_t			spinlock;
@@ -249,7 +248,6 @@ struct etm_drvdata {
 	u32				etmccr;
 	u32				etmccer;
 	u32				traceid;
-	struct etm_config		curr_config;
 	struct etm_config		config;
 };
 
@@ -262,7 +260,7 @@ static inline void etm_writel(struct etm_drvdata *drvdata,
 				"invalid CP14 access to ETM reg: %#x", off);
 		}
 	} else {
-		writel_relaxed(val, drvdata->csa.base + off);
+		writel_relaxed(val, drvdata->base + off);
 	}
 }
 
@@ -276,7 +274,7 @@ static inline unsigned int etm_readl(struct etm_drvdata *drvdata, u32 off)
 				"invalid CP14 access to ETM reg: %#x", off);
 		}
 	} else {
-		val = readl_relaxed(drvdata->csa.base + off);
+		val = readl_relaxed(drvdata->base + off);
 	}
 
 	return val;
@@ -286,5 +284,6 @@ extern const struct attribute_group *coresight_etm_groups[];
 void etm_set_default(struct etm_config *config);
 void etm_config_trace_mode(struct etm_config *config);
 struct etm_config *get_etm_config(struct etm_drvdata *drvdata);
+int etm_read_alloc_trace_id(struct etm_drvdata *drvdata);
 void etm_release_trace_id(struct etm_drvdata *drvdata);
 #endif

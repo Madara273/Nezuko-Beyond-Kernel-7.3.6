@@ -143,8 +143,17 @@ static void store_kaslr_offset(void) {}
 #endif /* CONFIG_RANDOMIZE_BASE */
 
 #if defined(CONFIG_HIBERNATION)
-static struct syscore_ops kaslr_offset_restore_syscore_ops = {
-	.resume = store_kaslr_offset,
+static void kaslr_offset_restore_syscore_ops_resume(void *data)
+{
+	store_kaslr_offset();
+}
+
+static const struct syscore_ops kaslr_offset_restore_syscore_ops_table = {
+	.resume = kaslr_offset_restore_syscore_ops_resume,
+};
+
+static struct syscore kaslr_offset_restore_syscore_ops = {
+	.ops = &kaslr_offset_restore_syscore_ops_table,
 };
 #endif /* CONFIG_HIBERNATION */
 
@@ -157,7 +166,7 @@ static int cpu_vendor_hooks_driver_probe(struct platform_device *pdev)
 
 	store_kaslr_offset();
 #ifdef CONFIG_HIBERNATION
-	register_syscore_ops(&kaslr_offset_restore_syscore_ops);
+	register_syscore(&kaslr_offset_restore_syscore_ops);
 #endif
 
 	ret = register_trace_android_vh_ipi_stop(trace_ipi_stop, NULL);

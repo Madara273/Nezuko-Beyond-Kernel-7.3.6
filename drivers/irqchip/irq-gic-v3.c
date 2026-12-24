@@ -21,6 +21,7 @@
 #include <linux/refcount.h>
 #include <linux/slab.h>
 #include <linux/iopoll.h>
+#include <linux/syscore_ops.h>
 #include <trace/hooks/gic_v3.h>
 
 #include <linux/irqchip.h>
@@ -1508,6 +1509,31 @@ static void gic_cpu_pm_init(void)
 static inline void gic_cpu_pm_init(void) { }
 #endif /* CONFIG_CPU_PM */
 
+#ifdef CONFIG_PM
+static int gic_v3_suspend(void *data)
+{
+	int ret = 0;
+
+	trace_android_vh_gic_v3_suspend(&gic_data, &ret);
+	return ret;
+}
+
+static const struct syscore_ops gic_syscore_ops = {
+	.suspend = gic_v3_suspend,
+};
+
+static struct syscore gic_syscore = {
+	.ops = &gic_syscore_ops,
+};
+
+static void gic_syscore_init(void)
+{
+	register_syscore(&gic_syscore);
+}
+#else
+static inline void gic_syscore_init(void) { }
+#endif /* CONFIG_PM */
+
 static struct irq_chip gic_chip = {
 	.name			= "GICv3",
 	.irq_mask		= gic_mask_irq,
@@ -2055,6 +2081,7 @@ static int __init gic_init_bases(phys_addr_t dist_phys_base,
 	gic_enable_nmi_support();
 	gic_smp_init();
 	gic_cpu_pm_init();
+	gic_syscore_init();
 
 	if (gic_dist_supports_lpis()) {
 		its_init(handle, &gic_data.rdists, gic_data.domain, dist_prio_irq);

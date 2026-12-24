@@ -328,7 +328,9 @@ static int of_bus_default_flags_match(struct device_node *np)
 
 static int of_bus_default_match(struct device_node *np)
 {
-	return of_property_present(np, "#address-cells");
+	/* qcom,slc_perfmon and the spss glink-edge of Canoe inherit their cell counts */
+	return IS_ENABLED(CONFIG_ARCH_CANOE) ||
+	       of_property_present(np, "#address-cells");
 }
 
 /*

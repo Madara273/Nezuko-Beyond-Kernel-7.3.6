@@ -17,7 +17,6 @@
 
 #include <asm/barrier.h>
 #include <asm/cpufeature.h>
-#include <linux/kvm_host.h>
 #include <linux/vmalloc.h>
 
 #include "coresight-self-hosted-trace.h"
@@ -117,20 +116,6 @@ static int trbe_errata_cpucaps[] = {
 #define TRBE_WORKAROUND_OVERWRITE_FILL_MODE_SKIP_BYTES	256
 
 /*
- * struct trbe_save_state: Register values representing TRBE state
- * @trblimitr		- Trace Buffer Limit Address Register value
- * @trbbaser		- Trace Buffer Base Register value
- * @trbptr		- Trace Buffer Write Pointer Register value
- * @trbsr		- Trace Buffer Status Register value
- */
-struct trbe_save_state {
-	u64 trblimitr;
-	u64 trbbaser;
-	u64 trbptr;
-	u64 trbsr;
-};
-
-/*
  * struct trbe_cpudata: TRBE instance specific data
  * @trbe_flag		- TRBE dirty/access flag support
  * @trbe_hw_align	- Actual TRBE alignment required for TRBPTR_EL1.
@@ -148,7 +133,6 @@ struct trbe_cpudata {
 	enum cs_mode mode;
 	struct trbe_buf *buf;
 	struct trbe_drvdata *drvdata;
-	struct trbe_save_state save_state;
 	DECLARE_BITMAP(errata, TRBE_ERRATA_MAX);
 };
 
@@ -176,22 +160,22 @@ static void trbe_check_errata(struct trbe_cpudata *cpudata)
 	}
 }
 
-static bool trbe_has_erratum(struct trbe_cpudata *cpudata, int i)
+static inline bool trbe_has_erratum(struct trbe_cpudata *cpudata, int i)
 {
 	return (i < TRBE_ERRATA_MAX) && test_bit(i, cpudata->errata);
 }
 
-static bool trbe_may_overwrite_in_fill_mode(struct trbe_cpudata *cpudata)
+static inline bool trbe_may_overwrite_in_fill_mode(struct trbe_cpudata *cpudata)
 {
 	return trbe_has_erratum(cpudata, TRBE_WORKAROUND_OVERWRITE_FILL_MODE);
 }
 
-static bool trbe_may_write_out_of_range(struct trbe_cpudata *cpudata)
+static inline bool trbe_may_write_out_of_range(struct trbe_cpudata *cpudata)
 {
 	return trbe_has_erratum(cpudata, TRBE_WORKAROUND_WRITE_OUT_OF_RANGE);
 }
 
-static bool trbe_needs_drain_after_disable(struct trbe_cpudata *cpudata)
+static inline bool trbe_needs_drain_after_disable(struct trbe_cpudata *cpudata)
 {
 	/*
 	 * Errata affected TRBE implementation will need TSB CSYNC and
@@ -201,7 +185,7 @@ static bool trbe_needs_drain_after_disable(struct trbe_cpudata *cpudata)
 	return trbe_has_erratum(cpudata, TRBE_NEEDS_DRAIN_AFTER_DISABLE);
 }
 
-static bool trbe_needs_ctxt_sync_after_enable(struct trbe_cpudata *cpudata)
+static inline bool trbe_needs_ctxt_sync_after_enable(struct trbe_cpudata *cpudata)
 {
 	/*
 	 * Errata affected TRBE implementation will need an additional
@@ -212,7 +196,7 @@ static bool trbe_needs_ctxt_sync_after_enable(struct trbe_cpudata *cpudata)
 	return trbe_has_erratum(cpudata, TRBE_NEEDS_CTXT_SYNC_AFTER_ENABLE);
 }
 
-static bool trbe_is_broken(struct trbe_cpudata *cpudata)
+static inline bool trbe_is_broken(struct trbe_cpudata *cpudata)
 {
 	return trbe_has_erratum(cpudata, TRBE_IS_BROKEN);
 }
@@ -224,13 +208,13 @@ static int trbe_alloc_node(struct perf_event *event)
 	return cpu_to_node(event->cpu);
 }
 
-static void trbe_drain_buffer(void)
+static inline void trbe_drain_buffer(void)
 {
 	tsb_csync();
 	dsb(nsh);
 }
 
-static void set_trbe_enabled(struct trbe_cpudata *cpudata, u64 trblimitr)
+static inline void set_trbe_enabled(struct trbe_cpudata *cpudata, u64 trblimitr)
 {
 	/*
 	 * Enable the TRBE without clearing LIMITPTR which
@@ -238,7 +222,6 @@ static void set_trbe_enabled(struct trbe_cpudata *cpudata, u64 trblimitr)
 	 */
 	trblimitr |= TRBLIMITR_EL1_E;
 	write_sysreg_s(trblimitr, SYS_TRBLIMITR_EL1);
-	kvm_enable_trbe();
 
 	/* Synchronize the TRBE enable event */
 	isb();
@@ -247,7 +230,7 @@ static void set_trbe_enabled(struct trbe_cpudata *cpudata, u64 trblimitr)
 		isb();
 }
 
-static void set_trbe_disabled(struct trbe_cpudata *cpudata)
+static inline void set_trbe_disabled(struct trbe_cpudata *cpudata)
 {
 	u64 trblimitr = read_sysreg_s(SYS_TRBLIMITR_EL1);
 
@@ -257,7 +240,6 @@ static void set_trbe_disabled(struct trbe_cpudata *cpudata)
 	 */
 	trblimitr &= ~TRBLIMITR_EL1_E;
 	write_sysreg_s(trblimitr, SYS_TRBLIMITR_EL1);
-	kvm_disable_trbe();
 
 	if (trbe_needs_drain_after_disable(cpudata))
 		trbe_drain_buffer();
@@ -272,9 +254,8 @@ static void trbe_drain_and_disable_local(struct trbe_cpudata *cpudata)
 
 static void trbe_reset_local(struct trbe_cpudata *cpudata)
 {
+	trbe_drain_and_disable_local(cpudata);
 	write_sysreg_s(0, SYS_TRBLIMITR_EL1);
-	isb();
-	trbe_drain_buffer();
 	write_sysreg_s(0, SYS_TRBPTR_EL1);
 	write_sysreg_s(0, SYS_TRBBASER_EL1);
 	write_sysreg_s(0, SYS_TRBSR_EL1);
@@ -766,7 +747,7 @@ static void *arm_trbe_alloc_buffer(struct coresight_device *csdev,
 	if (!buf)
 		return NULL;
 
-	pglist = kzalloc_objs(*pglist, nr_pages);
+	pglist = kcalloc(nr_pages, sizeof(*pglist), GFP_KERNEL);
 	if (!pglist) {
 		kfree(buf);
 		return NULL;
@@ -1028,11 +1009,11 @@ err:
 }
 
 static int arm_trbe_enable(struct coresight_device *csdev, enum cs_mode mode,
-			   struct coresight_path *path)
+			   void *data)
 {
 	struct trbe_drvdata *drvdata = dev_get_drvdata(csdev->dev.parent);
 	struct trbe_cpudata *cpudata = dev_get_drvdata(&csdev->dev);
-	struct perf_output_handle *handle = path->handle;
+	struct perf_output_handle *handle = data;
 	struct trbe_buf *buf = etm_perf_sink_config(handle);
 
 	WARN_ON(cpudata->cpu != smp_processor_id());
@@ -1130,16 +1111,6 @@ static bool is_perf_trbe(struct perf_output_handle *handle)
 	return true;
 }
 
-static u64 cpu_prohibit_trace(void)
-{
-	u64 trfcr = read_trfcr();
-
-	/* Prohibit tracing at EL0 & the kernel EL */
-	write_trfcr(trfcr & ~(TRFCR_EL1_ExTRE | TRFCR_EL1_E0TRE));
-	/* Return the original value of the TRFCR */
-	return trfcr;
-}
-
 static irqreturn_t arm_trbe_irq_handler(int irq, void *dev)
 {
 	struct perf_output_handle **handle_ptr = dev;
@@ -1204,46 +1175,6 @@ static irqreturn_t arm_trbe_irq_handler(int irq, void *dev)
 	return IRQ_HANDLED;
 }
 
-static int arm_trbe_save(struct coresight_device *csdev)
-{
-	struct trbe_cpudata *cpudata = dev_get_drvdata(&csdev->dev);
-	struct trbe_save_state *state = &cpudata->save_state;
-
-	state->trblimitr = read_sysreg_s(SYS_TRBLIMITR_EL1);
-
-	/* Disable the unit, ensure the writes to memory are complete */
-	if (state->trblimitr & TRBLIMITR_EL1_E)
-		trbe_drain_and_disable_local(cpudata);
-
-	state->trbbaser = read_sysreg_s(SYS_TRBBASER_EL1);
-	state->trbptr = read_sysreg_s(SYS_TRBPTR_EL1);
-	state->trbsr = read_sysreg_s(SYS_TRBSR_EL1);
-	return 0;
-}
-
-static void arm_trbe_restore(struct coresight_device *csdev)
-{
-	struct trbe_cpudata *cpudata = dev_get_drvdata(&csdev->dev);
-	struct trbe_save_state *state = &cpudata->save_state;
-
-	write_sysreg_s(state->trbbaser, SYS_TRBBASER_EL1);
-	write_sysreg_s(state->trbptr, SYS_TRBPTR_EL1);
-	write_sysreg_s(state->trbsr, SYS_TRBSR_EL1);
-
-	if (!(state->trblimitr & TRBLIMITR_EL1_E)) {
-		write_sysreg_s(state->trblimitr, SYS_TRBLIMITR_EL1);
-	} else {
-		/*
-		 * The section K5.5 Context switching, Arm ARM (ARM DDI 0487
-		 * L.a), S_PKLXF requires a Context synchronization event to
-		 * guarantee the Trace Buffer Unit will observe the new values
-		 * of the system registers.
-		 */
-		isb();
-		set_trbe_enabled(cpudata, state->trblimitr);
-	}
-}
-
 static const struct coresight_ops_sink arm_trbe_sink_ops = {
 	.enable		= arm_trbe_enable,
 	.disable	= arm_trbe_disable,
@@ -1253,9 +1184,7 @@ static const struct coresight_ops_sink arm_trbe_sink_ops = {
 };
 
 static const struct coresight_ops arm_trbe_cs_ops = {
-	.pm_save_disable	= arm_trbe_save,
-	.pm_restore_enable	= arm_trbe_restore,
-	.sink_ops		= &arm_trbe_sink_ops,
+	.sink_ops	= &arm_trbe_sink_ops,
 };
 
 static ssize_t align_show(struct device *dev, struct device_attribute *attr, char *buf)
@@ -1346,8 +1275,6 @@ static void arm_trbe_register_coresight_cpu(struct trbe_drvdata *drvdata, int cp
 	desc.ops = &arm_trbe_cs_ops;
 	desc.groups = arm_trbe_groups;
 	desc.dev = dev;
-	desc.cpu = cpu;
-	desc.flags = CORESIGHT_DESC_CPU_BOUND;
 	trbe_csdev = coresight_register(&desc);
 	if (IS_ERR(trbe_csdev))
 		goto cpu_clear;

@@ -91,10 +91,8 @@ static gh_vpm_grp_set_cb_t gh_vpm_grp_set_fn;
 static gh_vpm_grp_reset_cb_t gh_vpm_grp_reset_fn;
 static gh_all_res_populated_cb_t gh_all_res_populated_fn;
 
-static DEFINE_MUTEX(gh_rm_call_idr_lock);
 static DEFINE_MUTEX(gh_virtio_mmio_fn_lock);
 static DEFINE_IDR(gh_rm_call_idr);
-static DEFINE_MUTEX(gh_rm_send_lock);
 
 static struct device_node *gh_rm_intc;
 static struct irq_domain *gh_rm_irq_domain;
@@ -281,7 +279,7 @@ static int gh_rm_core_notifier_call(struct notifier_block *nb, unsigned long act
  */
 int gh_rm_virq_to_irq(u32 virq, u32 type)
 {
-	return gh_get_irq(virq, type, of_node_to_fwnode(gh_rm_intc));
+	return gh_get_irq(virq, type, of_fwnode_handle(gh_rm_intc));
 }
 EXPORT_SYMBOL_GPL(gh_rm_virq_to_irq);
 

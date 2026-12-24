@@ -622,18 +622,6 @@ free_buffer:
 	return ERR_PTR(ret);
 }
 
-static long get_pool_size_bytes(struct dma_heap *heap)
-{
-	long total_size = 0;
-	int i;
-	struct qcom_secure_system_heap *sys_heap = dma_heap_get_drvdata(heap);
-
-	for (i = 0; i < NUM_ORDERS; i++)
-		total_size += dynamic_page_pool_total(sys_heap->pool_list[i], true);
-
-	return total_size << PAGE_SHIFT;
-}
-
 int qcom_secure_system_heap_freeze(void)
 {
 	struct qcom_secure_system_heap *sys_heap;
@@ -672,6 +660,18 @@ int qcom_secure_system_heap_restore(void)
 		}
 	}
 	return 0;
+}
+
+static long get_pool_size_bytes(struct dma_heap *heap)
+{
+	long total_size = 0;
+	int i;
+	struct qcom_secure_system_heap *sys_heap = dma_heap_get_drvdata(heap);
+
+	for (i = 0; i < NUM_ORDERS; i++)
+		total_size += dynamic_page_pool_total(sys_heap->pool_list[i], true);
+
+	return total_size << PAGE_SHIFT;
 }
 
 static const struct dma_heap_ops system_heap_ops = {

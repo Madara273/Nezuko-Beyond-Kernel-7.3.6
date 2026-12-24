@@ -668,9 +668,10 @@ static const struct of_device_id mpm_gic_chip_data_table[] = {
 };
 MODULE_DEVICE_TABLE(of, mpm_gic_chip_data_table);
 
-static int msm_mpm_irqchip_init(struct device_node *node,
-						struct device_node *parent)
+static int msm_mpm_irqchip_init(struct platform_device *pdev,
+				struct device_node *parent)
 {
+	struct device_node *node = pdev->dev.of_node;
 	struct irq_domain *parent_domain;
 	const struct of_device_id *id;
 	int ret;
@@ -711,7 +712,7 @@ static int msm_mpm_irqchip_init(struct device_node *node,
 
 	msm_mpm_dev_data.gpio_chip_domain = irq_domain_create_hierarchy(
 			parent_domain, IRQ_DOMAIN_FLAG_QCOM_MPM_WAKEUP,
-			256, of_node_to_fwnode(node),
+			256, of_fwnode_handle(node),
 			&msm_mpm_gpio_chip_domain_ops, NULL);
 
 	if (!msm_mpm_dev_data.gpio_chip_domain)

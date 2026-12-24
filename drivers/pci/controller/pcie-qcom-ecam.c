@@ -285,7 +285,7 @@ static int qcom_msi_irq_domain_alloc(struct irq_domain *domain, unsigned int vir
 
 	pos = bitmap_find_next_zero_area(msi->bitmap, msi->nr_virqs, 0,
 					nr_irqs, nr_irqs - 1);
-	if (pos > msi->nr_virqs) {
+	if (pos >= msi->nr_virqs) {
 		ret = -ENOSPC;
 		goto out;
 	}
@@ -352,7 +352,7 @@ static int qcom_msi_alloc_domains(struct qcom_msi *msi)
 		return -ENOMEM;
 	}
 
-	msi->msi_domain = pci_msi_create_irq_domain(of_node_to_fwnode(msi->dev->of_node),
+	msi->msi_domain = pci_msi_create_irq_domain(of_fwnode_handle(msi->dev->of_node),
 					&qcom_msi_domain_info, msi->inner_domain);
 	if (!msi->msi_domain) {
 		dev_err(msi->dev, "failed to create MSI domain\n");

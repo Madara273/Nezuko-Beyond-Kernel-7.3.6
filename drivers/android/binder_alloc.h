@@ -13,6 +13,7 @@
 #include <linux/vmalloc.h>
 #include <linux/slab.h>
 #include <linux/list_lru.h>
+#include <linux/android_vendor.h>
 #include <uapi/linux/android/binder.h>
 
 struct binder_transaction;
@@ -119,6 +120,8 @@ struct binder_alloc {
 	size_t pages_high;
 	bool mapped;
 	bool oneway_spam_detected;
+
+	ANDROID_OEM_DATA(1);
 };
 
 enum lru_status binder_alloc_free_page(struct list_head *item,

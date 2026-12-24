@@ -2,6 +2,7 @@
 /* Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved. */
 
 #include <linux/interrupt.h>
+#include <linux/irqchip/irq-msi-lib.h>
 #include <linux/iommu.h>
 #include <linux/ipc_logging.h>
 #include <linux/irqchip/chained_irq.h>
@@ -59,7 +60,6 @@ struct msm_msi {
 	unsigned long *bitmap; /* tracks used/unused MSI */
 	struct mutex mutex; /* mutex for modifying MSI client list and bitmap */
 	struct irq_domain *inner_domain; /* parent domain; gen irq related */
-	struct irq_domain *msi_domain; /* child domain; pci related */
 	phys_addr_t msi_addr;
 	u32 msi_addr_size;
 	enum msi_type type;
@@ -218,23 +218,15 @@ static void msm_msi_unmask_irq(struct irq_data *data)
 	spin_unlock_irqrestore(&msi->cfg_lock, flags);
 }
 
-static struct irq_chip msm_msi_irq_chip = {
-	.name = "gic_msm_pci_msi",
-	.irq_enable = msm_msi_unmask_irq,
-	.irq_disable = msm_msi_mask_irq,
-	.irq_mask = msm_msi_mask_irq,
-	.irq_unmask = msm_msi_unmask_irq,
-};
-
-static int msm_msi_domain_prepare(struct irq_domain *domain, struct device *dev,
-				int nvec, msi_alloc_info_t *arg)
+/* Called with msi->mutex held on the first allocation for a device */
+static struct msm_msi_client *msm_msi_add_client(struct msm_msi *msi,
+						 struct device *dev)
 {
-	struct msm_msi *msi = domain->parent->host_data;
 	struct msm_msi_client *client;
 
 	client = kzalloc(sizeof(*client), GFP_KERNEL);
 	if (!client)
-		return -ENOMEM;
+		return NULL;
 
 	client->msi = msi;
 	client->dev = dev;
@@ -250,31 +242,44 @@ static int msm_msi_domain_prepare(struct irq_domain *domain, struct device *dev,
 					msi->msi_addr_size, DMA_FROM_DEVICE, 0);
 		if (dma_mapping_error(client->dev, client->msi_addr)) {
 			dev_err(msi->dev, "MSI: failed to map msi address\n");
-			client->msi_addr = 0;
 			kfree(client);
-			return -ENOMEM;
+			return NULL;
 		}
 	}
 
-	mutex_lock(&msi->mutex);
 	list_add_tail(&client->node, &msi->clients);
-	mutex_unlock(&msi->mutex);
-
-	/* zero out struct for framework */
-	memset(arg, 0, sizeof(*arg));
-
-	return 0;
+	return client;
 }
 
-static struct msi_domain_ops msm_msi_domain_ops = {
-	.msi_prepare = msm_msi_domain_prepare,
-};
+/*
+ * Config space must not be touched while the link is down, so the generic
+ * PCI callbacks are replaced with the ones that check cfg_access.
+ */
+static bool msm_msi_init_dev_msi_info(struct device *dev,
+				      struct irq_domain *domain,
+				      struct irq_domain *real_parent,
+				      struct msi_domain_info *info)
+{
+	if (!msi_lib_init_dev_msi_info(dev, domain, real_parent, info))
+		return false;
 
-static struct msi_domain_info msm_msi_domain_info = {
-	.flags = MSI_FLAG_USE_DEF_DOM_OPS | MSI_FLAG_USE_DEF_CHIP_OPS |
-		MSI_FLAG_MULTI_PCI_MSI | MSI_FLAG_PCI_MSIX,
-	.ops = &msm_msi_domain_ops,
-	.chip = &msm_msi_irq_chip,
+	info->chip->irq_startup = NULL;
+	info->chip->irq_shutdown = NULL;
+	info->chip->irq_enable = msm_msi_unmask_irq;
+	info->chip->irq_disable = msm_msi_mask_irq;
+	info->chip->irq_mask = msm_msi_mask_irq;
+	info->chip->irq_unmask = msm_msi_unmask_irq;
+	return true;
+}
+
+static const struct msi_parent_ops msm_msi_parent_ops = {
+	.required_flags		= MSI_FLAG_USE_DEF_DOM_OPS |
+				  MSI_FLAG_USE_DEF_CHIP_OPS,
+	.supported_flags	= MSI_FLAG_MULTI_PCI_MSI | MSI_FLAG_PCI_MSIX |
+				  MSI_GENERIC_FLAGS_MASK,
+	.bus_select_token	= DOMAIN_BUS_PCI_MSI,
+	.prefix			= "MSM-",
+	.init_dev_msi_info	= msm_msi_init_dev_msi_info,
 };
 
 static int msm_msi_irq_set_affinity(struct irq_data *data,
@@ -335,9 +340,10 @@ static int msm_msi_irq_domain_alloc(struct irq_domain *domain,
 		}
 	}
 
+	if (!client)
+		client = msm_msi_add_client(msi, dev);
 	if (!client) {
-		dev_err(msi->dev, "MSI: failed to find client dev\n");
-		ret = -ENODEV;
+		ret = -ENOMEM;
 		goto out;
 	}
 
@@ -410,20 +416,17 @@ static const struct irq_domain_ops msi_domain_ops = {
 
 static int msm_msi_alloc_domains(struct msm_msi *msi)
 {
-	msi->inner_domain = irq_domain_add_linear(NULL, msi->nr_virqs,
-						  &msi_domain_ops, msi);
+	struct irq_domain_info info = {
+		.fwnode		= of_fwnode_handle(msi->of_node),
+		.ops		= &msi_domain_ops,
+		.size		= msi->nr_virqs,
+		.host_data	= msi,
+	};
+
+	msi->inner_domain = msi_create_parent_irq_domain(&info,
+							 &msm_msi_parent_ops);
 	if (!msi->inner_domain) {
 		dev_err(msi->dev, "MSI: failed to create IRQ domain\n");
-		return -ENOMEM;
-	}
-
-	msi->msi_domain = pci_msi_create_irq_domain(
-					of_node_to_fwnode(msi->of_node),
-					&msm_msi_domain_info,
-					msi->inner_domain);
-	if (!msi->msi_domain) {
-		dev_err(msi->dev, "MSI: failed to create MSI domain\n");
-		irq_domain_remove(msi->inner_domain);
 		return -ENOMEM;
 	}
 
@@ -530,7 +533,7 @@ free_irqs:
 /* control access to PCIe MSI registers */
 void msm_msi_config_access(struct irq_domain *domain, bool allow)
 {
-	struct msm_msi *msi = domain->parent->host_data;
+	struct msm_msi *msi = domain->host_data;
 	unsigned long flags;
 
 	spin_lock_irqsave(&msi->cfg_lock, flags);
@@ -544,7 +547,7 @@ void msm_msi_config(struct irq_domain *domain)
 	struct msm_msi *msi;
 	int i;
 
-	msi = domain->parent->host_data;
+	msi = domain->host_data;
 
 	/* PCIe core driver sets to false during LPM */
 	msm_msi_config_access(domain, true);
@@ -696,12 +699,11 @@ int msm_msi_init(struct device *dev)
 	if (ret)
 		goto remove_domains;
 
-	msm_msi_config(msi->msi_domain);
+	msm_msi_config(msi->inner_domain);
 
 	return 0;
 
 remove_domains:
-	irq_domain_remove(msi->msi_domain);
 	irq_domain_remove(msi->inner_domain);
 free_bitmap:
 	kfree(msi->bitmap);

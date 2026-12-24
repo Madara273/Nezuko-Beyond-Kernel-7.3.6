@@ -183,7 +183,7 @@ static bool __dynamic_pool_zone_watermark_ok(struct zone *z, unsigned int order,
 			if (mt == MIGRATE_CMA)
 				continue;
 #endif
-			if (!free_area_empty(area, mt))
+			if (!list_empty(&area->free_list[mt]))
 				return true;
 		}
 	}
@@ -645,12 +645,9 @@ static struct dma_buf *system_heap_allocate(struct dma_heap *heap,
 	dbuf_cache_init_dbuf(dbuf_cache, dmabuf);
 #endif
 	//add  for dma debug
-	/*
-	* use android_kabi_reserved2 as inode no. but it has potential risk if
-	* google uses it.
-	*/
-	dmabuf->__kabi_reserved2 = file_inode(dmabuf->file)->i_ino;
-	trace_qcom_dma_alloc(len, dmabuf->__kabi_reserved2,
+	/* the file is gone when the buffer is released */
+	buffer->ino = file_inode(dmabuf->file)->i_ino;
+	trace_qcom_dma_alloc(len, buffer->ino,
 					exp_info.exp_name ?: "NULL");
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_OSVELTE)
 	atomic64_add(dmabuf->size, &qcom_system_heap_total);
