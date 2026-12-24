@@ -4,6 +4,12 @@
 #include <linux/sched.h>
 #include <linux/thread_info.h>
 
+#ifdef CONFIG_KSU_SYSCALL_TABLE_HOOK
+/* Table hooks see every task, so no task has to be marked. */
+static inline void ksu_mark_task(struct task_struct *t, bool mark) {}
+static inline void ksu_unmark_current(void) {}
+static inline void ksu_mark_running_process(void) {}
+#else
 // Keep KSU marks separate from the syscall flag shared by all tracepoint users
 #define TIF_KSU_SYSCALL_TRACEPOINT_REDIRECT 62
 
@@ -24,5 +30,7 @@ int ksu_set_task_mark(pid_t pid, bool mark);
 void ksu_tp_marker_lock(unsigned long *flags);
 void ksu_tp_marker_unlock(unsigned long *flags);
 void ksu_set_only_listener_locked(bool only_listener);
+
+#endif /* CONFIG_KSU_SYSCALL_TABLE_HOOK */
 
 #endif
