@@ -4,7 +4,7 @@
 #include <linux/kprobes.h>
 #include "../alarmtimer_hook/oplus_alarmtimer_hook.h"
 
-typedef enum alarmtimer_restart (*timerfd_alarmproc_t)(struct alarm *alarm, ktime_t now);
+typedef void (*timerfd_alarmproc_t)(struct alarm *alarm, ktime_t now);
 
 unsigned long generic_kallsyms_lookup_name(const char *name);
 void power_hook_util_init(void);

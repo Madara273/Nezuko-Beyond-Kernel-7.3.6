@@ -7891,8 +7891,7 @@ int tp_register_irq_func(struct touchpanel_data *ts)
         TPD_INFO("%s:no valid irq\n", __func__);
     }
 #else
-    hrtimer_init(&ts->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    ts->timer.function = touchpanel_timer_func;
+    hrtimer_setup(&ts->timer, touchpanel_timer_func, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
     hrtimer_start(&ts->timer, ktime_set(3, 0), HRTIMER_MODE_REL);
 #endif
 
@@ -8372,8 +8371,7 @@ int register_common_touch_device(struct touchpanel_data *pdata)
 		if (ret < 0) {
 			TPD_INFO("init thermal failed\n");
 		} else {
-			hrtimer_init(&ts->thermal_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-			ts->thermal_timer.function = ts_get_thermal_func;
+			hrtimer_setup(&ts->thermal_timer, ts_get_thermal_func, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 			INIT_WORK(&ts->get_thermal_work, tp_get_thermal_work);
 			hrtimer_start(&ts->thermal_timer, ktime_set(15, 0), HRTIMER_MODE_REL);
 		}

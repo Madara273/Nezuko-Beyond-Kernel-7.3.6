@@ -712,19 +712,14 @@ static enum hrtimer_restart ed_hrtimer_callback(struct hrtimer *timer)
 
 static void ed_hrtimer_init(void)
 {
-	hrtimer_init(&render_long_sleep_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	hrtimer_init(&render_short_runtime_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	hrtimer_init(&frame_drop_release_max_limits_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	hrtimer_init(&frame_short_timeout_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	hrtimer_init(&frame_long_timeout_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	hrtimer_init(&max_boot_time_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&render_long_sleep_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&render_short_runtime_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&frame_drop_release_max_limits_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&frame_short_timeout_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&frame_long_timeout_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&max_boot_time_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
-	render_long_sleep_hrtimer.function = ed_hrtimer_callback;
-	render_short_runtime_hrtimer.function = ed_hrtimer_callback;
-	frame_drop_release_max_limits_hrtimer.function = ed_hrtimer_callback;
-	frame_short_timeout_hrtimer.function = ed_hrtimer_callback;
-	frame_long_timeout_hrtimer.function = ed_hrtimer_callback;
-	max_boot_time_hrtimer.function = ed_hrtimer_callback;
+
 }
 
 static void ed_work_fn(struct kthread_work *work)

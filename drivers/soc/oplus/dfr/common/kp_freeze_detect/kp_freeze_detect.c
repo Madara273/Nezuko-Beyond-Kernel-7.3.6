@@ -82,8 +82,9 @@ static int handler_pre_cgroup_procs_write(struct kprobe *p, struct pt_regs *regs
 
 	buf = (char *)regs->regs[1];
 
+	/* only 0 lets the probed function run, anything else repeats the probe */
 	if (kstrtoint(strstrip(buf), 0, &pid) || pid < 0)
-		return -EINVAL;
+		return 0;
 
 	rcu_read_lock();
 	task = find_task_by_vpid(pid);

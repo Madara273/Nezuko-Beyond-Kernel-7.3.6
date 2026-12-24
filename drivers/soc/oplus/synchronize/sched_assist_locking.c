@@ -18,6 +18,7 @@
 #include <linux/swap.h>
 #include <linux/sched/cputime.h>
 #include <../kernel/sched/sched.h>
+#include <../kernel/sched/nezuko_vruntime.h>
 #include <trace/hooks/vendor_hooks.h>
 #include <trace/hooks/sched.h>
 #include <trace/hooks/dtask.h>
@@ -326,27 +327,6 @@ void replace_next_task_fair_locking(struct rq *rq, struct task_struct **p,
 }
 EXPORT_SYMBOL(replace_next_task_fair_locking);
 #else
-static inline s64 entity_key(struct cfs_rq *cfs_rq, struct sched_entity *se)
-{
-	return (s64)(se->vruntime - cfs_rq->min_vruntime);
-}
-
-static int vruntime_eligible(struct cfs_rq *cfs_rq, u64 vruntime)
-{
-	struct sched_entity *curr = cfs_rq->curr;
-	s64 avg = cfs_rq->avg_vruntime;
-	long load = cfs_rq->avg_load;
-
-	if (curr && curr->on_rq) {
-		unsigned long weight = scale_load_down(curr->load.weight);
-
-		avg += entity_key(cfs_rq, curr) * weight;
-		load += weight;
-	}
-
-	return avg >= (s64)(vruntime - cfs_rq->min_vruntime) * load;
-}
-
 void set_last_entity(struct task_struct *prev, struct task_struct *next, struct rq *rq)
 {
 	struct oplus_task_struct *ots;
@@ -390,7 +370,8 @@ void pick_last_entity(struct rq *rq, struct task_struct **p,
 		return;
 
 	if (orq->last_entity) {
-		if (vruntime_eligible(cfs_rq_of(orq->last_entity), orq->last_entity->vruntime)) {
+		if (nezuko_vruntime_eligible(nezuko_task_queue(orq->last_entity),
+					     orq->last_entity->vruntime)) {
 			key_se = orq->last_entity;
 			key_task = task_of(key_se);
 			if (task_cpu(key_task) == cpu_of(rq)) {

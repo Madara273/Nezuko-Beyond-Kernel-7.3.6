@@ -1676,3 +1676,4 @@ device_info_init(void)
 device_initcall(device_info_init);
 
 MODULE_LICENSE("GPL v2");
+MODULE_IMPORT_NS("IIO_CONSUMER");

@@ -70,7 +70,7 @@ static int dma_buf_show(const struct dma_buf *buf_obj, void *private)
 		goto err;
 
 	spin_lock((spinlock_t *)&buf_obj->name_lock);
-	seq_printf(s, "%08zu\t%08x\t%08x\t%08ld\t%s\t%08lu\t%s\n",
+	seq_printf(s, "%08zu\t%08x\t%08x\t%08ld\t%s\t%08llu\t%s\n",
 		   buf_obj->size,
 		   buf_obj->file->f_flags, buf_obj->file->f_mode,
 		   file_count(buf_obj->file),

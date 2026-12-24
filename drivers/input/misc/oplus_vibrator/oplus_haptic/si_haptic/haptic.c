@@ -817,8 +817,7 @@ static int vibrator_init(sih_haptic_t *sih_haptic)
 	g_haptic_t.sih_num = SIH_HAPTIC_DEV_NUM;
 	g_haptic_t.g_haptic[SIH_HAPTIC_MMAP_DEV_INDEX] = sih_haptic;
 	/* timer init */
-	hrtimer_init(&sih_haptic->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	sih_haptic->timer.function = haptic_timer_func;
+	hrtimer_setup(&sih_haptic->timer, haptic_timer_func, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	/* work func init */
 	INIT_WORK(&sih_haptic->ram.ram_work, ram_work_func);
 	INIT_WORK(&sih_haptic->rtp.rtp_work, rtp_work_func);

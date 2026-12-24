@@ -2930,17 +2930,13 @@ static int pogo_keyboard_start_up_init(void)
 */
     pogo_keyboard_client->max_disconnect_count = DEFAULT_DISCONNECT_COUNT;
     pogo_keyboard_client->max_plug_in_disconnect_count = DEFAULT_PLUGIN_DISCONNECT_COUNT;
-    hrtimer_init(&pogo_keyboard_client->plug_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    pogo_keyboard_client->plug_timer.function = keyboard_core_plug_hrtimer;
+    hrtimer_setup(&pogo_keyboard_client->plug_timer, keyboard_core_plug_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
-    hrtimer_init(&pogo_keyboard_client->heartbeat_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    pogo_keyboard_client->heartbeat_timer.function = keyboard_core_heartbeat_hrtimer;
+    hrtimer_setup(&pogo_keyboard_client->heartbeat_timer, keyboard_core_heartbeat_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
-    hrtimer_init(&pogo_keyboard_client->poweroff_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    pogo_keyboard_client->poweroff_timer.function = keyboard_core_poweroff_hrtimer;
+    hrtimer_setup(&pogo_keyboard_client->poweroff_timer, keyboard_core_poweroff_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
-    hrtimer_init(&pogo_keyboard_client->plugin_check_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    pogo_keyboard_client->plugin_check_timer.function = keyboard_core_plugin_check_hrtimer;
+    hrtimer_setup(&pogo_keyboard_client->plugin_check_timer, keyboard_core_plugin_check_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
     return 0;
 }

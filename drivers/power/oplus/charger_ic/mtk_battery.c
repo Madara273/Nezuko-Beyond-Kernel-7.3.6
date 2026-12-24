@@ -4583,8 +4583,8 @@ void fg_drv_thread_hrtimer_init(void)
 {
 	ktime_t ktime = ktime_set(10, 0);
 
-	hrtimer_init(&fg_drv_thread_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	fg_drv_thread_hrtimer.function = fg_drv_thread_hrtimer_func;
+	hrtimer_setup(&fg_drv_thread_hrtimer, fg_drv_thread_hrtimer_func, CLOCK_MONOTONIC,
+		      HRTIMER_MODE_REL);
 	hrtimer_start(&fg_drv_thread_hrtimer, ktime, HRTIMER_MODE_REL);
 }
 #endif

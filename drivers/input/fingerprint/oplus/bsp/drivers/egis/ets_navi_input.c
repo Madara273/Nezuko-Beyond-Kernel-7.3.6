@@ -372,7 +372,7 @@ void translated_command_converter(char cmd, struct egistec_data *egistec)
 		g_SingleClickJiffies = 0;
 		g_SingleClick = 0;
 #if ENABLE_TRANSLATED_LONG_TOUCH
-		del_timer(&long_touch_timer);
+		timer_delete(&long_touch_timer);
 #endif
 		break;
 
@@ -435,7 +435,7 @@ void translated_command_converter(char cmd, struct egistec_data *egistec)
 #endif
 #endif
 #if ENABLE_TRANSLATED_LONG_TOUCH
-		del_timer(&long_touch_timer);
+		timer_delete(&long_touch_timer);
 #endif
 		break;
 	case NAVI_EVENT_UP:
@@ -729,7 +729,7 @@ void uinput_egis_destroy(struct egistec_data *egistec)
 
 
 #if ENABLE_TRANSLATED_LONG_TOUCH
-	del_timer(&long_touch_timer);
+	timer_delete(&long_touch_timer);
 #endif
 
 	if (egistec->input_dev != NULL)

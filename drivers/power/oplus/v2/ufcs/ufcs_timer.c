@@ -267,21 +267,29 @@ int ufcs_timer_init(struct ufcs_class *class)
 		return -EINVAL;
 	}
 
-	for (i = 0; i < TIMER_MAX; i++) {
-		hrtimer_init(&class->timer[i], CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	for (i = 0; i < TIMER_MAX; i++)
 		class->timeout_event[i] = NULL;
-	}
 
-	class->timer[ACK_RECEIVE_TIMER].function = ack_receive_timeout;
-	class->timer[SENDER_RESPONSE_TIMER].function = sender_response_timeout;
-	class->timer[POWER_SUPPLY_TIMER].function = power_supply_timeout;
-	class->timer[CABLE_INFO_TIMER].function = cable_info_timeout;
-	class->timer[RESTART_TRANS_TIMER].function = restart_trans_timeout;
-	class->timer[CABLE_TRANS_TIMER].function = cable_trans_timeout;
-	class->timer[MSG_TRANS_DELAY_TIMER].function = msg_trans_delay_timeout;
-	class->timer[HANDSHAKE_TIMER].function = handshake_timeout;
-	class->timer[WAIT_MSG_TIMER].function = wait_msg_timeout;
-	class->timer[EMARK_MSG_TIMER].function = sender_emark_timeout;
+	hrtimer_setup(&class->timer[ACK_RECEIVE_TIMER], ack_receive_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[SENDER_RESPONSE_TIMER], sender_response_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[POWER_SUPPLY_TIMER], power_supply_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[CABLE_INFO_TIMER], cable_info_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[RESTART_TRANS_TIMER], restart_trans_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[CABLE_TRANS_TIMER], cable_trans_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[MSG_TRANS_DELAY_TIMER], msg_trans_delay_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[HANDSHAKE_TIMER], handshake_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[WAIT_MSG_TIMER], wait_msg_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&class->timer[EMARK_MSG_TIMER], sender_emark_timeout,
+		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	return 0;
 }

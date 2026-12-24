@@ -261,11 +261,11 @@ static struct sock *race_dns_sock(struct sk_buff *skb, bool v6)
 	if (v6)
 		sk = __udp6_lib_lookup(net, &ipv6_hdr(skb)->saddr, uh->source,
 				       &ipv6_hdr(skb)->daddr, uh->dest, inet6_iif(skb),
-				       0, &udp_table, skb);
+				       0, skb);
 	else
 		sk = __udp4_lib_lookup(net, ip_hdr(skb)->saddr, uh->source,
 				       ip_hdr(skb)->daddr, uh->dest, inet_iif(skb),
-				       0, &udp_table, skb);
+				       0, skb);
 	if (!sk)
 		race_dbg("skb_dns_v%c_check: sk is null\n", v6 ? '6' : '4');
 	return sk;

@@ -621,7 +621,7 @@ static ssize_t idc_enable_proc_write(struct file *file, const char __user *buf, 
 	} else {
 		/*suspend task*/
 		indicator_collect_enable = 0;
-		del_timer_sync(&idc_timer);
+		timer_delete_sync(&idc_timer);
 	}
 
 	return count;
@@ -775,7 +775,7 @@ void oplus_slc_indicator_suspend(bool isSuspend)
 {
 	if (isSuspend) {
 		indicator_collect_enable = 0;
-		del_timer(&idc_timer);
+		timer_delete(&idc_timer);
 		pr_info("oplus_slc_idc suspend\n");
 	} else
 		pr_info("oplus_slc_idc resume\n");

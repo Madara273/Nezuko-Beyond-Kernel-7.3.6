@@ -70,7 +70,7 @@ int bright_screen_timer_restart(void)
 	if ((g_bright_data.blank == THEIA_PANEL_UNBLANK_VALUE) && !error_flag) {
 		br_start_check_systemid = get_systemserver_pid();
 		mod_timer(&g_bright_data.timer, jiffies + msecs_to_jiffies(g_bright_data.timeout_ms));
-		del_timer(&g_black_data.timer);
+		timer_delete(&g_black_data.timer);
 		BRIGHT_DEBUG_PRINTK("%s: BR check start, timeout = %u\n", __func__, g_bright_data.timeout_ms);
 		theia_pwk_stage_start("POWERKEY_START_BR");
 		return 0;
@@ -179,8 +179,8 @@ static bool is_need_skip(void)
 
 static void delete_timer_bright(char *reason, bool cancel)
 {
-	del_timer(&g_bright_data.timer);
-	del_timer(&g_black_data.timer);
+	timer_delete(&g_bright_data.timer);
+	timer_delete(&g_black_data.timer);
 
 	if (cancel && g_bright_data.error_count != 0) {
 		g_bright_data.error_count = 0;
@@ -226,7 +226,7 @@ static void bright_error_happen_work(struct work_struct *work)
 
 static void bright_timer_func(struct timer_list *t)
 {
-	struct pwrkey_monitor_data *p = from_timer(p, t, timer);
+	struct pwrkey_monitor_data *p = timer_container_of(p, t, timer);
 
 	BRIGHT_DEBUG_PRINTK("bright_timer_func is called\n");
 
@@ -263,8 +263,8 @@ static void bright_fb_notifier_callback(enum panel_event_notifier_tag tag,
 		g_bright_data.blank = THEIA_PANEL_BLANK_VALUE;
 		if (g_bright_data.status != BLACK_STATUS_CHECK_DEBUG) {
 			delete_timer_bright("FINISH_FB", true);
-			del_timer(&g_recovery_data.timer);
-			BRIGHT_DEBUG_PRINTK("bright_fb_notifier_callback: del_timer g_recovery_data del in qcom\n");
+			timer_delete(&g_recovery_data.timer);
+			BRIGHT_DEBUG_PRINTK("bright_fb_notifier_callback: timer_delete g_recovery_data del in qcom\n");
 			BRIGHT_DEBUG_PRINTK("bright_fb_notifier_callback: del timer, status:%d, blank:%d\n",
 				g_bright_data.status, g_bright_data.blank);
 		} else {
@@ -289,8 +289,8 @@ static int bright_fb_notifier_callback(struct notifier_block *self,
 		if (g_bright_data.status != BLACK_STATUS_CHECK_DEBUG) {
 			if (g_bright_data.blank == THEIA_PANEL_BLANK_VALUE) {
 				delete_timer_bright("FINISH_FB", true);
-				del_timer(&g_recovery_data.timer);
-				BRIGHT_DEBUG_PRINTK("bright_fb_notifier_callback: del_timer g_recovery_data del in mtk\n");
+				timer_delete(&g_recovery_data.timer);
+				BRIGHT_DEBUG_PRINTK("bright_fb_notifier_callback: timer_delete g_recovery_data del in mtk\n");
 				BRIGHT_DEBUG_PRINTK("bright_fb_notifier_callback: del timer, status:%d blank:%d\n",
 					g_bright_data.status, g_bright_data.blank);
 			}
@@ -315,8 +315,8 @@ static int bright_fb_notifier_sub_callback(struct notifier_block *self,
 		if (g_bright_data.status != BLACK_STATUS_CHECK_DEBUG) {
 			if (g_bright_data.blank == THEIA_PANEL_BLANK_VALUE) {
 				delete_timer_bright("FINISH_FB", true);
-				del_timer(&g_recovery_data.timer);
-				BRIGHT_DEBUG_PRINTK("bright_fb_notifier_sub_callback: del_timer g_recovery_data del in mtk\n");
+				timer_delete(&g_recovery_data.timer);
+				BRIGHT_DEBUG_PRINTK("bright_fb_notifier_sub_callback: timer_delete g_recovery_data del in mtk\n");
 				BRIGHT_DEBUG_PRINTK("bright_fb_notifier_sub_callback: del timer, status:%d blank:%d\n",
 					g_bright_data.status, g_bright_data.blank);
 			}
@@ -461,8 +461,8 @@ void bright_screen_exit(void)
 	BRIGHT_DEBUG_PRINTK("%s called\n", __func__);
 	remove_proc_entry(PROC_BRIGHT_SWITCH, NULL);
 	delete_timer_bright("FINISH_DRIVER_EXIT", true);
-	del_timer(&g_recovery_data.timer);
-	BRIGHT_DEBUG_PRINTK("bright_screen_exit: del_timer g_recovery_data exit\n");
+	timer_delete(&g_recovery_data.timer);
+	BRIGHT_DEBUG_PRINTK("bright_screen_exit: timer_delete g_recovery_data exit\n");
 	cancel_work_sync(&g_bright_data.error_happen_work);
 #if IS_ENABLED(CONFIG_DRM_PANEL_NOTIFY) || IS_ENABLED(CONFIG_QCOM_PANEL_EVENT_NOTIFIER)
 	if (g_bright_data.active_panel && g_bright_data.cookie)

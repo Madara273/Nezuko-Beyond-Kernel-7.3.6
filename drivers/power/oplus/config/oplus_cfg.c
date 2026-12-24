@@ -169,12 +169,12 @@ oplus_cfg_get_param_data_size(struct oplus_param_head *param_head)
 static int oplus_verify_signature(u8 *s, u32 s_size, u8 *digest,
 				      u8 digest_size)
 {
-	struct public_key_signature sig;
+	struct public_key_signature sig = {};
 
 	sig.s = s;
 	sig.s_size = s_size;
-	sig.digest = digest;
-	sig.digest_size = digest_size;
+	sig.m = digest;
+	sig.m_size = digest_size;
 	sig.pkey_algo = "rsa";
 	sig.hash_algo = "sha256";
 	sig.encoding = "pkcs1";

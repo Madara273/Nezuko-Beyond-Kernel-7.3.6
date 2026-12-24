@@ -1519,8 +1519,7 @@ int cpufreq_limits_init(void)
 	if (ret) {
 		INIT_WORK(&reinit_work, reinit_cpufreq_limits);
 
-		hrtimer_init(&reinit_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		reinit_hrtimer.function = reinit_hrtimer_callback;
+		hrtimer_setup(&reinit_hrtimer, reinit_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 		hrtimer_start(&reinit_hrtimer, ktime_set(1, 0), HRTIMER_MODE_REL);
 	}
 

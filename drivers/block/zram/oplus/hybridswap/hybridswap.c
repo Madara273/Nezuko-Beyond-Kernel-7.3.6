@@ -214,7 +214,7 @@ static unsigned long perf_warning_threshold(enum hybridswap_scene scene)
 void perf_warning(struct timer_list *t)
 {
 	struct hybridswap_record_stage *record =
-		from_timer(record, t, lat_monitor);
+		timer_container_of(record, t, lat_monitor);
 	static unsigned long last_dump_lat_jiffies = 0;
 
 	if (!record->warning_threshold)
@@ -254,7 +254,7 @@ static void hybridswap_perf_stop_monitor(struct hybridswap_record_stage *record)
 	if (!record->warning_threshold)
 		return;
 
-	del_timer_sync(&record->lat_monitor);
+	timer_delete_sync(&record->lat_monitor);
 	put_task_struct(record->task);
 }
 
@@ -1198,7 +1198,7 @@ struct mem_cgroup *get_mem_cgroup(unsigned short mcg_id)
 	struct mem_cgroup *mcg = NULL;
 
 	rcu_read_lock();
-	mcg = mem_cgroup_from_id(mcg_id);
+	mcg = mem_cgroup_from_private_id(mcg_id);
 	rcu_read_unlock();
 
 	return mcg;
@@ -2216,12 +2216,12 @@ unsigned long hybridswap_zsmalloc(struct zs_pool *zs_pool,
 {
 	gfp_t gfp = __GFP_DIRECT_RECLAIM | __GFP_KSWAPD_RECLAIM |
 		__GFP_NOWARN | __GFP_HIGHMEM |	__GFP_MOVABLE;
-	return zs_malloc(zs_pool, size, gfp);
+	return zs_malloc(zs_pool, size, gfp, NUMA_NO_NODE);
 }
 
 unsigned long zram_zsmalloc(struct zs_pool *zs_pool, size_t size, gfp_t gfp)
 {
-	return zs_malloc(zs_pool, size, gfp);
+	return zs_malloc(zs_pool, size, gfp, NUMA_NO_NODE);
 }
 
 struct page *hybridswap_alloc_page(struct hybridswap_page_pool *pool,
@@ -2453,7 +2453,7 @@ static bool hybridswap_global_setting_init(struct zram *zram)
 
 	hybridswap_stat_init(global_settings.stat);
 	global_settings.reclaim_wq = alloc_workqueue("reclaim",
-						     WQ_CPU_INTENSIVE, 0);
+						     WQ_CPU_INTENSIVE | WQ_PERCPU, 0);
 	if (unlikely(!global_settings.reclaim_wq)) {
 		log_err("reclaim workqueue allocation failed!\n");
 		hybridswap_free(global_settings.stat);
@@ -3079,8 +3079,8 @@ static int move_to_zram(struct zram *zram, u32 index, struct io_extent *io_ext)
 {
 	unsigned long handle, eswpentry;
 	struct mem_cgroup *mcg = NULL;
+	struct zcomp_strm *zstrm;
 	int size, i;
-	u8 *dst = NULL;
 
 	if (!zram) {
 		log_err("NULL zram\n");
@@ -3114,9 +3114,11 @@ static int move_to_zram(struct zram *zram, u32 index, struct io_extent *io_ext)
 		log_err("alloc handle failed, size = %d\n", size);
 		return -ENOMEM;
 	}
-	dst = zs_map_object(zram->mem_pool, handle, ZS_MM_WO);
-	copy_from_pages(dst, io_ext->pages, eswpentry, size);
-	zs_unmap_object(zram->mem_pool, handle);
+	/* the object may lie in two pages of the extent, join it first */
+	zstrm = zcomp_stream_get(zram->comps[ZRAM_PRIMARY_COMP]);
+	copy_from_pages(zstrm->local_copy, io_ext->pages, eswpentry, size);
+	zs_obj_write(zram->mem_pool, handle, zstrm->local_copy, size);
+	zcomp_stream_put(zram->comps[ZRAM_PRIMARY_COMP]);
 	__move_to_zram(zram, index, handle, io_ext);
 
 	return 0;
@@ -3265,6 +3267,7 @@ static int shrink_entry(struct zram *zram, u32 index, struct io_extent *io_ext,
 			unsigned long ext_off)
 {
 	unsigned long handle;
+	struct zcomp_strm *zstrm;
 	int size;
 	u8 *src = NULL;
 	struct hybridswap_stat *stat = hybridswap_get_stat_obj();
@@ -3294,9 +3297,11 @@ static int shrink_entry(struct zram *zram, u32 index, struct io_extent *io_ext,
 		return -ENOSPC;
 	}
 
-	src = zs_map_object(zram->mem_pool, handle, ZS_MM_RO);
+	zstrm = zcomp_stream_get(zram->comps[ZRAM_PRIMARY_COMP]);
+	src = zs_obj_read_begin(zram->mem_pool, handle, size, zstrm->local_copy);
 	copy_to_pages(src, io_ext->pages, ext_off, size);
-	zs_unmap_object(zram->mem_pool, handle);
+	zs_obj_read_end(zram->mem_pool, handle, size, src);
+	zcomp_stream_put(zram->comps[ZRAM_PRIMARY_COMP]);
 	io_ext->index[io_ext->cnt++] = index;
 
 	zram_lru_del(zram, index);
@@ -4145,19 +4150,15 @@ static int hybridswap_bio_add_page(struct bio *bio,
 				   struct hybridswap_segment *segment)
 {
 	int i;
-	int k = 0;
 	struct hybridswap_entry *io_entry = NULL;
 	struct hybridswap_entry *tmp = NULL;
 
 	list_for_each_entry_safe(io_entry, tmp, &segment->io_entries, list)  {
 		for (i = 0; i < io_entry->pages_sz; i++) {
-			io_entry->dest_pages[i]->index =
-				bio->bi_iter.bi_sector + k;
 			if (unlikely(!bio_add_page(bio,
 						   io_entry->dest_pages[i], PAGE_SIZE, 0))) {
 				return -EIO;
 			}
-			k += HYBRIDSWAP_PAGE_SIZE_SECTOR;
 		}
 	}
 
@@ -4390,7 +4391,7 @@ int hybridswap_schedule_init(void)
 		return -EFAULT;
 
 	hybridswap_proc_write_workqueue = alloc_workqueue("proc_hybridswap_write",
-							  WQ_CPU_INTENSIVE, 0);
+							  WQ_CPU_INTENSIVE | WQ_PERCPU, 0);
 	if (unlikely(!hybridswap_proc_write_workqueue)) {
 		destroy_workqueue(hybridswap_proc_read_workqueue);
 

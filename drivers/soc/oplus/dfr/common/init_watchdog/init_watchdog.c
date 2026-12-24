@@ -5,7 +5,7 @@
 #include <linux/types.h>
 #include <linux/string.h>      /* for strncmp */
 #include <linux/workqueue.h>   /* for struct work_struct, INIT_WORK, schedule_work, cancel_work_sync etc */
-#include <linux/timer.h>       /* for struct timer_list, timer_setup, mod_timer, del_timer etc */
+#include <linux/timer.h>       /* for struct timer_list, timer_setup, mod_timer, timer_delete etc */
 #include <linux/signal_types.h> /* for struct kernel_siginfo */
 #include <linux/sched/signal.h> /* for send_sig_info */
 #include <linux/sched.h>       /* for struct task_struct, find_task_by_vpid, PF_FROZEN, TASK_UNINTERRUPTIBLE etc */
@@ -369,7 +369,7 @@ proc_create_err:
 
 static void __exit init_watchdog_exit(void)
 {
-	del_timer_sync(&g_init_watchdog_data->timer);
+	timer_delete_sync(&g_init_watchdog_data->timer);
 	cancel_work_sync(&g_init_watchdog_data->work);
 	remove_proc_entry("oplus_init_watchdog", NULL);
 	kfree(g_init_watchdog_data);

@@ -12,6 +12,18 @@
 #include <linux/device.h>
 #include <linux/memcontrol.h>
 
+/* The reclaim interface of mm/internal.h, whose name clashes with this header */
+#ifndef MAX_SWAPPINESS
+#define MEMCG_RECLAIM_MAY_SWAP (1 << 1)
+#define MEMCG_RECLAIM_PROACTIVE (1 << 2)
+#define MAX_SWAPPINESS 200
+unsigned long try_to_free_mem_cgroup_pages(struct mem_cgroup *memcg,
+					   unsigned long nr_pages,
+					   gfp_t gfp_mask,
+					   unsigned int reclaim_options,
+					   int *swappiness);
+#endif
+
 #define EXTENT_SHIFT        15
 #define EXTENT_SIZE         (1UL << EXTENT_SHIFT)
 #define EXTENT_PG_CNT		(EXTENT_SIZE >> PAGE_SHIFT)

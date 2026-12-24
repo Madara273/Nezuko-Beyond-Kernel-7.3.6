@@ -5,6 +5,8 @@
 #include <linux/sched.h>
 #include <linux/ioprio.h>
 #include <linux/blk-mq.h>
+#include <linux/fsverity.h>
+#include <linux/kprobes.h>
 #include <linux/sa_common.h>
 
 #include <trace/hooks/wqlockup.h>
@@ -20,19 +22,8 @@ static struct workqueue_attrs *ux_wq_attrs_kblockd;
 static struct workqueue_struct *oplus_kblockd_workqueue;
 static struct workqueue_struct *oplus_fsverity_read_workqueue;
 
-/* ---------fsverity_enqueue_verify_work--------- */
-
-static int handler_fsverity_work(struct kprobe *p, struct pt_regs *regs)
-{
-	regs->regs[1] = (u64)oplus_fsverity_read_workqueue;
-	return 0;
-}
-
-static struct kprobe oplus_fsverity_enqueue_verify_work_kp = {
-	.symbol_name = "fsverity_enqueue_verify_work",
-	.offset = 0x1c,
-	.pre_handler = handler_fsverity_work,
-};
+/* the workqueue that fs-verity used before */
+static struct workqueue_struct *orig_fsverity_read_workqueue;
 
 struct config_wq_flags {
 	char *target_str;
@@ -80,7 +71,7 @@ static int handler_alloc_workqueue_pre(struct kprobe *p, struct pt_regs *regs)
 }
 
 static struct kprobe oplus_alloc_workqueue_kp = {
-    .symbol_name = "alloc_workqueue",
+    .symbol_name = "alloc_workqueue_noprof",
     .pre_handler = handler_alloc_workqueue_pre,
 };
 
@@ -250,17 +241,11 @@ static int __init oplus_wq_hook_init(void)
 		goto err_free_wq;
 	}
 
-	/* kprobe register */
-	err = register_kprobe(&oplus_fsverity_enqueue_verify_work_kp);
-	if (err < 0) {
-		printk(KERN_ERR "register_kprobe fsverity_enqueue_verify_work failed, returned %d\n", err);
-		goto err_free_fsverity_wq;
-	}
+	orig_fsverity_read_workqueue =
+		fsverity_replace_read_workqueue(oplus_fsverity_read_workqueue);
 
-	return err;
+	return 0;
 
-err_free_fsverity_wq:
-	destroy_workqueue(oplus_fsverity_read_workqueue);
 err_free_wq:
 	destroy_workqueue(oplus_kblockd_workqueue);
 err_free_kblockd_attrs:
@@ -274,7 +259,7 @@ out:
 
 static void __exit oplus_wq_hook_exit(void)
 {
-	unregister_kprobe(&oplus_fsverity_enqueue_verify_work_kp);
+	fsverity_replace_read_workqueue(orig_fsverity_read_workqueue);
 	destroy_workqueue(oplus_fsverity_read_workqueue);
 	destroy_workqueue(oplus_kblockd_workqueue);
 	wq_uninstall_tracepoints();

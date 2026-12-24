@@ -128,8 +128,8 @@ void send_black_screen_dcs_msg(void)
 
 static void delete_timer_black(char *reason, bool cancel)
 {
-	del_timer(&g_bright_data.timer);
-	del_timer(&g_black_data.timer);
+	timer_delete(&g_bright_data.timer);
+	timer_delete(&g_black_data.timer);
 
 	if (cancel && g_black_data.error_count != 0) {
 		g_black_data.error_count = 0;
@@ -297,7 +297,7 @@ static void black_error_happen_work(struct work_struct *work)
 
 static void black_timer_func(struct timer_list *t)
 {
-	struct pwrkey_monitor_data *p = from_timer(p, t, timer);
+	struct pwrkey_monitor_data *p = timer_container_of(p, t, timer);
 
 	BLACK_DEBUG_PRINTK("black_timer_func is called\n");
 
@@ -337,8 +337,8 @@ static void black_fb_notifier_callback(enum panel_event_notifier_tag tag,
 		g_black_data.blank = THEIA_PANEL_UNBLANK_VALUE;
 		if (g_black_data.status != BLACK_STATUS_CHECK_DEBUG) {
 			delete_timer_black("FINISH_FB", true);
-			del_timer(&g_recovery_data.timer);
-			BLACK_DEBUG_PRINTK("black_fb_notifier_callback: del_timer g_recovery_data del in qcom\n");
+			timer_delete(&g_recovery_data.timer);
+			BLACK_DEBUG_PRINTK("black_fb_notifier_callback: timer_delete g_recovery_data del in qcom\n");
 			BLACK_DEBUG_PRINTK("black_fb_notifier_callback: del timer, status:%d, blank:%d\n",
 				g_black_data.status, g_black_data.blank);
 		} else {
@@ -360,8 +360,8 @@ static int black_fb_notifier_callback(struct notifier_block *self,
 		if (g_black_data.status != BLACK_STATUS_CHECK_DEBUG) {
 			if (g_black_data.blank == THEIA_PANEL_UNBLANK_VALUE) {
 				delete_timer_black("FINISH_FB", true);
-				del_timer(&g_recovery_data.timer);
-				BLACK_DEBUG_PRINTK("black_fb_notifier_callback: del_timer g_recovery_data del in mtk\n");
+				timer_delete(&g_recovery_data.timer);
+				BLACK_DEBUG_PRINTK("black_fb_notifier_callback: timer_delete g_recovery_data del in mtk\n");
 				BLACK_DEBUG_PRINTK("black_fb_notifier_callback: del timer, status:%d, blank:%d\n",
 					g_black_data.status, g_black_data.blank);
 			}
@@ -386,8 +386,8 @@ static int black_fb_notifier_sub_callback(struct notifier_block *self,
 		if (g_black_data.status != BLACK_STATUS_CHECK_DEBUG) {
 			if (g_black_data.blank == THEIA_PANEL_UNBLANK_VALUE) {
 				delete_timer_black("FINISH_FB", true);
-				del_timer(&g_recovery_data.timer);
-				BLACK_DEBUG_PRINTK("black_fb_notifier_sub_callback: del_timer g_recovery_data del in mtk\n");
+				timer_delete(&g_recovery_data.timer);
+				BLACK_DEBUG_PRINTK("black_fb_notifier_sub_callback: timer_delete g_recovery_data del in mtk\n");
 				BLACK_DEBUG_PRINTK("black_fb_notifier_sub_callback: del timer, status:%d, blank:%d\n",
 					g_black_data.status, g_black_data.blank);
 			}

@@ -499,7 +499,7 @@ static inline int migrate_degrades_locality(struct task_struct *p,
 }
 #endif
 
-const_debug unsigned int sysctl_sched_migration_cost	= 500000UL;
+__read_mostly unsigned int sysctl_sched_migration_cost	= 500000UL;
 
 /*
  * Is this task likely cache-hot:
@@ -562,6 +562,8 @@ enum KTHREAD_BITS {
 struct kthread {
 	unsigned long flags;
 	unsigned int cpu;
+	unsigned int node;
+	int started;
 	int result;
 	int (*threadfn)(void *);
 	void *data;
@@ -572,6 +574,9 @@ struct kthread {
 #endif
 	/* To store the full name if task comm is truncated. */
 	char *full_name;
+	struct task_struct *task;
+	struct list_head affinity_node;
+	struct cpumask *preferred_affinity;
 };
 
 /*
@@ -3483,7 +3488,7 @@ static bool oplus_newidle_balance_pull_runnable_for_pipeline(
 	struct task_struct *p;
 	struct task_struct *pull_me = NULL;
 
-	if (prime_rq->cfs.h_nr_running <= 1)
+	if (prime_rq->cfs.h_nr_queued <= 1)
 		return false;
 
 	if (ux_cputopo.cls_nr <= 2)
@@ -3644,13 +3649,13 @@ out:
 	 * the runnable state and will not get a chance to run for a
 	 * long time.
 	 */
-	if (this_rq->cfs.h_nr_running && !*pulled_task)
+	if (this_rq->cfs.h_nr_queued && !*pulled_task)
 		*pulled_task = 1;
 
 	/*
 	 * Is there a task of a high priority class?
 	 */
-	if (this_rq->nr_running != this_rq->cfs.h_nr_running)
+	if (this_rq->nr_running != this_rq->cfs.h_nr_queued)
 		*pulled_task = -1;
 
 	if (*pulled_task)
@@ -3706,9 +3711,9 @@ out:
 
 #ifdef DEBUG_LB_NEWIDLE_HIT
 	trace_printk("DEBUG_LB_NEWIDLE_HIT[%d]: cpu=%d, pulled_task=%d, "
-		"done=%d, nr_running=%d, h_nr_running=%d\n",
+		"done=%d, nr_running=%d, h_nr_queued=%d\n",
 		__LINE__, this_cpu, *pulled_task, *done,
-		this_rq->nr_running, this_rq->cfs.h_nr_running);
+		this_rq->nr_running, this_rq->cfs.h_nr_queued);
 #endif
 
 	return ret;
@@ -3857,11 +3862,11 @@ bool __oplus_newidle_balance(void *data, struct rq *this_rq,
 	is_migration = !strncmp(this_rq->curr->comm, "migration/", 10);
 
 	trace_printk("DEBUG_LB_NEWIDLE_HIT[%d]: cpu=%d, current=%s$%d, "
-			"nr_running=%d, h_nr_running=%d, high_prio=%d "
+			"nr_running=%d, h_nr_queued=%d, high_prio=%d "
 			"is_migration=%d\n",
 		__LINE__, this_cpu, this_rq->curr->comm, this_rq->curr->pid,
-		this_rq->nr_running, this_rq->cfs.h_nr_running,
-		this_rq->nr_running != this_rq->cfs.h_nr_running,
+		this_rq->nr_running, this_rq->cfs.h_nr_queued,
+		this_rq->nr_running != this_rq->cfs.h_nr_queued,
 		is_migration);
 
 	oplus_loadbalance_systrace_print(OPLUS_LB_SYSTRACE_PID,
@@ -3975,7 +3980,7 @@ void show_trackme_stats(void)
 			"running=%llu, runnable=%llu, thres=%d-%d, "
 			"max_running_time=%llu, max_runnable_time=%llu, "
 			"curr=%s$%d, is_idle=%d, preempt=%d, tif=%d, "
-			"nr_running=%d, h_nr_running=%d\n",
+			"nr_running=%d, h_nr_queued=%d\n",
 			i, tsk->comm, tsk->pid,
 			tsk->__state, tsk->on_cpu, tsk->on_rq,
 			running_time, runnable_time,
@@ -3985,7 +3990,7 @@ void show_trackme_stats(void)
 			tk_array[i].max_runnable_time,
 			curr->comm, curr->pid, is_idle, preempt,
 			test_ti_thread_flag(task_thread_info(curr), TIF_NEED_RESCHED),
-			rq->nr_running, rq->cfs.h_nr_running);
+			rq->nr_running, rq->cfs.h_nr_queued);
 
 		/*
 		 * No log if the task is in the running/runnable state
@@ -4590,12 +4595,12 @@ static void ut_dump_cpu_state(void)
 
 		trace_printk("DEBUG_LB_TEST[%d]: cpu=%d, name=%s, desc=%s,"
 				" exit_latency=%dus, online=%d, active=%d, idle=%d,"
-				" available_idle=%d, nr_running=%d, h_nr_running=%d\n",
+				" available_idle=%d, nr_running=%d, h_nr_queued=%d\n",
 			__LINE__, i,
 			idle?idle->name:"NULL", idle?idle->desc:"NULL",
 			idle?idle->exit_latency:0, cpu_online(i), cpu_active(i),
 			oplus_idle_cpu(i), available_idle_cpu(i),
-			cpu_rq(i)->nr_running, cpu_rq(i)->cfs.h_nr_running);
+			cpu_rq(i)->nr_running, cpu_rq(i)->cfs.h_nr_queued);
 
 		cpuidle_exit_latency_systrace(i, idle?idle->exit_latency:0);
 	}

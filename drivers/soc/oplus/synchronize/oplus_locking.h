@@ -65,6 +65,7 @@ struct rwsem_waiter {
 	enum rwsem_waiter_type type;
 	unsigned long timeout;
 	bool handoff_set;
+	bool donor_wakeup;
 };
 
 #define LK_MUTEX_ENABLE (1 << 0)

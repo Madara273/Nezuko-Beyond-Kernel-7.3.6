@@ -125,7 +125,7 @@ static void update_irq_counter(void)
 	unsigned int all_count = 0;
 	unsigned int irq_count = 0;
 
-	BUG_ON(nr_irqs > MAX_IRQ_NO);
+	BUG_ON(irq_get_nr_irqs() > MAX_IRQ_NO);
 
 	if (!o_irq_counter.irqs_delta || !o_irq_counter.irqs_last) {
                 printk(KERN_ERR "irqs_delta or irqs_last null!\n");

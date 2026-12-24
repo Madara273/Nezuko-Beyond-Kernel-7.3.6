@@ -242,7 +242,7 @@ void __process_cfbt_timeout(struct timer_list *t)
 	if (!t)
 		return;
 
-	timer_data = from_timer(timer_data, t, timer);
+	timer_data = timer_container_of(timer_data, t, timer);
 	if (!timer_data)
 		return;
 

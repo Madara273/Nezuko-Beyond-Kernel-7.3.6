@@ -11,6 +11,7 @@
 #include <linux/jhash.h>
 #include <linux/version.h>
 #include <linux/swap.h>
+#include <linux/vmalloc.h>
 #include <linux/sched.h>
 #include <linux/proc_fs.h>
 #include <trace/hooks/mm.h>
@@ -220,5 +221,5 @@ module_exit(memleak_detect_exit);
 
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("kmalloc vmalloc memleak debugging feature");
-MODULE_IMPORT_NS(MINIDUMP);
+MODULE_IMPORT_NS("MINIDUMP");
 #endif /* _SLUB_TRACK_ */

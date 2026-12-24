@@ -4439,8 +4439,8 @@ int register_common_touch_device(struct touchpanel_data *pdata)
 		if (ret < 0)
 			TP_BOOT_INFO(ts->tp_index, "init get channels failed\n");
 		else {
-			hrtimer_init(&ts->temp_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-			ts->temp_timer.function = ts_get_temperature_timeout;
+			hrtimer_setup(&ts->temp_timer, ts_get_temperature_timeout, CLOCK_MONOTONIC,
+				      HRTIMER_MODE_REL);
 			INIT_WORK(&ts->get_temperature_work, tp_get_temperature_work);
 			hrtimer_start(&ts->temp_timer, ktime_set(15, 0), HRTIMER_MODE_REL);
 		}
@@ -5918,3 +5918,4 @@ static void lcd_tp_refresh_work(struct work_struct *work)
 }
 MODULE_DESCRIPTION("Touchscreen common Driver");
 MODULE_LICENSE("GPL");
+MODULE_IMPORT_NS("IIO_CONSUMER");

@@ -105,7 +105,7 @@ static int oplus_check_execveat_perm(void)
 	char *absolute_path_buf = NULL;
 	char *absolute_path = NULL;
 	int need_block = 0;
-	struct path *p_f_path = &(current->mm->exe_file->f_path);
+	const struct path *p_f_path = &(current->mm->exe_file->f_path);
 
 	if (p_f_path == NULL)
 		goto out_ret;

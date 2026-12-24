@@ -170,7 +170,7 @@ static void init_clear_lock_hold_timer(void)
 
 static void exit_clear_lock_hold_timer(void)
 {
-	del_timer_sync(&clh_timer);
+	timer_delete_sync(&clh_timer);
 }
 
 static void stats_cs_duration(int type, u64 duration)
@@ -452,11 +452,13 @@ static void record_waiters_cnts(void *lock, int type)
 	switch (type) {
 	case MUTEX:
 		mlock = (struct mutex*)lock;
-		atomic_set(&cnt, walk_list_for_elem_nums(&mlock->wait_list));
+		atomic_set(&cnt, (mlock->first_waiter ?
+			walk_list_for_elem_nums(&mlock->first_waiter->list) + 1 : 0));
 		break;
 	case RWSEM:
 		rwsem = (struct rw_semaphore *)lock;
-		atomic_set(&cnt, walk_list_for_elem_nums(&rwsem->wait_list));
+		atomic_set(&cnt, (rwsem->first_waiter ?
+			walk_list_for_elem_nums(&rwsem->first_waiter->list) + 1 : 0));
 		break;
 	case RTMUTEX:
 		rtlock = (struct rt_mutex_base *)lock;
@@ -497,10 +499,9 @@ void rwsem_read_wait_handler(void * unused, struct rw_semaphore *sem)
 	atomic64_inc(&wait_cnt[RWSEM]);
 
 	/* Wait list nums stats. */
-	raw_spin_lock(&sem->wait_lock);
+	raw_spin_lock_irq(&sem->wait_lock);
 	record_waiters_cnts(sem, RWSEM);
-	// walk_list_for_elem_nums(&sem->wait_list);
-	raw_spin_unlock(&sem->wait_lock);
+	raw_spin_unlock_irq(&sem->wait_lock);
 }
 
 void rwsem_write_wait_handler(void * unused, struct rw_semaphore *sem)

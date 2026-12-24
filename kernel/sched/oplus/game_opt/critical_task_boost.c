@@ -730,12 +730,12 @@ void hrtimer_boost_init(void)
     proc_create_data("ct_enable", 0664, critical_heavy_boost_dir, &ct_enable_proc_ops, NULL);
     proc_create_data("expire_time_percentage", 0664, critical_heavy_boost_dir, &expire_time_percentage_proc_ops, NULL);
     proc_create_data("critical_task_name", 0664, critical_heavy_boost_dir, &critical_task_name_proc_ops, NULL);
-    hrtimer_init(&critical_task_long_stage_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    critical_task_long_stage_hrtimer.function = long_stage_callback_task;
-    hrtimer_init(&critical_task_cancel_boost_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    critical_task_cancel_boost_hrtimer.function = cancel_boost_callback_task;
-    hrtimer_init(&critical_task_slide_window_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-    critical_task_slide_window_hrtimer.function = slide_window_callback_task;
+    hrtimer_setup(&critical_task_long_stage_hrtimer, long_stage_callback_task, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+
+    hrtimer_setup(&critical_task_cancel_boost_hrtimer, cancel_boost_callback_task, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+
+    hrtimer_setup(&critical_task_slide_window_hrtimer, slide_window_callback_task, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+
     register_critical_task_vendor_hooks();
     atomic_set(&ct_initialized_status, true);
     return;

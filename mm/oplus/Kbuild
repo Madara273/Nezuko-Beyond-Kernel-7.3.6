@@ -70,10 +70,10 @@ canoe_oplus_bsp_memleak_detect_cflags := -I$(srctree)/mm/oplus -I$(srctree)/driv
 	-I$(srctree)/drivers/soc/qcom -I$(srctree)/drivers/remoteproc -I$(srctree)/kernel/sched -I$(srctree)/kernel -I$(srctree)
 
 obj-$(CONFIG_CANOE_OPLUS_BSP_MEMLEAK_DETECT) += oplus_bsp_memleak_detect.o
-oplus_bsp_memleak_detect-y := memleak_detect/memleak_debug_stackdepot.o memleak_detect/slub_track.o memleak_detect/vmalloc_track.o
-CFLAGS_memleak_detect/memleak_debug_stackdepot.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
-CFLAGS_memleak_detect/slub_track.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
-CFLAGS_memleak_detect/vmalloc_track.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
+# The full tracker clones the kmalloc caches and copies the inside of SLUB 6.12
+oplus_bsp_memleak_detect-y := memleak_detect/slub_track_simple.o memleak_detect/vmalloc_track_simple.o
+CFLAGS_memleak_detect/slub_track_simple.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
+CFLAGS_memleak_detect/vmalloc_track_simple.o += $(canoe_oplus_bsp_memleak_detect_cflags) -I$(srctree)/mm/oplus/memleak_detect
 
 canoe_oplus_bsp_mglru_opt_cflags := -I$(srctree)/mm/oplus -I$(srctree)/drivers/dma-buf/heaps/aizerofs -I$(srctree)/mm/oplus/gloom -I$(srctree)/drivers/block/zram/oplus/hybridswap -I$(srctree)/drivers/block/zram/oplus \
 	-I$(srctree)/drivers/block/zram/oplus/lz4k -I$(srctree)/drivers/block/zram/oplus/zstd/common -I$(srctree)/drivers/block/zram/oplus/zstd/compress -I$(srctree)/drivers/block/zram/oplus/zstd/decompress -I$(srctree)/drivers/block/zram/oplus/zstd \

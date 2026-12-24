@@ -37,12 +37,9 @@
 #define RWSEM_FLAG_WAITERS	(1UL << 1)
 #define RWSEM_FLAG_HANDOFF	(1UL << 2)
 
-#define rwsem_first_waiter(sem) \
-	list_first_entry(&sem->wait_list, struct rwsem_waiter, list)
-
 unsigned long long notrace sched_clock(void);
 
-static inline struct task_struct *rwsem_owner(struct rw_semaphore *sem)
+static inline struct task_struct *oplus_rwsem_owner(struct rw_semaphore *sem)
 {
 	return (struct task_struct *)
 		(atomic_long_read(&sem->owner) & ~RWSEM_OWNER_FLAGS_MASK);
@@ -53,7 +50,7 @@ static inline bool rwsem_test_oflags(struct rw_semaphore *sem, long flags)
 	return atomic_long_read(&sem->owner) & flags;
 }
 
-static inline bool is_rwsem_reader_owned(struct rw_semaphore *sem)
+static inline bool oplus_rwsem_reader_owned(struct rw_semaphore *sem)
 {
 #if IS_ENABLED(CONFIG_DEBUG_RWSEMS)
 	/*
@@ -80,35 +77,32 @@ rwsem_owner_flags(struct rw_semaphore *sem, unsigned long *pflags)
 	return (struct task_struct *)(owner & ~RWSEM_OWNER_FLAGS_MASK);
 }
 
-static bool rwsem_list_add_ux(struct list_head *entry, struct list_head *head)
+/*
+ * Queue a ux writer before the first normal task, the waiters form a ring.
+ * @keep_first: the lock was promised to the first waiter, stay behind it.
+ */
+static void rwsem_list_add_ux(struct rw_semaphore *sem,
+			      struct rwsem_waiter *ux_waiter, bool keep_first)
 {
-	struct list_head *pos = NULL;
-	struct list_head *n = NULL;
-	struct rwsem_waiter *waiter = NULL;
-	struct rwsem_waiter *ux_waiter = NULL;
-	struct task_struct *task;
+	struct rwsem_waiter *first = sem->first_waiter;
+	struct rwsem_waiter *pos = first;
 
-	if (!entry || !head)
-		return false;
+	do {
+		if (pos == first && keep_first)
+			goto next;
 
-	ux_waiter = (struct rwsem_waiter *)list_entry(entry, struct rwsem_waiter, list);
-
-	list_for_each_safe(pos, n, head) {
-		waiter = (struct rwsem_waiter *)list_entry(pos, struct rwsem_waiter, list);
-
-		task = waiter->task;
-		if (!task)
-			continue;
-
-		if (waiter->task->prio > MAX_RT_PRIO && !test_task_ux(waiter->task)) {
-			list_add(entry, waiter->list.prev);
-			ux_waiter->timeout = waiter->timeout;
-			return true;
+		if (pos->task && pos->task->prio > MAX_RT_PRIO && !test_task_ux(pos->task)) {
+			list_add_tail(&ux_waiter->list, &pos->list);
+			ux_waiter->timeout = pos->timeout;
+			if (pos == first)
+				sem->first_waiter = ux_waiter;
+			return;
 		}
-	}
+next:
+		pos = list_next_entry(pos, list);
+	} while (pos != first);
 
-	list_add_tail(entry, head);
-	return true;
+	list_add_tail(&ux_waiter->list, &first->list);
 }
 
 static void rwsem_set_inherit_ux(struct rw_semaphore *sem)
@@ -119,7 +113,7 @@ static void rwsem_set_inherit_ux(struct rw_semaphore *sem)
 	unsigned long flags = 0;
 	struct task_struct *owner = NULL;
 
-	if (is_rwsem_reader_owned(sem))
+	if (oplus_rwsem_reader_owned(sem))
 		return;
 	owner = rwsem_owner_flags(sem, &flags);
 
@@ -148,78 +142,6 @@ static void rwsem_unset_inherit_ux(struct rw_semaphore *sem)
 		unset_inherit_ux(current, INHERIT_UX_RWSEM);
 }
 
-#ifdef RWSEM_DEBUG
-static unsigned long list_count(struct list_head *list)
-{
-	struct list_head *pos;
-	unsigned long count = 0;
-
-	list_for_each(pos, list)
-		count++;
-
-	return count;
-}
-
-void pre_dump_waitlist(struct rwsem_waiter *curr, struct rw_semaphore *sem)
-{
-	struct rwsem_waiter *waiter, *tmp;
-	struct task_struct *task;
-	int id = 0;
-
-	if (!curr || !sem)
-		return;
-
-	if (!test_task_ux(curr->task))
-		return;
-
-	task = curr->task;
-	lk_err("DBG_RWSEM [%s$%d]: [X] [%s] [%s]: task=%s, pid=%d, tgid=%d, prio=%d, timeout=%lu, handoff=%d, empty=%d, count=%lu\n",
-		__func__, __LINE__,
-		(curr->type == RWSEM_WAITING_FOR_READ) ? "R" : "W",
-		test_task_ux(task) ? "Y" : "N",
-		task->comm, task->pid, task->tgid, task->prio, curr->timeout,
-		atomic_long_read(&sem->count) & RWSEM_FLAG_HANDOFF,
-		list_empty(&sem->wait_list), list_count(&sem->wait_list));
-
-	list_for_each_entry_safe(waiter, tmp, &sem->wait_list, list) {
-		task = waiter->task;
-		if (!task)
-			continue;
-
-		lk_err("DBG_RWSEM [%s$%d]: [%d] [%s] [%s]: task=%s, pid=%d, tgid=%d, prio=%d, timeout=%lu\n",
-			__func__, __LINE__, id++,
-			(waiter->type == RWSEM_WAITING_FOR_READ) ? "R" : "W",
-			test_task_ux(task) ? "Y" : "N",
-			task->comm, task->pid, task->tgid, task->prio, waiter->timeout);
-	}
-}
-
-void post_dump_waitlist(struct rwsem_waiter *curr, struct rw_semaphore *sem)
-{
-	struct rwsem_waiter *waiter, *tmp;
-	struct task_struct *task;
-	int id = 0;
-
-	if (!curr || !sem)
-		return;
-
-	if (!test_task_ux(curr->task))
-		return;
-
-	list_for_each_entry_safe(waiter, tmp, &sem->wait_list, list) {
-		task = waiter->task;
-		if (!task)
-			continue;
-
-		lk_err("DBG_RWSEM [%s$%d]: [%d] [%s] [%s]: task=%s, pid=%d, tgid=%d, prio=%d, timeout=%lu\n",
-			__func__, __LINE__, id++,
-			(waiter->type == RWSEM_WAITING_FOR_READ) ? "R" : "W",
-			test_task_ux(task) ? "Y" : "N",
-			task->comm, task->pid, task->tgid, task->prio, waiter->timeout);
-	}
-}
-#endif
-
 /* timeout is 5s */
 #define WAIT_TIMEOUT		5000
 
@@ -238,7 +160,7 @@ inline bool test_wait_timeout(struct rw_semaphore *sem)
 	if (!(count & RWSEM_FLAG_WAITERS))
 		return false;
 
-	waiter = rwsem_first_waiter(sem);
+	waiter = sem->first_waiter;
 	if (!waiter)
 		return false;
 
@@ -266,13 +188,12 @@ inline bool test_wait_timeout(struct rw_semaphore *sem)
 static void __android_vh_alter_rwsem_list_add_handler(struct rwsem_waiter *waiter,
 			struct rw_semaphore *sem, bool *already_on_list)
 {
-	bool ret = false;
 	bool handoff_set = false;
 
 	if (unlikely(!locking_opt_enable(LK_RWSEM_ENABLE)))
 		return;
 
-	if (!waiter || !sem)
+	if (!waiter || !sem || !sem->first_waiter)
 		return;
 
 	/*
@@ -288,34 +209,16 @@ static void __android_vh_alter_rwsem_list_add_handler(struct rwsem_waiter *waite
 	if (test_wait_timeout(sem))
 		return;
 
-#ifdef RWSEM_DEBUG
-	pre_dump_waitlist(waiter, sem);
-#endif
-
 	/* See if the semaphore set a handoff bit. */
 	if (atomic_long_read(&sem->count) & RWSEM_FLAG_HANDOFF)
 		handoff_set = true;
 
 	/* See if the first_waiter set a handoff bit. */
-	if (!handoff_set && !list_empty(&sem->wait_list)) {
-		struct rwsem_waiter *first_waiter;
+	if (!handoff_set)
+		handoff_set = sem->first_waiter->handoff_set;
 
-		first_waiter = rwsem_first_waiter(sem);
-		handoff_set = first_waiter->handoff_set;
-	}
-
-	if (handoff_set) {
-		ret = rwsem_list_add_ux(&waiter->list, sem->wait_list.next);
-	} else {
-		ret = rwsem_list_add_ux(&waiter->list, &sem->wait_list);
-	}
-
-#ifdef RWSEM_DEBUG
-	post_dump_waitlist(waiter, sem);
-#endif
-
-	if (ret)
-		*already_on_list = true;
+	rwsem_list_add_ux(sem, waiter, handoff_set);
+	*already_on_list = true;
 }
 
 #ifndef CONFIG_OPLUS_SYSTEM_KERNEL_QCOM
@@ -372,12 +275,16 @@ static void android_vh_alter_rwsem_list_add_handler(void *unused, struct rwsem_w
 	if (likely(locking_opt_enable(LK_RWSEM_ENABLE)))
 		__android_vh_alter_rwsem_list_add_handler(waiter, sem, already_on_list);
 #endif
+}
 
 #ifdef CONFIG_OPLUS_LOCKING_OSQ
+/* the hook above is not called for the first waiter */
+static void android_vh_rwsem_wait_start_handler(void *unused, struct rw_semaphore *sem)
+{
 	if (likely(locking_opt_enable(LK_OSQ_ENABLE)))
 		rwsem_update_ux_cnt_when_add(sem);
-#endif
 }
+#endif
 
 static void android_vh_rwsem_wake_handler(void *unused, struct rw_semaphore *sem)
 {
@@ -505,6 +412,8 @@ void register_rwsem_vendor_hooks(void)
 	register_trace_android_vh_rwsem_opt_spin_start(android_vh_rwsem_opt_spin_start_handler, NULL);
 	register_trace_android_vh_rwsem_opt_spin_finish(android_vh_rwsem_opt_spin_finish_handler, NULL);
 	register_trace_android_vh_rwsem_can_spin_on_owner(android_vh_rwsem_can_spin_on_owner_handler, NULL);
+	register_trace_android_vh_rwsem_read_wait_start(android_vh_rwsem_wait_start_handler, NULL);
+	register_trace_android_vh_rwsem_write_wait_start(android_vh_rwsem_wait_start_handler, NULL);
 #endif
 	register_trace_android_vh_rwsem_read_wait_finish(android_vh_rwsem_read_wait_finish_handler, NULL);
 	register_trace_android_vh_rwsem_write_wait_finish(android_vh_rwsem_write_wait_finish_handler, NULL);
@@ -519,6 +428,8 @@ void unregister_rwsem_vendor_hooks(void)
 	unregister_trace_android_vh_rwsem_opt_spin_start(android_vh_rwsem_opt_spin_start_handler, NULL);
 	unregister_trace_android_vh_rwsem_opt_spin_finish(android_vh_rwsem_opt_spin_finish_handler, NULL);
 	unregister_trace_android_vh_rwsem_can_spin_on_owner(android_vh_rwsem_can_spin_on_owner_handler, NULL);
+	unregister_trace_android_vh_rwsem_read_wait_start(android_vh_rwsem_wait_start_handler, NULL);
+	unregister_trace_android_vh_rwsem_write_wait_start(android_vh_rwsem_wait_start_handler, NULL);
 #endif
 	unregister_trace_android_vh_rwsem_read_wait_finish(android_vh_rwsem_read_wait_finish_handler, NULL);
 	unregister_trace_android_vh_rwsem_write_wait_finish(android_vh_rwsem_write_wait_finish_handler, NULL);

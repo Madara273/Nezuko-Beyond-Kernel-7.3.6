@@ -23,14 +23,6 @@ extern unsigned int hmbird_bpf_log_level;
 #ifdef CONFIG_OPLUS_SYSTEM_KERNEL_MTK
 extern int (*addr_get_vip_task_prio)(struct task_struct *p);
 #endif
-struct scx_dispatch_q *(*addr_find_user_dsq)(u64 dsq_id);
-LOOKUP_KERNEL_SYMBOL(find_user_dsq);
-
-static int hmbird_II_lookup_symbols(void)
-{
-	return lookup_find_user_dsq();
-}
-
 __bpf_kfunc_start_defs();
 
 __bpf_kfunc unsigned int hb_bpf_hmbird_bpf_log_level(void)
@@ -147,9 +139,9 @@ __bpf_kfunc int hb_bpf_scx_enabled(void)
 	return atomic_read(&__hb_ops_enabled);
 }
 
-__bpf_kfunc __nocfi struct scx_dispatch_q *hb_bpf_find_user_dsq(u64 dsq_id)
+__bpf_kfunc struct scx_dispatch_q *hb_bpf_find_user_dsq(u64 dsq_id)
 {
-	return addr_find_user_dsq(dsq_id);
+	return scx_root_find_user_dsq(dsq_id);
 }
 
 __bpf_kfunc struct task_struct *hb_bpf_dsq_next_task(struct scx_dispatch_q *dsq, struct task_struct *cur)
@@ -400,7 +392,6 @@ static const struct btf_kfunc_id_set hmbird_kfunc_set_any = {
 
 void pre_hmbird_kfunc_register(void)
 {
-	hmbird_II_lookup_symbols();
 }
 
 void hmbird_kfunc_register(void)

@@ -37,7 +37,6 @@ typedef int (*disable_kprobe_t)(struct kprobe *kp);
 static enable_kprobe_t   enable_kprobe_sym  = NULL;
 static disable_kprobe_t  disable_kprobe_sym = NULL;
 
-//typedef enum alarmtimer_restart (*timerfd_alarmproc_t)(struct alarm *alarm, ktime_t now);
 static timerfd_alarmproc_t timerfd_alarmproc_sym = NULL;
 
 static struct tracepoints_table *intrest_tracepoints_table;
@@ -264,14 +263,15 @@ void find_and_register_tracepoint_probe(struct tracepoints_table *tp_table, unsi
 
 	for (i = 0; i < array_size; i++) {
 		tpt = &intrest_tracepoints_table[i];
-		if (tpt->tp) {
+		if (tpt->tp && !tpt->registered) {
 			pr_debug("[oplus_power_hook] register %s tracepoint function %ps\n",
 					tpt->name, tpt->func);
 			ret = tracepoint_probe_register(tpt->tp, tpt->func,  NULL);
 			if (ret) {
-				pr_info("[oplus_power_hook] couldn't activate tracepoint %pf\n",
+				pr_info("[oplus_power_hook] couldn't activate tracepoint %ps\n",
 										tpt->func);
 				tracepoint_cleanup(i);
+				return;
 			}
 			tpt->registered = true;
 		}
@@ -284,7 +284,7 @@ void unregister_tracepoint_probe(struct tracepoints_table *tp_table, unsigned in
 	struct tracepoints_table *tpt;
 
 	for (i = 0; i < array_size; i++) {
-		tpt = &intrest_tracepoints_table[i];
+		tpt = &tp_table[i];
 		if (tpt->registered) {
 			tracepoint_probe_unregister(tpt->tp, tpt->func, NULL);
 			tpt->registered = false;

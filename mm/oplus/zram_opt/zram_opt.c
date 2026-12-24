@@ -133,7 +133,7 @@ static void mem_cgroup_flush_kswapd(void *data, unsigned long *nr_reclaimed)
 	do_mem_cgroup_flush();
 }
 
-static void mem_cgroup_flush_reclaim(void *data, int order, gfp_t gfp_mask, nodemask_t *nodemask,
+static void mem_cgroup_flush_reclaim(void *data, int order, gfp_t gfp_mask, const nodemask_t *nodemask,
 				unsigned long *progress, bool *skip)
 {
 	do_mem_cgroup_flush();

@@ -647,10 +647,10 @@ static struct sock *rsv_dns_sock(struct sk_buff *skb, bool v6, bool uplink)
 	if (v6)
 		return __udp6_lib_lookup(net, &ipv6_hdr(skb)->saddr, uh->source,
 					 &ipv6_hdr(skb)->daddr, uh->dest, inet6_iif(skb),
-					 0, &udp_table, skb);
+					 0, skb);
 	return __udp4_lib_lookup(net, ip_hdr(skb)->saddr, uh->source,
 				 ip_hdr(skb)->daddr, uh->dest, inet_iif(skb), 0,
-				 &udp_table, skb);
+				 skb);
 }
 
 static bool rsv_dns_check(struct sk_buff *skb, bool v6, bool uplink)

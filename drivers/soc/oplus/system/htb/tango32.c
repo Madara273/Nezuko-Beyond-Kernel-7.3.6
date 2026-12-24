@@ -273,10 +273,10 @@ tango32_compat_set_robust_list(struct tango32_compat_robust_list __user *argp)
 	if (copy_from_user(&args, argp, sizeof(args)))
 		return -EFAULT;
 
-	if (args.len != sizeof(*current->compat_robust_list))
+	if (args.len != sizeof(*current->futex.compat_robust_list))
 		return -EINVAL;
 
-	current->compat_robust_list = compat_ptr(args.head);
+	current->futex.compat_robust_list = compat_ptr(args.head);
 
 	return 0;
 }
@@ -286,8 +286,8 @@ tango32_compat_get_robust_list(struct tango32_compat_robust_list __user *argp)
 {
 	struct tango32_compat_robust_list out;
 
-	out.head = ptr_to_compat(current->compat_robust_list);
-	out.len = sizeof(*current->compat_robust_list);
+	out.head = ptr_to_compat(current->futex.compat_robust_list);
+	out.len = sizeof(*current->futex.compat_robust_list);
 
 	if (copy_to_user(argp, &out, sizeof(out)))
 		return -EFAULT;

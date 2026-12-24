@@ -213,7 +213,7 @@ static void enable_work_callback(struct work_struct *work)
     }
 
     SENSOR_MONITOR_KERNEL_LOG("sensor_monitor_enable_nodata success\n");
-    del_timer(&enable_timer);
+    timer_delete(&enable_timer);
     retry_count = 0;
 
     return;

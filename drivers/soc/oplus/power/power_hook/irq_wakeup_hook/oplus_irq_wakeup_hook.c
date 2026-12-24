@@ -17,15 +17,6 @@
 
 #include "../utils/oplus_power_hook_utils.h"
 
-#define HANDLE_FASTEOI_IRQ    "handle_fasteoi_irq"
-#define HANDLE_LEVEL_IRQ      "handle_level_irq"
-#define HANDLE_EDGE_IRQ       "handle_edge_irq"
-
-static struct irq_desc *fasteoi_irq_desc = NULL;
-static struct irq_desc *level_irq_desc   = NULL;
-static struct irq_desc *edge_irq_desc    = NULL;
-
-
 #define OPLUS_IRQ_HOOK_ON     "oplus_irq_hook_on"
 
 static struct proc_dir_entry *oplus_lpm               = NULL;
@@ -36,7 +27,7 @@ static bool irq_hook_on = true;
 #ifdef CONFIG_SUSPEND
 static bool oplus_idle_should_enter_s2idle(void)
 {
-	enum s2idle_states *orig_s2idle_state = NULL;
+	static enum s2idle_states *orig_s2idle_state;
 
 	if(pm_suspend_target_state == PM_SUSPEND_TO_IDLE) {
 		if(!orig_s2idle_state) {
@@ -57,160 +48,30 @@ static bool oplus_idle_should_enter_s2idle(void) { return false; }
 
 
 /*
- * kretprobe handle_fasteoi_irq()
- * hook on function entry to get parameter irq “desc”
+ * The flow handlers used to be probed at fixed instruction offsets, which only
+ * match one build of one kernel. irq_handler_entry runs right before the action
+ * of the interrupt and needs no breakpoints in the interrupt path.
  */
-static int krp_handler_fasteoi_irq(struct kretprobe_instance *ri, struct pt_regs *regs)
+static void irq_handler_entry_probe(void *unused, int irq, struct irqaction *action)
 {
-	fasteoi_irq_desc = (struct irq_desc *)regs->regs[0];
+	struct irq_data *data;
+	struct irq_desc *desc;
 
-	return 0;
+	if(!oplus_idle_should_enter_s2idle())
+		return;
+
+	data = irq_get_irq_data(irq);
+	if(!data)
+		return;
+
+	desc = irq_data_to_desc(data);
+	if(desc->no_suspend_depth && !irqd_is_wakeup_set(data))
+		log_abnormal_wakeup_reason("NO_SUSPEND IRQ %u %s", irq,
+				(action && action->name) ? action->name : "(unnamed)");
 }
 
-static struct kretprobe krp_handle_fasteoi_irq = {
-	.entry_handler		= krp_handler_fasteoi_irq,
-	.kp = {
-		.symbol_name	= HANDLE_FASTEOI_IRQ,
-	},
-};
-
-static void kp_handler_fasteoi_irq(struct kprobe *kp, struct pt_regs *regs, unsigned long flags)
-{
-	unsigned int irq;
-	const char *name = "(unnamed)";
-
-	if(oplus_idle_should_enter_s2idle() &&
-		fasteoi_irq_desc &&
-		fasteoi_irq_desc->no_suspend_depth &&
-		!irqd_is_wakeup_set(&fasteoi_irq_desc->irq_data)) {
-
-		irq = irq_desc_get_irq(fasteoi_irq_desc);
-
-		if (fasteoi_irq_desc->action && fasteoi_irq_desc->action->name)
-			name = fasteoi_irq_desc->action->name;
-
-		log_abnormal_wakeup_reason("NO_SUSPEND IRQ %u %s",
-							    irq, name);
-
-		fasteoi_irq_desc = NULL;
-	}
-}
-
-/*
- * Kprobe handle_fasteoi_irq()
- * hook after:
- * handle_fasteoi_irq()
- *    -->raw_spin_lock(&desc->lock)
- */
-static struct kprobe kp_handle_fasteoi_irq = {
-	.symbol_name = HANDLE_FASTEOI_IRQ,
-	.post_handler = kp_handler_fasteoi_irq,
-	.offset = 0x28,
-};
-
-
-/*
- * kretprobe handle_level_irq()
- * hook on function entry to get parameter irq “desc”
- */
-static int krp_handler_level_irq(struct kretprobe_instance *ri, struct pt_regs *regs)
-{
-	level_irq_desc = (struct irq_desc *)regs->regs[0];
-
-	return 0;
-}
-
-static struct kretprobe krp_handle_level_irq = {
-	.entry_handler		= krp_handler_level_irq,
-	.kp = {
-		.symbol_name	= HANDLE_LEVEL_IRQ,
-	},
-};
-
-static void kp_handler_level_irq(struct kprobe *kp, struct pt_regs *regs, unsigned long flags)
-{
-	unsigned int irq;
-	const char *name = "(unnamed)";
-
-	if(oplus_idle_should_enter_s2idle() &&
-		level_irq_desc &&
-		level_irq_desc->no_suspend_depth &&
-		!irqd_is_wakeup_set(&level_irq_desc->irq_data)) {
-
-		irq = irq_desc_get_irq(level_irq_desc);
-
-		if (level_irq_desc->action && level_irq_desc->action->name)
-			name = level_irq_desc->action->name;
-
-		log_abnormal_wakeup_reason("NO_SUSPEND IRQ %u %s",
-							    irq, name);
-
-		level_irq_desc = NULL;
-	}
-}
-
-/*
- * Kprobe handle_level_irq()
- * hook after:
- * handle_level_irq()
- *    -->raw_spin_lock(&desc->lock)
- */
-static struct kprobe kp_handle_level_irq = {
-	.symbol_name = HANDLE_LEVEL_IRQ,
-	.post_handler = kp_handler_level_irq,
-	.offset = 0x20,
-};
-
-/*
- * kretprobe handle_edge_irq()
- * hook on function entry to get parameter irq “desc”
- */
-static int krp_handler_edge_irq(struct kretprobe_instance *ri, struct pt_regs *regs)
-{
-	edge_irq_desc = (struct irq_desc *)regs->regs[0];
-
-	return 0;
-}
-
-static struct kretprobe krp_handle_edge_irq = {
-	.entry_handler		= krp_handler_edge_irq,
-	.kp = {
-		.symbol_name	= HANDLE_EDGE_IRQ,
-	},
-};
-
-static void kp_handler_edge_irq(struct kprobe *kp, struct pt_regs *regs, unsigned long flags)
-{
-	unsigned int irq;
-	const char *name = "(unnamed)";
-
-	if(oplus_idle_should_enter_s2idle() &&
-		edge_irq_desc &&
-		edge_irq_desc->no_suspend_depth &&
-		!irqd_is_wakeup_set(&edge_irq_desc->irq_data)) {
-
-		irq = irq_desc_get_irq(edge_irq_desc);
-
-		if (edge_irq_desc->action && edge_irq_desc->action->name)
-			name = edge_irq_desc->action->name;
-
-		log_abnormal_wakeup_reason("NO_SUSPEND IRQ %u %s",
-							    irq, name);
-
-		edge_irq_desc = NULL;
-	}
-}
-
-/*
- * Kprobe handle_edge_irq()
- * hook after:
- * handle_edge_irq()
- *    -->raw_spin_lock(&desc->lock)
- */
-static struct kprobe kp_handle_edge_irq = {
-	.symbol_name = HANDLE_EDGE_IRQ,
-	.post_handler = kp_handler_edge_irq,
-	.offset = 0x20,
+static struct tracepoints_table irq_tracepoints_table[] = {
+	{.name = "irq_handler_entry", .func = irq_handler_entry_probe }
 };
 
 
@@ -231,25 +92,12 @@ static ssize_t oplus_irq_hook_write(struct file *file,
 		return -EINVAL;
 
 	irq_hook_on = !!(val);
-	if(irq_hook_on) {
-		enable_kprobe_func(&krp_handle_fasteoi_irq.kp);
-		enable_kprobe_func(&kp_handle_fasteoi_irq);
-
-		enable_kprobe_func(&krp_handle_level_irq.kp);
-		enable_kprobe_func(&kp_handle_level_irq);
-
-		enable_kprobe_func(&krp_handle_edge_irq.kp);
-		enable_kprobe_func(&kp_handle_edge_irq);
-	} else {
-		disable_kprobe_func(&krp_handle_fasteoi_irq.kp);
-		disable_kprobe_func(&kp_handle_fasteoi_irq);
-
-		disable_kprobe_func(&krp_handle_level_irq.kp);
-		disable_kprobe_func(&kp_handle_level_irq);
-
-		disable_kprobe_func(&krp_handle_edge_irq.kp);
-		disable_kprobe_func(&kp_handle_edge_irq);
-	}
+	if(irq_hook_on)
+		find_and_register_tracepoint_probe(irq_tracepoints_table,
+						   ARRAY_SIZE(irq_tracepoints_table));
+	else
+		unregister_tracepoint_probe(irq_tracepoints_table,
+					    ARRAY_SIZE(irq_tracepoints_table));
 
 	return len;
 }
@@ -290,37 +138,8 @@ static const struct file_operations oplus_irq_hook_fops = {
 
 int irq_wakeup_hook_init(void)
 {
-	int ret = 0;
-
-	ret = register_kretprobe(&krp_handle_fasteoi_irq);
-	if (ret < 0) {
-		pr_info("[irq_wakeup_hook] register fasteoi irq kretprobe failed with %d\n", ret);
-	}
-
-	ret = register_kprobe(&kp_handle_fasteoi_irq);
-	if (ret < 0) {
-		pr_info("[irq_wakeup_hook] register fasteoi irq kprobe failed with %d\n", ret);
-	}
-
-	ret = register_kretprobe(&krp_handle_level_irq);
-	if (ret < 0) {
-		pr_info("[irq_wakeup_hook] register level irq kretprobe failed with %d\n", ret);
-	}
-
-	ret = register_kprobe(&kp_handle_level_irq);
-	if (ret < 0) {
-		pr_info("[irq_wakeup_hook] register level irq kprobe failed with %d\n", ret);
-	}
-
-	ret = register_kretprobe(&krp_handle_edge_irq);
-	if (ret < 0) {
-		pr_info("[irq_wakeup_hook] register edge irq kretprobe failed with %d\n", ret);
-	}
-
-	ret = register_kprobe(&kp_handle_edge_irq);
-	if (ret < 0) {
-		pr_info("[irq_wakeup_hook] register edge irq kprobe failed with %d\n", ret);
-	}
+	find_and_register_tracepoint_probe(irq_tracepoints_table,
+					   ARRAY_SIZE(irq_tracepoints_table));
 
 	pr_info("[irq_wakeup_hook] module init successfully!\n");
 
@@ -341,12 +160,6 @@ out:
 
 void irq_wakeup_hook_exit(void)
 {
-	unregister_kretprobe(&krp_handle_fasteoi_irq);
-	unregister_kprobe(&kp_handle_fasteoi_irq);
-
-	unregister_kretprobe(&krp_handle_level_irq);
-	unregister_kprobe(&kp_handle_level_irq);
-
-	unregister_kretprobe(&krp_handle_edge_irq);
-	unregister_kprobe(&kp_handle_edge_irq);
+	unregister_tracepoint_probe(irq_tracepoints_table,
+				    ARRAY_SIZE(irq_tracepoints_table));
 }

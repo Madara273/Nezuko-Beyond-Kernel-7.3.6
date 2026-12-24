@@ -286,14 +286,14 @@ static int ovnet_changelink(struct net_device *dev, struct nlattr *tb[],
   nla_memcpy(&p->peer6, data[OVNET_PEER6], sizeof(p->peer6));
  return 0;
 }
-static int ovnet_newlink(struct net *src_net, struct net_device *dev,
-                         struct nlattr *tb[], struct nlattr *data[],
+static int ovnet_newlink(struct net_device *dev,
+                         struct rtnl_newlink_params *params,
                          struct netlink_ext_ack *extack)
 {
  int ret = register_netdevice(dev);
  if (ret)
   return ret;
- return ovnet_changelink(dev, tb, data, extack);
+ return ovnet_changelink(dev, params->tb, params->data, extack);
 }
 static void ovnet_dellink(struct net_device *dev, struct list_head *head)
 {

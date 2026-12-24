@@ -16283,8 +16283,7 @@ static int oplus_chg_wls_driver_probe(struct platform_device *pdev)
 	wls_dev->ploss_interval_jiffies = jiffies;
 	oplus_chg_wls_wlspen_info_init(wls_dev);
 
-	hrtimer_init(&wls_dev->wls_status.wls_adapter_curve_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	wls_dev->wls_status.wls_adapter_curve_timer.function = &wls_adapter_curve_timer_callback;
+	hrtimer_setup(&wls_dev->wls_status.wls_adapter_curve_timer, wls_adapter_curve_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	wls_dev->wls_status.wls_adapter_curve_gear_cnt = 0;
 
 #ifndef CONFIG_DISABLE_OPLUS_FUNCTION

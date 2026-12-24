@@ -12,6 +12,7 @@
 #include <kernel/sched/sched.h>
 #include <linux/cgroup.h>
 #include <trace/hooks/cgroup.h>
+#include <trace/hooks/dtask.h>
 #include <trace/hooks/signal.h>
 #include <trace/events/sched.h>
 #include <linux/kprobes.h>
@@ -139,6 +140,9 @@ static int register_scheduler_vendor_hooks(void)
 	/* register vendor hook in kernel/signal.c  */
 	REGISTER_TRACE_VH(android_vh_exit_signal, android_vh_exit_signal_handler);
 
+	/* register vendor hook in kernel/exit.c */
+	REGISTER_TRACE_VH(android_vh_exit_check, android_vh_exit_check_handler);
+
 	REGISTER_TRACE_VH(sched_stat_runtime, android_vh_sched_stat_runtime_handler);
 
 	REGISTER_TRACE_VH(android_rvh_wake_up_new_task, android_rvh_wake_up_new_task_handler);
@@ -156,16 +160,9 @@ static int register_scheduler_vendor_hooks(void)
 	oplus_loadbalance_init();
 #endif
 
-#if 0
-	/* mark disabled until the gki image contains the android_vh_reweight_entity newest hook*/
-	REGISTER_TRACE_VH(android_vh_reweight_entity, android_vh_reweight_entity_handler);
-#endif
 	return 0;
 }
 
-typedef int (*profile_event_register_t)(enum profile_type type,
-		struct notifier_block *n);
-static profile_event_register_t  _profile_event_register;
 kallsyms_lookup_name_t _kallsyms_lookup_name;
 EXPORT_SYMBOL_GPL(_kallsyms_lookup_name);
 
@@ -182,8 +179,6 @@ int __nocfi detect_symbol(void)
 		return ret;
 	}
 	_kallsyms_lookup_name  = (kallsyms_lookup_name_t)kp.addr;
-	_profile_event_register = (profile_event_register_t)(*_kallsyms_lookup_name)("profile_event_register");
-	pr_info("_profile_event_register:%ps\n", _profile_event_register);
 	unregister_kprobe(&kp);
 
 	return 0;
@@ -217,9 +212,6 @@ static int __init oplus_sched_assist_init(void)
 	if (ret != 0)
 		return ret;
 	detect_symbol();
-	if (_profile_event_register)
-		/* register a notifier to monitor task exit */
-		(*_profile_event_register)(PROFILE_TASK_EXIT, &process_exit_notifier_block);
 
 #ifdef CONFIG_OPLUS_SYSTEM_KERNEL_QCOM
 	enable_sched_assist(OPLUS_UX_HOOK_MASK);

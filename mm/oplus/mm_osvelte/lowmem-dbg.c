@@ -137,7 +137,7 @@ static int iter_ashmem(const void *p, struct file *file, unsigned fd)
 		return 0;
 
 	if (acct->show) {
-		osvelte_info("inode: %8ld sz: %8zu name: %s",
+		osvelte_info("inode: %8llu sz: %8zu name: %s",
 			     file_inode(asma->file)->i_ino, asma->size / SZ_1K,
 			     asma->name[ASHMEM_NAME_PREFIX_LEN] != '\0' ?
 			     asma->name + ASHMEM_NAME_PREFIX_LEN : ASHMEM_NAME_DEF);
@@ -163,7 +163,7 @@ static int iter_dmabuf(const void *p, struct file *file, unsigned fd)
 	acct->sz += dmabuf->size;
 	if (acct->show) {
 		spin_lock(&dmabuf->name_lock);
-		osvelte_info("inode: %8ld sz: %8zu name: %s",
+		osvelte_info("inode: %8llu sz: %8zu name: %s",
 			     file_inode(dmabuf->file)->i_ino, dmabuf->size / SZ_1K,
 			     dmabuf->name ?: "");
 		spin_unlock(&dmabuf->name_lock);
@@ -363,7 +363,7 @@ static void dump_each_zone(void)
 		     " active_file:%lu inactive_file:%lu isolated_file:%lu"
 		     " unevictable:%lu dirty:%lu writeback:%lu"
 		     " slab_reclaimable:%lu slab_unreclaimable:%lu"
-		     " mapped:%lu shmem:%lu pagetables:%lu bounce:%lu"
+		     " mapped:%lu shmem:%lu pagetables:%lu"
 		     " free:%lu free_pcp:%lu free_cma:%lu\n",
 		     global_node_page_state(NR_ACTIVE_ANON),
 		     global_node_page_state(NR_INACTIVE_ANON),
@@ -379,7 +379,6 @@ static void dump_each_zone(void)
 		     global_node_page_state(NR_FILE_MAPPED),
 		     global_node_page_state(NR_SHMEM),
 		     global_node_page_state(NR_PAGETABLE),
-		     global_zone_page_state(NR_BOUNCE),
 		     global_zone_page_state(NR_FREE_PAGES),
 		     free_pcp,
 		     global_zone_page_state(NR_FREE_CMA_PAGES));
@@ -406,7 +405,6 @@ static void dump_each_zone(void)
 			     " present:%lukB"
 			     " managed:%lukB"
 			     " mlocked:%lukB"
-			     " bounce:%lukB"
 			     " free_pcp:%lukB"
 			     " local_pcp:%ukB"
 			     " free_cma:%lukB"
@@ -425,7 +423,6 @@ static void dump_each_zone(void)
 			     K(zone->present_pages),
 			     K(zone_managed_pages(zone)),
 			     K(zone_page_state(zone, NR_MLOCK)),
-			     K(zone_page_state(zone, NR_BOUNCE)),
 			     K(free_pcp),
 			     K(this_cpu_read(zone->per_cpu_pageset->count)),
 			     K(zone_page_state(zone, NR_FREE_CMA_PAGES)));
@@ -529,7 +526,8 @@ static void lowmem_dbg_dump(struct work_struct *work)
 	__lowmem_dbg_dump(&g_cfg);
 }
 
-void direct_reclaim_vh(void *data, int order, gfp_t gfp_flags)
+void direct_reclaim_vh(void *data, gfp_t gfp_flags, int order,
+		       struct mem_cgroup *memcg)
 {
 	struct lowmem_dbg_cfg *cfg = &g_cfg;
 	static atomic_t atomic_lmk = ATOMIC_INIT(0);

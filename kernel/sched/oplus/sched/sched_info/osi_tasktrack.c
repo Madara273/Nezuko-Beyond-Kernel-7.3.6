@@ -766,8 +766,7 @@ void tasktrack_init(void)
 
 	tasktrack_register_hook();
 
-	hrtimer_init(&tasktrack_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	tasktrack_timer.function = tasktrack_timer_handler;
+	hrtimer_setup(&tasktrack_timer, tasktrack_timer_handler, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	jank_update_task_status = jankinfo_update_task_status_cb;
 

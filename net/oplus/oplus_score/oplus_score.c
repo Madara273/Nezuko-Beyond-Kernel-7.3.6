@@ -530,7 +530,7 @@ static void oplus_score_report_timer_start(void)
 static void oplus_score_report_timer_del(void)
 {
 	printk("[oplus_score]:report_timer_del\n");
-	del_timer_sync(&oplus_score_report_timer);
+	timer_delete_sync(&oplus_score_report_timer);
 }
 
 static inline int genl_msg_prepare_usr_msg(u8 cmd, size_t size, pid_t pid, struct sk_buff **skbp)

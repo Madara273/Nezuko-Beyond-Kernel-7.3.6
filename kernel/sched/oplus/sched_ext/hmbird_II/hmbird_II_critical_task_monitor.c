@@ -80,7 +80,7 @@ static int ctm_switch(int enable) {
 		/* if we need unset_all_hmbird_II_policy, maybe set default sched_prop in the future */
 		remove_all_list_node_ilocked();
 		ctm_reset_ilocked();
-		del_timer(&ctm_timer);
+		timer_delete(&ctm_timer);
 		CTM_INFO("ctm disabled\n");
 	}
 	write_unlock(&cand_task_rwlock);
@@ -620,7 +620,7 @@ int critical_task_monitor_init(void)
 int critical_task_monitor_deinit(void)
 {
 	set_ttwu_callback(ttwu_noop_entry);
-	del_timer(&ctm_timer);
+	timer_delete(&ctm_timer);
 	return 0;
 }
 

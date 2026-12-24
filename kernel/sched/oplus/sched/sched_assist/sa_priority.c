@@ -5,6 +5,7 @@
 
 #include <linux/sched/cputime.h>
 #include <kernel/sched/sched.h>
+#include <kernel/sched/nezuko_vruntime.h>
 #include <linux/math64.h>
 #include <linux/sched.h>
 
@@ -205,28 +206,13 @@ inline u64 calc_delta_fair_se(u64 delta, struct sched_entity *se)
 {
 	/* NOTE: we comment out scale_load_down in ux itself's __calc_delta, so should call scale_load_down for normal cfs load */
 	struct load_weight load;
-	load.weight = scale_load_down(se->load.weight);
-	load.inv_weight = se->load.inv_weight;
+	load.weight = scale_load_down(se->h_load.weight);
+	load.inv_weight = se->h_load.inv_weight;
 
 	if (unlikely(load.weight != UX_NICE_0_LOAD))
 		delta = __calc_delta(delta, UX_NICE_0_LOAD, &load);
 
 	return delta;
-}
-
-static inline u64 avg_vruntime_exclude_curr(struct cfs_rq *cfs_rq)
-{
-	s64 avg = cfs_rq->avg_vruntime;
-	long load = cfs_rq->avg_load;
-
-	if (load) {
-		/* sign flips effective floor / ceil */
-		if (avg < 0)
-			avg -= (load - 1);
-		avg = div_s64(avg, load);
-	}
-
-	return cfs_rq->min_vruntime + avg;
 }
 
 inline void exclude_ux_vruntime(struct sched_entity *se)
@@ -237,10 +223,9 @@ inline void exclude_ux_vruntime(struct sched_entity *se)
 	 * Eventually, after the UX tasks run for a long time,
 	 * the avg_vruntime of the runqueue will also be pushed up.
 	 */
-	if (likely(vruntime_before(se->vlag, se->vruntime))) {
+	if (likely(vruntime_before(se->vprot, se->vruntime))) {
 		/* NOTE: ux_state may have changed, hard to check if is swift type here */
-		/* if swift: se->vruntime = max_vruntime(se->vlag, cfs_rq_of(se)->min_vruntime); */
-		se->vruntime = max_vruntime(se->vlag, avg_vruntime_exclude_curr(cfs_rq_of(se)));
+		se->vruntime = max_vruntime(se->vprot, nezuko_avg_vruntime_others(nezuko_task_queue(se)));
 		se->deadline = se->vruntime + calc_delta_fair_se(se->slice, se);
 	}
 }

@@ -1356,7 +1356,7 @@ int oplus_dpi_module_init(void)
 
 void oplus_dpi_module_fini(void)
 {
-	del_timer_sync(&s_check_timeout_timer);
+	timer_delete_sync(&s_check_timeout_timer);
 	nf_unregister_net_hooks(&init_net, dpi_netfilter_ops, ARRAY_SIZE(dpi_netfilter_ops));
 	if (oplus_dpi_table_hdr) {
 		unregister_net_sysctl_table(oplus_dpi_table_hdr);

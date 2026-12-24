@@ -206,7 +206,7 @@ struct sock *hba_lookup_sk(struct hba_st *hba)
 	}
 
 	if (!hba->is_ipv6) {
-		sk = __inet_lookup_established(&init_net, &tcp_hashinfo, hba->daddr,
+		sk = __inet_lookup_established(&init_net, hba->daddr,
 		                               ntohs(hba->dport), hba->saddr,
 		                               hba->sport, 0, 0);
 		if (NULL == sk || !sk_fullsock(sk) || NULL == sk->sk_socket) {
@@ -228,7 +228,7 @@ struct sock *hba_lookup_sk(struct hba_st *hba)
 				}
 			}
 		};
-		sk = __inet6_lookup_established(&init_net, &tcp_hashinfo, &daddr6,
+		sk = __inet6_lookup_established(&init_net, &daddr6,
 		                                ntohs(hba->dport), &saddr6,
 		                                hba->sport, 0, 0);
 		if (NULL == sk || !sk_fullsock(sk) || NULL == sk->sk_socket) {
@@ -682,7 +682,7 @@ static int hba_mipc_ctrl_response(mipc_msg_t *msg_ptr)
 							goto return_with_unlock;
 						}
 						hba_node_entry->hba.is_pause_timeout = false;
-						del_timer(&hba_node_entry->hba.pause_timer);
+						timer_delete(&hba_node_entry->hba.pause_timer);
 						ret = hba_check_seq_and_reinject(&hba_node_entry->hba, ctrl_cnf.seq_sync);
 						if (ret != 0) {
 							hba_node_entry->hba.state = HBA_STATE_ERROR;
@@ -1722,7 +1722,7 @@ static int request_hba_establish(struct nlattr *nla)
 	printk("[heartbeat_proxy_mtk] netlink request_hba_establish, proxy_key=%s.\n", netlink_msg->proxy_key);
 
 	if (netlink_msg->is_ipv6 != 1) {
-		sk = __inet_lookup_established(&init_net, &tcp_hashinfo, netlink_msg->daddr,
+		sk = __inet_lookup_established(&init_net, netlink_msg->daddr,
 		                               ntohs(netlink_msg->dport), netlink_msg->saddr,
 		                               netlink_msg->sport, 0, 0);
 	}
@@ -1740,7 +1740,7 @@ static int request_hba_establish(struct nlattr *nla)
 				}
 			}
 		};
-		sk = __inet6_lookup_established(&init_net, &tcp_hashinfo, &daddr6,
+		sk = __inet6_lookup_established(&init_net, &daddr6,
 		                                ntohs(netlink_msg->dport), &saddr6,
 		                                netlink_msg->sport, 0, 0);
 #else
