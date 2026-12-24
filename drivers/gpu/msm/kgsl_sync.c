@@ -5,6 +5,7 @@
  */
 
 #include <dt-bindings/soc/qcom,ipcc.h>
+#include <linux/nezuko_fence.h>
 #include <linux/file.h>
 #include <linux/slab.h>
 #include <linux/sync_file.h>
@@ -48,12 +49,12 @@ static inline void add_hw_fence(struct kgsl_sync_fence *kfence)
 	 * If dma fence is not signaled then increment the refcount one more time.
 	 * This refcount will be put back when this dma fence gets signaled.
 	 */
-	spin_lock_irqsave(fence->lock, flags);
+	dma_fence_lock_irqsave(fence, flags);
 	if (!test_bit(DMA_FENCE_FLAG_SIGNALED_BIT, &fence->flags)) {
 		kref_get(&kfence->hw_refcount);
 		set_bit(KGSL_FENCE_FLAG_SIGNAL_REFCOUNT, &kfence->flags);
 	}
-	spin_unlock_irqrestore(fence->lock, flags);
+	dma_fence_unlock_irqrestore(fence, flags);
 }
 
 #ifdef CONFIG_QCOM_KGSL_SYNX
@@ -766,8 +767,6 @@ static const struct dma_fence_ops kgsl_sync_fence_ops = {
 	.wait = dma_fence_default_wait,
 	.release = kgsl_sync_fence_release,
 
-	.fence_value_str = kgsl_sync_fence_value_str,
-	.timeline_value_str = kgsl_sync_timeline_value_str,
 };
 
 static void kgsl_sync_fence_callback(struct dma_fence *fence,
@@ -867,15 +866,21 @@ static void kgsl_count_hw_fences(struct kgsl_drawobj_sync_event *event, struct d
 
 void kgsl_get_fence_name(struct dma_fence *f, char *name, u32 max_size)
 {
-	int len = scnprintf(name, max_size, "%s %s", f->ops->get_driver_name(f),
-			f->ops->get_timeline_name(f));
+	int len = scnprintf(name, max_size, "%s %s", nezuko_fence_driver_name(f),
+			nezuko_fence_timeline_name(f));
 
-	if (f->ops->fence_value_str) {
+	if (is_kgsl_fence(f)) {
 		len += scnprintf(name + len, max_size - len, ": ");
-		f->ops->fence_value_str(f, name + len, max_size - len);
+		kgsl_sync_fence_value_str(f, name + len, max_size - len);
 	}
-
 }
+
+void kgsl_fence_timeline_value(struct dma_fence *f, char *str, int size)
+{
+	if (is_kgsl_fence(f))
+		kgsl_sync_timeline_value_str(f, str, size);
+}
+
 void kgsl_get_fence_info(struct kgsl_drawobj_sync_event *event)
 {
 	unsigned int num_fences;
@@ -1304,23 +1309,11 @@ static const char *kgsl_syncsource_driver_name(struct dma_fence *fence)
 	return "kgsl-syncsource-timeline";
 }
 
-static void kgsl_syncsource_fence_value_str(struct dma_fence *fence,
-						char *str, int size)
-{
-	/*
-	 * Each fence is independent of the others on the same timeline.
-	 * We use a different context for each of them.
-	 */
-	snprintf(str, size, "%llu", fence->context);
-}
-
 static const struct dma_fence_ops kgsl_syncsource_fence_ops = {
 	.get_driver_name = kgsl_syncsource_driver_name,
 	.get_timeline_name = kgsl_syncsource_get_timeline_name,
 	.enable_signaling = kgsl_syncsource_enable_signaling,
 	.wait = dma_fence_default_wait,
 	.release = kgsl_syncsource_fence_release,
-
-	.fence_value_str = kgsl_syncsource_fence_value_str,
 };
 

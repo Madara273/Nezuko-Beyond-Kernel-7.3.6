@@ -4,6 +4,7 @@
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
+#include <linux/nezuko_fence.h>
 #include <linux/iommu.h>
 
 #include "adreno.h"
@@ -697,8 +698,7 @@ static void set_fence_signal_bit(struct adreno_device *adreno_dev,
 	char name[KGSL_FENCE_NAME_LEN];
 	char value[32] = "unknown";
 
-	if (fence->ops->timeline_value_str)
-		fence->ops->timeline_value_str(fence, value, sizeof(value));
+	kgsl_fence_timeline_value(fence, value, sizeof(value));
 
 	if (test_bit(DMA_FENCE_FLAG_SIGNALED_BIT, &fence->flags)) {
 		dev_err(gmu_pdev_dev,
@@ -2456,7 +2456,7 @@ static void gen7_hwsched_hw_fence_timeout(struct work_struct *work)
 
 static void gen7_hwsched_hw_fence_timer(struct timer_list *t)
 {
-	struct gen7_hwsched_hfi *hfi = from_timer(hfi, t, hw_fence_timer);
+	struct gen7_hwsched_hfi *hfi = timer_container_of(hfi, t, hw_fence_timer);
 
 	kgsl_schedule_work(&hfi->hw_fence_ws);
 }
@@ -2809,8 +2809,7 @@ static int _submit_hw_fence(struct adreno_device *adreno_dev,
 			obj->seq_no =  fence->seqno;
 		}
 		trace_adreno_input_hw_fence(drawobj->context->id, obj->ctxt_id,
-			obj->seq_no, obj->flags, fence->ops->get_timeline_name ?
-			fence->ops->get_timeline_name(fence) : "unknown");
+			obj->seq_no, obj->flags, nezuko_fence_timeline_name(fence));
 
 		obj++;
 	}

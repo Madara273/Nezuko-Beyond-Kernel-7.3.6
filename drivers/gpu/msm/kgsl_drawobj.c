@@ -19,6 +19,7 @@
  * goes to zero indicating no more pending events.
  */
 
+#include <linux/nezuko_fence.h>
 #include <linux/slab.h>
 #include <linux/dma-fence-array.h>
 
@@ -146,7 +147,7 @@ void kgsl_dump_syncpoints(struct kgsl_device *device,
 static void syncobj_timer(struct timer_list *t)
 {
 	struct kgsl_device *device;
-	struct kgsl_drawobj_sync *syncobj = from_timer(syncobj, t, timer);
+	struct kgsl_drawobj_sync *syncobj = timer_container_of(syncobj, t, timer);
 	struct kgsl_drawobj *drawobj;
 	struct kgsl_drawobj_sync_event *event;
 	unsigned int i;
@@ -205,7 +206,7 @@ static void syncobj_timer(struct timer_list *t)
 					&fence->flags);
 			const char *str = NULL;
 
-			if (fence->ops->signaled && fence->ops->signaled(fence))
+			if (nezuko_fence_signaled(fence))
 				retired = true;
 
 			if (!retired)
@@ -308,7 +309,7 @@ static void trace_syncpoint_timeline_fence(struct kgsl_drawobj_sync *syncobj,
 		char fence_name[KGSL_FENCE_NAME_LEN];
 
 		snprintf(fence_name, sizeof(fence_name), "%s:%llu",
-			fences[i]->ops->get_timeline_name(fences[i]),
+			nezuko_fence_timeline_name(fences[i]),
 			fences[i]->seqno);
 		if (expire) {
 			trace_syncpoint_fence_expire(syncobj, fence_name);
