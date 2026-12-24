@@ -13,6 +13,9 @@
  *      compression (see scripts/kallsyms.c for a more complete description)
  */
 #include <linux/kallsyms.h>
+#ifdef CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS
+#include <linux/susfs_def.h>
+#endif
 #include <linux/init.h>
 #include <linux/seq_file.h>
 #include <linux/fs.h>
@@ -757,6 +760,46 @@ static void s_stop(struct seq_file *m, void *p)
 {
 }
 
+#ifdef CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS
+static bool susfs_hide_symbol(const char *name)
+{
+	static const char * const prefixes[] = {
+		"ksu_",
+		"__ksu_",
+		"susfs_",
+		"ksud",
+		"is_ksu_",
+		"is_manager_",
+		"escape_to_",
+		"setup_selinux",
+		"track_throne",
+		"on_post_fs_data",
+		"try_umount",
+		"kernelsu",
+		"__initcall__kmod_kernelsu",
+		"apply_kernelsu",
+		"handle_sepolicy",
+		"getenforce",
+		"setenforce",
+		"is_zygote",
+		"init_module.kernelsu",
+		"table_reboot",
+		"table_exec",
+		"table_newfstatat",
+		"table_faccessat",
+		"table_setresuid",
+		"live_syscall_table",
+		"patched_syscalls",
+	};
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(prefixes); i++)
+		if (susfs_starts_with(name, prefixes[i]))
+			return true;
+	return false;
+}
+#endif
+
 static int s_show(struct seq_file *m, void *p)
 {
 	void *value;
@@ -765,6 +808,10 @@ static int s_show(struct seq_file *m, void *p)
 	/* Some debugging symbols have no name.  Ignore them. */
 	if (!iter->name[0])
 		return 0;
+#ifdef CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS
+	if (susfs_hide_symbol(iter->name))
+		return 0;
+#endif
 
 	value = iter->show_value ? (void *)iter->value : NULL;
 
