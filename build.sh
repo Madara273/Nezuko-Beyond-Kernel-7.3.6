@@ -362,6 +362,15 @@ kernel_make() {
 		"LOCALVERSION="
 		"-j$THREAD"
 	)
+	# CLANG_AUTOFDO_PROFILE selects another sample profile, an empty value none.
+	local profile="${CLANG_AUTOFDO_PROFILE-$KERNEL_DIR/gki/aarch64/afdo/kernel.afdo}"
+	if [[ -n "$profile" ]]; then
+		[[ -r "$profile" ]] || {
+			printf '%sCannot read the AutoFDO profile: %s%s\n' "$RED" "$profile" "$NC" >&2
+			return 1
+		}
+		make_args+=("CLANG_AUTOFDO_PROFILE=$(realpath -- "$profile")")
+	fi
 	(
 		unset KCONFIG_EXT_PREFIX KCONFIG_CONFIG KBUILD_EXTMOD KBUILD_EXTRA_SYMBOLS
 		export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-Madara}"
