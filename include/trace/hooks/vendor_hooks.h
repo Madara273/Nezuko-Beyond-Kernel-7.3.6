@@ -13,11 +13,12 @@
 
 #if defined(CONFIG_TRACEPOINTS) && defined(CONFIG_ANDROID_VENDOR_HOOKS)
 
-#define DECLARE_HOOK DECLARE_TRACE_EVENT
-
 int android_rvh_probe_register(struct tracepoint *tp, void *probe, void *data);
 
+#undef DECLARE_HOOK
 #ifdef TRACE_HEADER_MULTI_READ
+
+#define DECLARE_HOOK DECLARE_TRACE_EVENT
 
 #define __DEFINE_HOOK_EXT(_name, _ext, proto, args)			\
 	static const char __tpstrtab_##_name[]				\
@@ -66,6 +67,8 @@ int android_rvh_probe_register(struct tracepoint *tp, void *probe, void *data);
 /* prevent additional recursion */
 #undef TRACE_HEADER_MULTI_READ
 #else /* TRACE_HEADER_MULTI_READ */
+
+#define DECLARE_HOOK DECLARE_VENDOR_HOOK_TRACE
 
 #ifdef CONFIG_HAVE_STATIC_CALL
 #define __DO_RESTRICTED_HOOK_CALL(name, args)					\
