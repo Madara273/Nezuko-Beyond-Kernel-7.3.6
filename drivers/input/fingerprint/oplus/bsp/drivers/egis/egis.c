@@ -963,7 +963,7 @@ static int egistec_remove(struct platform_device *pdev)
 	#endif
     #if LINUX_VERSION_CODE <= KERNEL_VERSION(4, 14, 0)
     wakeup_source_trash(&wakeup_source_fp);
-	del_timer_sync(&fps_ints.timer);
+	timer_delete_sync(&fps_ints.timer);
     #endif
 	request_irq_done = 0;
 	kfree(egistec);
@@ -1134,7 +1134,7 @@ static void delete_device_node(void)
 {
 	//int retval;
 	DEBUG_PRINT("%s\n", __func__);
-	//del_timer_sync(&fps_ints.timer);
+	//timer_delete_sync(&fps_ints.timer);
 	//spi_clk_enable(0);
 	device_destroy(egistec_class, g_data->devt);
 	DEBUG_PRINT("device_destroy \n");

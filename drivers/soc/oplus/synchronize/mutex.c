@@ -19,52 +19,38 @@
 #include "kern_lock_stat.h"
 #endif
 
-/*
- * Note:
- * The following structure must be the same as it's definition in kernel/locking/mutex.h
- */
-struct mutex_waiter {
-	struct list_head	list;
-	struct task_struct	*task;
-	struct ww_acquire_ctx	*ww_ctx;
-#ifdef CONFIG_DEBUG_MUTEXES
-	void			*magic;
-#endif
-};
-
 #define MUTEX_FLAGS		0x07
 static inline struct task_struct *__mutex_owner(struct mutex *lock)
 {
 	return (struct task_struct *)(atomic_long_read(&lock->owner) & ~MUTEX_FLAGS);
 }
 
-static void mutex_list_add_ux(struct list_head *entry, struct list_head *head)
+/* Queue a ux task before the first normal one, the waiters form a ring. */
+static void mutex_list_add_ux(struct mutex *lock, struct mutex_waiter *ux_waiter)
 {
-	struct list_head *pos = NULL;
-	struct list_head *n = NULL;
-	struct mutex_waiter *waiter = NULL;
+	struct mutex_waiter *first = lock->first_waiter;
+	struct mutex_waiter *pos = first;
 
-	list_for_each_safe(pos, n, head) {
-		waiter = list_entry(pos, struct mutex_waiter, list);
-		if (!test_task_ux(waiter->task)) {
-			list_add(entry, waiter->list.prev);
+	do {
+		if (!test_task_ux(pos->task)) {
+			list_add_tail(&ux_waiter->list, &pos->list);
+			if (pos == first)
+				lock->first_waiter = ux_waiter;
 			return;
 		}
-	}
+		pos = list_next_entry(pos, list);
+	} while (pos != first);
 
-	if (pos == head)
-		list_add_tail(entry, head);
+	list_add_tail(&ux_waiter->list, &first->list);
 }
 
-static bool mutex_list_add(struct task_struct *task, struct list_head *entry, struct list_head *head, struct mutex *lock)
+static bool mutex_list_add(struct task_struct *task, struct mutex_waiter *waiter, struct mutex *lock)
 {
-	bool is_ux = test_task_ux(task);
-
-	if (!entry || !head || !lock)
+	if (!waiter || !lock || !lock->first_waiter)
 		return false;
 
-	if (is_ux) {
-		mutex_list_add_ux(entry, head);
+	if (test_task_ux(task)) {
+		mutex_list_add_ux(lock, waiter);
 		return true;
 	}
 
@@ -138,19 +124,20 @@ static void mutex_update_ux_cnt_when_remove(struct mutex *lock)
 #endif
 
 static void android_vh_alter_mutex_list_add_handler(void *unused, struct mutex *lock,
-			struct mutex_waiter *waiter, struct list_head *list, bool *already_on_list)
+			struct mutex_waiter *waiter, bool *already_on_list)
 {
 	if (likely(locking_opt_enable(LK_MUTEX_ENABLE)))
-		*already_on_list = mutex_list_add(current, &waiter->list, list, lock);
-
-#ifdef CONFIG_OPLUS_LOCKING_OSQ
-	if (likely(locking_opt_enable(LK_OSQ_ENABLE)))
-		mutex_update_ux_cnt_when_add(lock);
-#endif
+		*already_on_list = mutex_list_add(current, waiter, lock);
 }
 
 static void android_vh_mutex_wait_start_handler(void *unused, struct mutex *lock)
 {
+#ifdef CONFIG_OPLUS_LOCKING_OSQ
+	/* the hook above is not called for the first waiter */
+	if (likely(locking_opt_enable(LK_OSQ_ENABLE)))
+		mutex_update_ux_cnt_when_add(lock);
+#endif
+
 	if (unlikely(!locking_opt_enable(LK_MUTEX_ENABLE)))
 		return;
 

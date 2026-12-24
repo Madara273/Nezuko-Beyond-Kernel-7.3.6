@@ -96,7 +96,6 @@ static wait_queue_head_t snapshotd_wait;
 static atomic_t snapshotd_wait_flag;
 static atomic_t snapshotd_init_flag = ATOMIC_LONG_INIT(0);
 static struct task_struct *snapshotd_task;
-static DEFINE_MUTEX(pressure_event_lock);
 static pid_t swapd_pid = -1;
 static unsigned long long hs_swap_last_anon_pagefault;
 static unsigned long last_anon_snapshot_time;
@@ -1740,12 +1739,12 @@ static void swapd_stop(int nid)
 static int mem_hotplug_swapd_notifier(struct notifier_block *nb,
 		unsigned long action, void *data)
 {
-	struct memory_notify *arg = (struct memory_notify*)data;
-	int nid = arg->status_change_nid;
+	struct node_notify *arg = data;
+	int nid = arg->nid;
 
-	if (action == MEM_ONLINE)
+	if (action == NODE_ADDED_FIRST_MEMORY)
 		swapd_run(nid);
-	else if (action == MEM_OFFLINE)
+	else if (action == NODE_REMOVED_LAST_MEMORY)
 		swapd_stop(nid);
 
 	return NOTIFY_OK;
@@ -1898,9 +1897,9 @@ static int swapd_init(struct zram *zram)
 {
 	int ret;
 
-	ret = register_memory_notifier(&swapd_notifier_nb);
+	ret = register_node_notifier(&swapd_notifier_nb);
 	if (ret) {
-		log_err("register_memory_notifier failed, ret = %d\n", ret);
+		log_err("register_node_notifier failed, ret = %d\n", ret);
 		return ret;
 	}
 
@@ -1925,7 +1924,7 @@ create_swapd_fail:
 	snapshotd_exit();
 snapshotd_fail:
 	unregister_panel_event_notifier();
-	unregister_memory_notifier(&swapd_notifier_nb);
+	unregister_node_notifier(&swapd_notifier_nb);
 	return ret;
 }
 
@@ -1934,7 +1933,7 @@ static void swapd_exit(void)
 	destroy_swapd_thread();
 	snapshotd_exit();
 	unregister_panel_event_notifier();
-	unregister_memory_notifier(&swapd_notifier_nb);
+	unregister_node_notifier(&swapd_notifier_nb);
 	atomic_set(&swapd_enabled, 0);
 }
 

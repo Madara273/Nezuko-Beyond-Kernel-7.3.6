@@ -240,8 +240,7 @@ void fbg_sysctl_init(void)
 
 	ib_last_time = ktime_get();
 	intput_boost_duration = INPUT_BOOST_DURATION;
-	hrtimer_init(&ibtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	ibtimer.function = &input_boost_timeout;
+	hrtimer_setup(&ibtimer, input_boost_timeout, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	hdr = register_sysctl("fbg", frame_boost_table);
 	kmemleak_not_leak(hdr);

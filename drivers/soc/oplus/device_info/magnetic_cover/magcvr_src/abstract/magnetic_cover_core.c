@@ -1120,9 +1120,8 @@ static int magcvr_init_timer(struct magnetic_cover_info *magcvr_info)
 		MAG_CVR_LOG("not support timer\n");
 		return 0;
 	}
-	hrtimer_init(&magcvr_info->check_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&magcvr_info->check_hrtimer, magcvr_check_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	magcvr_info->check_time = ktime_set(magcvr_info->check_hrtimer_s, magcvr_info->check_hrtimer_ms * MS_TO_NS);
-	magcvr_info->check_hrtimer.function = magcvr_check_hrtimer;
 	MAG_CVR_LOG("%s:check_hrtimer_s:%llu check_hrtimer_ms:%llu\n", __func__, magcvr_info->check_hrtimer_s, magcvr_info->check_hrtimer_ms);
 	return 0;
 }

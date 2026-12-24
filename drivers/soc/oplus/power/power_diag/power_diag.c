@@ -223,7 +223,7 @@ static int debug_power_pm_event_func(struct notifier_block *notifier, unsigned l
 		case PM_SUSPEND_PREPARE:
 			is_enter_suspend = true;
 			power_diag_info("SUSPEND DETECTED\n");
-			del_timer_sync(&power_debug_info.debug_power_timer);
+			timer_delete_sync(&power_debug_info.debug_power_timer);
 			return NOTIFY_DONE;
 		case PM_POST_SUSPEND:
 			is_enter_suspend = false;

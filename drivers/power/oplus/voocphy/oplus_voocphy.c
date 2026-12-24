@@ -1205,8 +1205,7 @@ static void oplus_voocphy_monitor_timer_init (struct oplus_voocphy_manager *chip
 	chip->mornitor_evt[VOOC_THREAD_TIMER_IBUS_CHECK].timeout = false;
 
 	//init hrtimer
-	hrtimer_init(&chip->monitor_btimer,CLOCK_MONOTONIC,HRTIMER_MODE_REL);
-	chip->monitor_btimer.function = oplus_voocphy_monitor_base_timer;
+	hrtimer_setup(&chip->monitor_btimer, oplus_voocphy_monitor_base_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	voocphy_dbg( "vooc: create timers successfully");
 }

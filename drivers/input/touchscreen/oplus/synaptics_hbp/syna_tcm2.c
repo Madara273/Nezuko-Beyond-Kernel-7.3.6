@@ -3715,8 +3715,7 @@ static int syna_dev_probe(struct platform_device *pdev)
 			create_singlethread_workqueue("sp_resume0");
 	INIT_WORK(&tcm->speed_up_work, syna_speedup_resume);
 
-	hrtimer_init(&tcm->insert_timestamp_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	tcm->insert_timestamp_timer.function = set_insert_timestamp;
+	hrtimer_setup(&tcm->insert_timestamp_timer, set_insert_timestamp, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	/* syna_tcm_enable_predict_reading */
 	syna_tcm_enable_predict_reading(tcm->tcm_dev, true);
 

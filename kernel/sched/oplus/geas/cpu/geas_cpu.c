@@ -423,21 +423,25 @@ int update_targetload_ctrl_values(const struct ctl_table *table, int write,
 	return ret;
 }
 
-static void geas_sched_resume(void)
+static void geas_sched_resume(void *data)
 {
 	geas_sched_ktime_suspended = false;
 }
 
-static int geas_sched_suspend(void)
+static int geas_sched_suspend(void *data)
 {
 	geas_ktime_last = ktime_get();
 	geas_sched_ktime_suspended = true;
 	return 0;
 }
 
-static struct syscore_ops geas_syscore_ops = {
+static const struct syscore_ops geas_syscore_ops = {
 	.resume		= geas_sched_resume,
-	.suspend	= geas_sched_suspend
+	.suspend	= geas_sched_suspend,
+};
+
+static struct syscore geas_syscore = {
+	.ops = &geas_syscore_ops,
 };
 
 /* depend on walt */
@@ -542,7 +546,7 @@ int geas_cpu_component_init(void)
 	if (ret != 0)
 		return ret;
 
-	register_syscore_ops(&geas_syscore_ops);
+	register_syscore(&geas_syscore);
 
 	ret = sharebuck_init();
 	if (ret != 0)

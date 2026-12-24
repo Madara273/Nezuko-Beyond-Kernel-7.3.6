@@ -2452,8 +2452,7 @@ static int vibrator_init(struct aw_haptic *aw_haptic)
 {
 	aw_dev_info("%s: enter\n", __func__);
 
-	hrtimer_init(&aw_haptic->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	aw_haptic->timer.function = vibrator_timer_func;
+	hrtimer_setup(&aw_haptic->timer, vibrator_timer_func, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	INIT_WORK(&aw_haptic->vibrator_work, vibrator_work_routine);
 	INIT_WORK(&aw_haptic->rtp_work, rtp_work_routine);
 	INIT_WORK(&aw_haptic->rtp_key_work, rtp_key_work_routine);

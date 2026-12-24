@@ -662,7 +662,7 @@ static int __init oplus_vip_task_init(void)
 
 	INIT_WORK(&s_clean_work, try_clean_hash_time_table);
 	timer_setup(&oplus_vip_task_report_timer, oplus_vip_task_timer_function, 0);
-	vip_task_wq = alloc_workqueue("oplus_vip_task", 0, 0);
+	vip_task_wq = alloc_workqueue("oplus_vip_task", WQ_PERCPU, 0);
 	if (!vip_task_wq)
 		return -ENOMEM;
 

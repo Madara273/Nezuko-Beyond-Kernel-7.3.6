@@ -26,7 +26,6 @@
 #include "../utils/oplus_power_hook_utils.h"
 #include "oplus_alarmtimer_hook.h"
 
-#define ALARM_RESTART   "alarm_restart"
 #define TIMERFD_POLL    "timerfd_poll"
 
 #define OPLUS_ALARMTIMER_HOOK_ON     "oplus_alarmtimer_hook_on"
@@ -37,8 +36,6 @@
 
 #define NON_TIMERFD_ALARM_MAX  50
 #define ALARM_STAT_ARRAY_SIZE  50
-
-#define ALARM_NUMTYPE 2
 
 struct timerfd_ctx {
 	union {
@@ -63,6 +60,7 @@ struct alarm_info {
 	int pid;
 	long long exp;
 	void *func;
+	struct alarm *alarm;
 };
 
 struct fired_alarm_info {
@@ -90,9 +88,6 @@ struct trigger_info {
 };
 
 static struct trigger_info alarm_trigger;
-
-static struct alarm *restart_alarm[ALARM_NUMTYPE] = {NULL};
-static int alarm_type;
 
 static bool has_alarm_fired = false;
 static struct fired_alarm_info fired_alarm_info;
@@ -132,6 +127,7 @@ void ntf_alarms_add(struct alarm *alarm, struct alarm_info *alarm_elm)
 	alarm_elm->pid  = current->pid;
 	alarm_elm->exp  = ktime_to_ms(alarm->node.expires);
 	alarm_elm->func = alarm->function;
+	alarm_elm->alarm = alarm;
 }
 
 void ntf_alarms_clear(struct alarm_info *alarm_elm)
@@ -140,6 +136,7 @@ void ntf_alarms_clear(struct alarm_info *alarm_elm)
 	alarm_elm->pid  = -1;
 	alarm_elm->exp  = 0;
 	alarm_elm->func = NULL;
+	alarm_elm->alarm = NULL;
 }
 
 static inline bool isalarm(struct timerfd_ctx *ctx)
@@ -183,62 +180,6 @@ static void alarm_trigger_add(struct alarm_info *frd_alarm, struct trigger_info 
 				frd_alarm->comm, frd_alarm->pid);
 	}
 }
-
-
-/*
- * kretprobe alarm_restart()
- * hook on function entry to get parameter “alarm”
- */
-static int krp_handler_alarm_restart(struct kretprobe_instance *ri, struct pt_regs *regs)
-{
-	struct alarm *temp_alarm = (struct alarm *)regs->regs[0];
-	alarm_type = temp_alarm->type;
-
-	if(alarm_type < ALARM_NUMTYPE) {
-		restart_alarm[alarm_type] = temp_alarm;
-	}
-
-	return 0;
-}
-
-static struct kretprobe krp_alarm_restart = {
-	.entry_handler		= krp_handler_alarm_restart,
-	.kp = {
-		.symbol_name	= ALARM_RESTART,
-	},
-};
-
-
-static int kp_handler_alarm_restart(struct kprobe *kp, struct pt_regs *regs)
-{
-	unsigned long flags = 0;
-	//record none timerfd_alarmproc from restart alarm
-	if(restart_alarm[alarm_type] &&
-		!is_timerfd_alarmproc_function(restart_alarm[alarm_type]->function)) {
-		spin_lock_irqsave(&non_timerfd_alarms.lock, flags);
-		ntf_alarms_add(restart_alarm[alarm_type], \
-			&non_timerfd_alarms.alarm_info[non_timerfd_alarms.end]);
-		non_timerfd_alarms.end = ((non_timerfd_alarms.end + 1) % NON_TIMERFD_ALARM_MAX);
-		spin_unlock_irqrestore(&non_timerfd_alarms.lock, flags);
-	}
-
-	restart_alarm[alarm_type] = NULL;
-
-	return 0;
-}
-
-/*
- * Kprobe alarmtimer_restart()
- * hook before:
- * alarmtimer_restart()
- *    -->spin_unlock_irqrestore(&base->lock, flags)
- * after: alarmtimer_enqueue()
- */
-static struct kprobe kp_alarm_restart = {
-	.symbol_name = ALARM_RESTART,
-	.pre_handler = kp_handler_alarm_restart,
-	.offset = 0xA0,
-};
 
 
 static void handler_timerfd_poll(struct file *file)
@@ -304,13 +245,17 @@ static struct kretprobe krp_timerfd_poll = {
 
 static void alarmtimer_start_trace_probe(void *unused, struct alarm *alarm, ktime_t now)
 {
-	//record none timerfd_alarmproc alarm
+	unsigned long flags;
+
+	/*
+	 * Record none timerfd_alarmproc alarm. This also sees every restart,
+	 * and it runs with interrupts off when a posix timer is armed.
+	 */
 	if(alarm->function && !is_timerfd_alarmproc_function(alarm->function)) {
-		spin_lock_bh(&non_timerfd_alarms.lock);
+		spin_lock_irqsave(&non_timerfd_alarms.lock, flags);
 		ntf_alarms_add(alarm, &non_timerfd_alarms.alarm_info[non_timerfd_alarms.end]);
 		non_timerfd_alarms.end = ((non_timerfd_alarms.end + 1) % NON_TIMERFD_ALARM_MAX);
-		spin_unlock_bh(&non_timerfd_alarms.lock);
-
+		spin_unlock_irqrestore(&non_timerfd_alarms.lock, flags);
 	}
 }
 
@@ -321,7 +266,7 @@ static void ntf_alarm_work(struct work_struct *work)
 	bool find_kernel_alarm_source = false;
 	long long exp;
 	struct alarm *alarm;
-	long long non_timerfd_exp;
+	struct alarm_info *info;
 
 	struct fired_alarm_info *fired_info = container_of(work, struct fired_alarm_info, ntf_work);
 
@@ -338,21 +283,27 @@ static void ntf_alarm_work(struct work_struct *work)
 	if((oplus_pm_suspend_target_state == PM_SUSPEND_TO_IDLE) &&
 		fired_alarm_info.fired_alarm.func &&
 		(!is_timerfd_alarmproc_function(fired_alarm_info.fired_alarm.func))) {
-		spin_lock_bh(&non_timerfd_alarms.lock);
-		for(i = 0; i < NON_TIMERFD_ALARM_MAX; i++) {
-			non_timerfd_exp = non_timerfd_alarms.alarm_info[i].exp;
-			if(fired_alarm_info.fired_alarm.exp == non_timerfd_exp) {
+		spin_lock_irq(&non_timerfd_alarms.lock);
+		/*
+		 * The alarm is recorded before its new expiry is stored, so look
+		 * for the last record of the same alarm instead of the same time.
+		 */
+		for(i = 1; i <= NON_TIMERFD_ALARM_MAX; i++) {
+			info = &non_timerfd_alarms.alarm_info[(non_timerfd_alarms.end +
+					NON_TIMERFD_ALARM_MAX - i) % NON_TIMERFD_ALARM_MAX];
+			if(info->alarm == alarm &&
+				info->func == fired_alarm_info.fired_alarm.func) {
 				strncpy(fired_alarm_info.fired_alarm.comm, \
-					non_timerfd_alarms.alarm_info[i].comm, TASK_COMM_LEN - 1);
+					info->comm, TASK_COMM_LEN - 1);
 				fired_alarm_info.fired_alarm.comm[TASK_COMM_LEN - 1] = '\0';
-				fired_alarm_info.fired_alarm.pid = non_timerfd_alarms.alarm_info[i].pid;
+				fired_alarm_info.fired_alarm.pid = info->pid;
 
 				find_kernel_alarm_source = true;
-				ntf_alarms_clear(&non_timerfd_alarms.alarm_info[i]);
+				ntf_alarms_clear(info);
 				break;
 			}
 		}
-		spin_unlock_bh(&non_timerfd_alarms.lock);
+		spin_unlock_irq(&non_timerfd_alarms.lock);
 
 		if(find_kernel_alarm_source) {
 			alarm_trigger_add(&fired_alarm_info.fired_alarm, &alarm_trigger);
@@ -383,7 +334,7 @@ static void ntf_alarm_work(struct work_struct *work)
  *		|					(i.e. alarm_handle_timer)
  *		|						|
  *	find trigger source from timerfd_poll		find trigger source from
- *							alarm_start/alarm_restart
+ *							alarm_start_timer
  */
 static void alarmtimer_fired_trace_probe(void *unused, struct alarm *alarm, ktime_t now)
 {
@@ -416,15 +367,11 @@ static ssize_t oplus_alarmtimer_hook_write(struct file *file,
 
 	alarmtimer_hook_on = !!(val);
 	if(alarmtimer_hook_on) {
-		enable_kprobe_func(&krp_alarm_restart.kp);
-		enable_kprobe_func(&kp_alarm_restart);
 		enable_kprobe_func(&krp_timerfd_poll.kp);
 
 		find_and_register_tracepoint_probe(alarmtimer_tracepoints_table, tpt_size);
 
 	} else {
-		disable_kprobe_func(&krp_alarm_restart.kp);
-		disable_kprobe_func(&kp_alarm_restart);
 		disable_kprobe_func(&krp_timerfd_poll.kp);
 
 		unregister_tracepoint_probe(alarmtimer_tracepoints_table, tpt_size);
@@ -556,16 +503,6 @@ int alarmtimer_hook_init(void)
 
 	alarm_trigger_reset(&alarm_trigger);
 
-	ret = register_kretprobe(&krp_alarm_restart);
-	if (ret < 0) {
-		pr_info("[alarmtimer_hook] register alarm_restart kretprobe failed with %d", ret);
-	}
-
-	ret = register_kprobe(&kp_alarm_restart);
-	if (ret < 0) {
-		pr_info("[alarmtimer_hook] register alarm_restart kprobe failed with %d", ret);
-	}
-
 	ret = register_kretprobe(&krp_timerfd_poll);
 	if (ret < 0) {
 		pr_info("[alarmtimer_hook] register timerfd_poll kretprobe failed with %d\n", ret);
@@ -599,9 +536,6 @@ out:
 void alarmtimer_hook_exit(void)
 {
 	int tpt_size = 0;
-
-	unregister_kretprobe(&krp_alarm_restart);
-	unregister_kprobe(&kp_alarm_restart);
 
 	unregister_kretprobe(&krp_timerfd_poll);
 

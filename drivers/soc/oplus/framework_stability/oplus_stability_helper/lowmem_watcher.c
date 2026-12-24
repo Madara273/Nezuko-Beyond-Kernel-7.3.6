@@ -228,7 +228,8 @@ static void lowmem_report_func(struct work_struct *work)
 	do_lowmem_report(&g_mem_config);
 }
 
-void lowmem_report(void *ignore, int order, gfp_t gfp_flags)
+void lowmem_report(void *ignore, gfp_t gfp_flags, int order,
+		   struct mem_cgroup *memcg)
 {
 	struct mem_config *confg = &g_mem_config;
 	static atomic_t atomic_lmk = ATOMIC_INIT(0);

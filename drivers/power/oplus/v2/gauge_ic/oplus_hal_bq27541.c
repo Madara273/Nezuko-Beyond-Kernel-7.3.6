@@ -108,7 +108,6 @@ static const char *gpio_status_name[] = {
 	[GPIO_STATUS_NOT_SUPPORT] = "not support",
 };
 
-static DEFINE_MUTEX(bq27541_i2c_access);
 static bool get_smem_batt_info(oplus_gauge_auth_result *auth, int kk);
 static bool
 init_gauge_auth(struct chip_bq27541 *chip, oplus_gauge_auth_result *rst,

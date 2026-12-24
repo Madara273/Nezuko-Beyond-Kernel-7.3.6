@@ -511,9 +511,7 @@ int tcpci_timer_init(struct tcpc_device *tcpc)
 	tcpc->timer_task = kthread_run(tcpc_timer_thread_fn, tcpc,
 				       "tcpc_timer_%s", tcpc->desc.name);
 	for (i = 0; i < PD_TIMER_NR; i++) {
-		hrtimer_init(&tcpc->tcpc_timer[i].timer,
-					CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		tcpc->tcpc_timer[i].timer.function = tcpc_timer_call;
+		hrtimer_setup(&tcpc->tcpc_timer[i].timer, tcpc_timer_call, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 		tcpc->tcpc_timer[i].tcpc = tcpc;
 	}
 	tcpc->wakeup_wake_lock =

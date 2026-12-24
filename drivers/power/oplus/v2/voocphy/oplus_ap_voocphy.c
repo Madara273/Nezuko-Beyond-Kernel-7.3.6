@@ -6569,7 +6569,7 @@ enum hrtimer_restart oplus_voocphy_monitor_base_timer(struct hrtimer* timer)
 			}
 		}
 	}
-	hrtimer_forward(&chip->monitor_btimer, chip->monitor_btimer.base->get_time(), chip->moniotr_kt);
+	hrtimer_forward(&chip->monitor_btimer, hrtimer_cb_get_time(&chip->monitor_btimer), chip->moniotr_kt);
 
 	return HRTIMER_RESTART;
 }
@@ -6672,8 +6672,7 @@ static void oplus_voocphy_monitor_timer_init (struct oplus_voocphy_manager *chip
         chip->mornitor_evt[VOOC_THREAD_TIMER_IBUS_CHECK].timeout = false;
 
         //init hrtimer
-        hrtimer_init(&chip->monitor_btimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-        chip->monitor_btimer.function = oplus_voocphy_monitor_base_timer;
+        hrtimer_setup(&chip->monitor_btimer, oplus_voocphy_monitor_base_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
         voocphy_dbg( "vooc: create timers successfully");
 }

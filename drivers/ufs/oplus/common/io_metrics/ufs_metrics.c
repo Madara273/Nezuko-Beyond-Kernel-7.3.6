@@ -288,20 +288,22 @@ static void update_ufs_metrics(bool is_read, int transfer_len, ktime_t elapsed_i
 
 /* UFS command completion callback function */
 void cb_android_vh_ufs_compl_command(void *ignore, struct ufs_hba *hba,
-                                     struct ufshcd_lrb *lrbp)
+                                     struct scsi_cmnd *cmd)
 {
+    struct ufshcd_lrb *lrbp;
     ktime_t elapsed_in_ufs;
     int transfer_len = 0;
 
     if (unlikely(!io_metrics_enabled)) {
         return;
     }
-    if (!lrbp->cmd) {
+    if (!cmd) {
         return;
     }
+    lrbp = scsi_cmd_priv(cmd);
     /*complete*/
     elapsed_in_ufs = lrbp->compl_time_stamp - lrbp->issue_time_stamp;
-    switch (lrbp->cmd->cmnd[0]) {
+    switch (cmd->cmnd[0]) {
         case READ_6:
         case READ_10:
         case READ_16:

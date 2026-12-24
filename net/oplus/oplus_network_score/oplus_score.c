@@ -256,10 +256,10 @@ static unsigned int score_hook(void *priv, struct sk_buff *skb, const struct nf_
   struct udphdr *uh = udp_hdr(skb); int dif = skb_dst(skb) && skb_dst(skb)->dev ? skb_dst(skb)->dev->ifindex : skb->skb_iif;
   if (skb->protocol == htons(ETH_P_IP))
    sk = __udp4_lib_lookup(dev_net(skb->dev), ip_hdr(skb)->saddr, uh->source,
-                         ip_hdr(skb)->daddr, uh->dest, dif, 0, &udp_table, skb);
+                         ip_hdr(skb)->daddr, uh->dest, dif, 0, skb);
   else
    sk = __udp6_lib_lookup(dev_net(skb->dev), &ipv6_hdr(skb)->saddr, uh->source,
-                         &ipv6_hdr(skb)->daddr, uh->dest, dif, 0, &udp_table, skb);
+                         &ipv6_hdr(skb)->daddr, uh->dest, dif, 0, skb);
  }
  if (proto == IPPROTO_ICMP && !up && icmp_hdr(skb)->type == ICMP_ECHOREPLY) {
   spin_lock_bh(&score_lock); uid = ping_uid(ntohs(icmp_hdr(skb)->un.echo.id)); spin_unlock_bh(&score_lock);

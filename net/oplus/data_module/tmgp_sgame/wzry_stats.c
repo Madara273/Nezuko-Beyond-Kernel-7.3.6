@@ -700,7 +700,7 @@ static int wzry_action_event(u64 dpi_id, int startStop)
 	if (startStop) {
 		mod_timer(&s_get_delay_timer, jiffies + s_get_intvl * HZ);
 	} else {
-		del_timer_sync(&s_get_delay_timer);
+		timer_delete_sync(&s_get_delay_timer);
 	}
 	return 0;
 }
@@ -757,7 +757,7 @@ ctl_failed:
 
 void wzry_stats_fini(void)
 {
-	del_timer_sync(&s_get_delay_timer);
+	timer_delete_sync(&s_get_delay_timer);
 	probe_func_deinit();
 	unregister_netlink_request(COMM_NETLINK_EVENT_GET_WZRY_SERVER_IP);
 	dpi_unregister_result_notify(DPI_ID_TMGP_SGAME_STREAM_GAME_DATA);

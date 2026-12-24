@@ -298,7 +298,7 @@ static void uprobe_timed_out_timer(struct timer_list *t)
 	}
 }
 
-static int timer_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs)
+static int timer_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs, __u64 *data)
 {
 	struct oplus_uprobe *ou = container_of(self, struct oplus_uprobe, consumer);
 
@@ -310,12 +310,12 @@ static int timer_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs)
 
 static int timer_handler_ret(struct uprobe_consumer *self,
                                 unsigned long func,
-                                struct pt_regs *regs)
+                                struct pt_regs *regs, __u64 *data)
 {
 	struct oplus_uprobe *ou = container_of(self, struct oplus_uprobe, consumer);
 
 	pr_storage(OPLUS_UPROBE_LOG_TAG "oplus_uprobe handler_ret\n");
-	del_timer_sync(&ou->param.timer);
+	timer_delete_sync(&ou->param.timer);
 	return 0;
 }
 
@@ -440,7 +440,7 @@ process_fetch_insn(struct fetch_insn *code, void *rec, void *dest,
 		pt_regs_write_reg(regs, offset, (unsigned long)set_val);
 		kfree(reg_string);
 		break;
-	case FETCH_OP_DATA:
+	case FETCH_OP_IMMSTR:
 		oplus_regs_set_return_value(regs, code->offset);
 		oplus_instruction_pointer_set(regs, oplus_procedure_link_pointer(regs));
 		val = regs_return_value(regs);
@@ -477,7 +477,7 @@ process_fetch_insn(struct fetch_insn *code, void *rec, void *dest,
 	return 0;
 }
 
-static int none_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs)
+static int none_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs, __u64 *data)
 {
 	struct oplus_uprobe *ou = container_of(self, struct oplus_uprobe, consumer);
 
@@ -486,7 +486,7 @@ static int none_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs)
 
 }
 
-static int keyvalue_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs)
+static int keyvalue_handler_pre(struct uprobe_consumer *self, struct pt_regs *regs, __u64 *data)
 {
 	struct oplus_uprobe *ou = container_of(self, struct oplus_uprobe, consumer);
 	int argc = ou->param.nr_args;
@@ -505,7 +505,7 @@ static int keyvalue_handler_pre(struct uprobe_consumer *self, struct pt_regs *re
 
 }
 
-static int keyvalue_handler_ret(struct uprobe_consumer *self, unsigned long func, struct pt_regs *regs)
+static int keyvalue_handler_ret(struct uprobe_consumer *self, unsigned long func, struct pt_regs *regs, __u64 *data)
 {
 	struct oplus_uprobe *ou = container_of(self, struct oplus_uprobe, consumer);
 	int argc = ou->param.nr_args;
@@ -542,7 +542,7 @@ static int parse_probe_vars(char *arg, const struct fetch_type *t,
 	} else if (!strcmp(arg, "setret")) {
 		pr_storage(OPLUS_UPROBE_LOG_TAG "setret\n");
 		if(oplus_uprobe_enable == 1) {
-			code->op = FETCH_OP_DATA;
+			code->op = FETCH_OP_IMMSTR;
 			ret = kstrtoint(value, 0, &retval);
 			if (ret) {
 				pr_err(OPLUS_UPROBE_LOG_TAG "parse set retvalue failed\n");
@@ -1352,7 +1352,7 @@ static void __exit oplus_uprobe_exit(void)
 module_init(oplus_uprobe_init);
 module_exit(oplus_uprobe_exit);
 
-MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 MODULE_AUTHOR("Cheng");
 MODULE_DESCRIPTION("oplus uprobe driver");
 MODULE_LICENSE("GPL v2");

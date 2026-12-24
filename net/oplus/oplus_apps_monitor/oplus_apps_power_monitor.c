@@ -509,7 +509,7 @@ static void report_timer_restart(void)
 static void report_timer_del(void)
 {
 	printk("[app_monitor]:report_timer_del\n");
-	del_timer_sync(&apps_monitor_report_timer);
+	timer_delete_sync(&apps_monitor_report_timer);
 }
 
 static void oplus_app_monitor_start(void)

@@ -116,9 +116,9 @@ static bool handle_param_setup(char *key, char *value)
 	} else if (!strcmp(key, "boot-completed")) {
 		int is_boot_completed;
 		POWER_MONITOR_DEBUG_PRINTK("boot-completed theia: del g_recovery_data timer when reboot\n");
-		del_timer(&g_bright_data.timer);
-		del_timer(&g_black_data.timer);
-		del_timer(&g_recovery_data.timer);
+		timer_delete(&g_bright_data.timer);
+		timer_delete(&g_black_data.timer);
+		timer_delete(&g_recovery_data.timer);
 		if (sscanf(value, "%d", &is_boot_completed) == 1)
 			g_system_boot_completed = !!is_boot_completed;
 	} else {

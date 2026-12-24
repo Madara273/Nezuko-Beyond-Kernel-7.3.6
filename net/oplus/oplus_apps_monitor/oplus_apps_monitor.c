@@ -125,7 +125,7 @@ static int rrt_period_report_enable = 1;
 static int rrt_period_report_timer = 5; /* 5 sec */
 static struct timer_list apps_monitor_timer;
 
-static DEFINE_MUTEX(apps_monitor_netlink_mutex);
+static __maybe_unused DEFINE_MUTEX(apps_monitor_netlink_mutex);
 static struct ctl_table_header *apps_monitor_table_hrd;
 static rwlock_t apps_monitor_lock;
 

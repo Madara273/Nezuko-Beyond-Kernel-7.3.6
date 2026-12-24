@@ -449,7 +449,7 @@ static int do_execveat_common_entry_handler(struct kretprobe_instance *ri, struc
 {
 	char *absolute_path_buf = NULL;
 	char *absolute_path = NULL;
-	struct path *p_f_path = &(current->mm->exe_file->f_path);
+	const struct path *p_f_path = &(current->mm->exe_file->f_path);
 
 	if (p_f_path == NULL) {
 		goto out_ret;

@@ -428,10 +428,10 @@ static struct sock *snap_lookup_udp(struct sk_buff *skb)
 	if (skb->protocol == htons(ETH_P_IPV6))
 		return __udp6_lib_lookup(net, &ipv6_hdr(skb)->saddr, uh->source,
 					 &ipv6_hdr(skb)->daddr, uh->dest,
-					 inet6_iif(skb), 0, &udp_table, skb);
+					 inet6_iif(skb), 0, skb);
 	return __udp4_lib_lookup(net, ip_hdr(skb)->saddr, uh->source,
 				 ip_hdr(skb)->daddr, uh->dest, inet_iif(skb), 0,
-				 &udp_table, skb);
+				 skb);
 }
 
 static void hook_fun(struct sk_buff *skb, int out)

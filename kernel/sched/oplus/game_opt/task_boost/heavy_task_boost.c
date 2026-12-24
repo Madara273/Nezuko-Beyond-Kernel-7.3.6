@@ -507,10 +507,9 @@ checking_boost_hrtimer_callback(struct hrtimer *timer)
 
 static noinline void timer_init(void)
 {
-	hrtimer_init(&checking_boost_hrtimer, CLOCK_MONOTONIC,
-		     HRTIMER_MODE_REL);
+	hrtimer_setup(&checking_boost_hrtimer, checking_boost_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
-	checking_boost_hrtimer.function = checking_boost_hrtimer_callback;
+
 }
 
 int heavy_task_boost_init(void)

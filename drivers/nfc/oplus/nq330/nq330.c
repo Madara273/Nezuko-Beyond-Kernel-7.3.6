@@ -1169,7 +1169,7 @@ static long start_seccure_timer(unsigned long timer_value)
     {
         pr_err("start_seccure_timer: delete pending timer \n");
         /* delete timer if already pending */
-        del_timer(&secure_timer);
+        timer_delete(&secure_timer);
     }
     /* Start the timer if timer value is non-zero */
     if(timer_value)

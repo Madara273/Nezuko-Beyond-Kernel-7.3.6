@@ -3028,8 +3028,7 @@ static void register_tri_key_dev_work(struct work_struct *work)
 	}
 
 	INIT_WORK(&chip->dwork, tri_key_dev_work);
-	hrtimer_init(&tri_key_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	tri_key_timer.function = tri_key_status_timeout;
+	hrtimer_setup(&tri_key_timer, tri_key_status_timeout, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	INIT_WORK(&tri_key_timeout_work, tri_key_timeout_work_func);
 /*get data when reboot*/
 	if (g_the_chip->threeaxis_hall_support) {

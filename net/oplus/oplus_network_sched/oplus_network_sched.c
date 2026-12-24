@@ -227,7 +227,7 @@ static int ppq_tune(struct Qdisc *sch, struct nlattr *opt,
 	q->last = ktime_get();
 	q->rr_next = 0;
 	for (i = q->bands; i < oldbands; i++)
-		qdisc_tree_flush_backlog(q->queues[i]);
+		qdisc_purge_queue(q->queues[i]);
 	for (i = oldbands; i < q->bands; i++) {
 		q->queues[i] = queues[i];
 		if (q->queues[i] != &noop_qdisc)
@@ -387,9 +387,6 @@ static const struct Qdisc_class_ops ppq_class_ops = {
 	.dump		= ppq_dump_class,
 	.dump_stats	= ppq_dump_class_stats,
 };
-
-/* the original's priv_size */
-static_assert(sizeof(struct ppq_sched_data) == 0x148);
 
 static struct Qdisc_ops ppq_qdisc_ops __read_mostly = {
 	.cl_ops		= &ppq_class_ops,

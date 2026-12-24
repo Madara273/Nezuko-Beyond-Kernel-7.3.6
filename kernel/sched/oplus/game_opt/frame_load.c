@@ -76,21 +76,25 @@ u64 fg_ktime_get_ns(void)
 	return ktime_get_ns();
 }
 
-static void fg_resume(void)
+static void fg_resume(void *data)
 {
 	fg_ktime_suspended = false;
 }
 
-static int fg_suspend(void)
+static int fg_suspend(void *data)
 {
 	ktime_last = ktime_get();
 	fg_ktime_suspended = true;
 	return 0;
 }
 
-static struct syscore_ops fg_syscore_ops = {
+static const struct syscore_ops fg_syscore_ops = {
 	.resume		= fg_resume,
-	.suspend	= fg_suspend
+	.suspend	= fg_suspend,
+};
+
+static struct syscore fg_syscore = {
+	.ops = &fg_syscore_ops,
 };
 /*----------- frame group clock ------------------*/
 
@@ -610,7 +614,7 @@ static void frame_load_init_delay(void)
 	if (!initialized) {
 		build_sched_cluster_info();
 
-		register_syscore_ops(&fg_syscore_ops);
+		register_syscore(&fg_syscore);
 
 		register_trace_sched_switch(frame_sched_switch, NULL);
 		register_trace_android_vh_cpufreq_fast_switch(frame_android_vh_cpufreq_fast_switch, NULL);

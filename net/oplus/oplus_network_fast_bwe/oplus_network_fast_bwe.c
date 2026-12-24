@@ -291,7 +291,7 @@ static unsigned int oplus_fast_bwe_local_in_hook(void *priv, struct sk_buff *skb
 /* per-flow timer: compute + report, then unlink and free the node */
 static void report_fast_bwe_result_timer(struct timer_list *t)
 {
-	struct fast_bwe_node *n = from_timer(n, t, timer);
+	struct fast_bwe_node *n = timer_container_of(n, t, timer);
 	u64 bandwidth = 0, avg_delay = 0;
 	char if_name[16];
 	void *buf;

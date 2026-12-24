@@ -6297,9 +6297,8 @@ static int goodix_gt9966_ts_probe(struct spi_device *spi)
 
 	if(chip_info->pen_support) {
 		TPD_INFO("GT:%s, start check in pen hrtimer\n", __func__);
-		hrtimer_init(&chip_info->check_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+		hrtimer_setup(&chip_info->check_hrtimer, goodix_check_hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 		chip_info->check_time = ktime_set(GOODIX_CHECK_HRTIMER_S, GOODIX_CHECK_HRTIMER_NS);
-		chip_info->check_hrtimer.function = goodix_check_hrtimer;
 		chip_info->check_hrtimer_over = NO_CHECK_TIME;
 		INIT_WORK(&chip_info->check_pendown_work, pen_checkdown_work);
 	}
@@ -6511,3 +6510,4 @@ module_exit(tp_driver_exit_gt9966);
 MODULE_AUTHOR("Goodix, Inc.");
 MODULE_DESCRIPTION("GTP Touchpanel gt9966 Driver");
 MODULE_LICENSE("GPL v2");
+MODULE_IMPORT_NS("IIO_CONSUMER");

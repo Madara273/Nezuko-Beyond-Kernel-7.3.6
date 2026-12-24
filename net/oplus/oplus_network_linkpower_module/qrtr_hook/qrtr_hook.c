@@ -3,35 +3,22 @@
  * Copyright (C) 2018-2020 Oplus. All rights reserved.
  */
 
-#include <linux/kprobes.h>
 #include <linux/module.h>
+#include <linux/notifier.h>
+#include "../../../qrtr/qrtr.h"
 #include "../linkpower_netlink/linkpower_netlink.h"
 
 /* Netlink */
 extern int netlink_send_to_user(int msg_type, char *data, int data_len);
 
-/* Kprobe */
-#define QRTR_PRINT_WAKEUP_REASON_NAME "qrtr_print_wakeup_reason"
-#define QRTR_PRINT_WAKEUP_REASON_OFFSET_V1 0x134
-#define QRTR_PRINT_WAKEUP_REASON_OFFSET_V2 0x184
-#define QRTR_PRINT_SERVICE_ID_REGS_INDEX 24
-#define QRTR_PRINT_MSG_ID_REGS_INDEX 6
 #define QRTR_MSG_ID_MASK 0xFF000000
 #define QRTR_MSG_ID_SHIFT_COUNT 24
 #define QRTR_SERVICE_ID_INVALID_CHECK_MASK 0xFFFF0000
 
-static int handler_qrtr_print_wakeup_reason(struct kprobe *kp, struct pt_regs *regs);
+static int handler_qrtr_wakeup(struct notifier_block *nb, unsigned long service, void *preview);
 
-static struct kprobe kp_qrtr_print_wakeup_reason_v1 = {
-	.symbol_name = QRTR_PRINT_WAKEUP_REASON_NAME,
-	.pre_handler = handler_qrtr_print_wakeup_reason,
-	.offset = QRTR_PRINT_WAKEUP_REASON_OFFSET_V1,
-};
-
-static struct kprobe kp_qrtr_print_wakeup_reason_v2 = {
-	.symbol_name = QRTR_PRINT_WAKEUP_REASON_NAME,
-	.pre_handler = handler_qrtr_print_wakeup_reason,
-	.offset = QRTR_PRINT_WAKEUP_REASON_OFFSET_V2,
+static struct notifier_block qrtr_wakeup_nb = {
+	.notifier_call = handler_qrtr_wakeup,
 };
 
 /* Statistics */
@@ -45,22 +32,20 @@ struct qrtr_wakeup_st
 static struct qrtr_wakeup_st qrtr_wakeup_array[QRTR_WAKEUP_ARRAY_LEN];
 
 /**
- * @brief      The handler of kprobe hook.
+ * @brief      Counts a packet that woke the phone up.
  *
- * @param      kp    The kprobe
- * @param      regs  The regs
+ * @param      nb       The notifier block
+ * @param      service  The id of the service, negative if it is unknown
+ * @param      preview  The first eight bytes of the message
  *
- * @return     0
+ * @return     NOTIFY_OK
  */
-static int handler_qrtr_print_wakeup_reason(struct kprobe *kp, struct pt_regs *regs)
+static int handler_qrtr_wakeup(struct notifier_block *nb, unsigned long service, void *preview)
 {
 	int i = 0;
 	bool array_overflow = true;
-	uint64_t service_id = 0;
-	uint64_t msg_id = 0;
-
-	service_id = regs->regs[QRTR_PRINT_SERVICE_ID_REGS_INDEX];
-	msg_id = (regs->regs[QRTR_PRINT_MSG_ID_REGS_INDEX] & QRTR_MSG_ID_MASK) >> QRTR_MSG_ID_SHIFT_COUNT;
+	uint64_t service_id = service;
+	uint64_t msg_id = (*(uint64_t *)preview & QRTR_MSG_ID_MASK) >> QRTR_MSG_ID_SHIFT_COUNT;
 
 	if (((service_id & QRTR_SERVICE_ID_INVALID_CHECK_MASK) == 0) && (msg_id != 0)) {
 		for (i = 0; i < QRTR_WAKEUP_ARRAY_LEN; i++) {
@@ -84,10 +69,10 @@ static int handler_qrtr_print_wakeup_reason(struct kprobe *kp, struct pt_regs *r
 		}
 	} else {
 		printk("[qrtr_hook] failed to hook qrtr wakeup, invalid format [0x%llx 0x%llx]",
-		       regs->regs[QRTR_PRINT_SERVICE_ID_REGS_INDEX], regs->regs[QRTR_PRINT_MSG_ID_REGS_INDEX]);
+		       service_id, msg_id);
 	}
 
-	return 0;
+	return NOTIFY_OK;
 }
 
 /**
@@ -154,17 +139,12 @@ int qrtr_hook_init(void)
 {
 	int ret = 0;
 
-	ret = register_kprobe(&kp_qrtr_print_wakeup_reason_v1);
-	if (ret < 0) {
-		printk("[qrtr_hook] register qrtr kprobe v1 failed with %d", ret);
-	}
-
-	ret = register_kprobe(&kp_qrtr_print_wakeup_reason_v2);
-	if (ret < 0) {
-		printk("[qrtr_hook] register qrtr kprobe v2 failed with %d", ret);
-	}
-
 	memset(qrtr_wakeup_array, 0x0, sizeof(struct qrtr_wakeup_st) * QRTR_WAKEUP_ARRAY_LEN);
+
+	ret = qrtr_register_wakeup_notifier(&qrtr_wakeup_nb);
+	if (ret < 0) {
+		printk("[qrtr_hook] register qrtr wakeup notifier failed with %d", ret);
+	}
 
 	printk("[qrtr_hook] module init successfully!");
 	return 0;
@@ -175,6 +155,5 @@ int qrtr_hook_init(void)
  */
 void qrtr_hook_fini(void)
 {
-	unregister_kprobe(&kp_qrtr_print_wakeup_reason_v1);
-	unregister_kprobe(&kp_qrtr_print_wakeup_reason_v2);
+	qrtr_unregister_wakeup_notifier(&qrtr_wakeup_nb);
 }

@@ -15,6 +15,8 @@
 #include <linux/version.h>
 #include <linux/slab.h>
 #include <linux/vmalloc.h>
+#include <linux/mm.h>
+#include <linux/vmstat.h>
 #include <linux/proc_fs.h>
 #include <trace/hooks/mm.h>
 #include "memleak_debug_stackdepot.h"

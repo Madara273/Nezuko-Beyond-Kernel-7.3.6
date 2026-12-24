@@ -797,7 +797,7 @@ static int cb_init_ctl(struct cpufreq_policy *pol)
 		if (!cb->ctl_inited) {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 0)
 			if (!cb_qos_wq) {
-				cb_qos_wq = alloc_workqueue("cb_qos_wq", WQ_HIGHPRI, 0);
+				cb_qos_wq = alloc_workqueue("cb_qos_wq", WQ_HIGHPRI | WQ_PERCPU, 0);
 				if (!cb_qos_wq)
 					return -EFAULT;
 			}

@@ -141,13 +141,10 @@ static void ed_hrtimer_cancel_all(void)
 
 static void ed_hrtimer_init(void)
 {
-	hrtimer_init(&render_long_sleep_hrtimer, CLOCK_MONOTONIC,
-		     HRTIMER_MODE_REL);
-	hrtimer_init(&render_short_runtime_hrtimer, CLOCK_MONOTONIC,
-		     HRTIMER_MODE_REL);
+	hrtimer_setup(&render_long_sleep_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+	hrtimer_setup(&render_short_runtime_hrtimer, ed_hrtimer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
-	render_long_sleep_hrtimer.function = ed_hrtimer_callback;
-	render_short_runtime_hrtimer.function = ed_hrtimer_callback;
+
 }
 
 static void update_render_frame_runtime(u64 runtime, bool reset)

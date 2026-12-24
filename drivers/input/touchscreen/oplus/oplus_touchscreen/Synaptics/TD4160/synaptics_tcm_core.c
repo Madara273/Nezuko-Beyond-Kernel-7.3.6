@@ -4779,8 +4779,7 @@ static int syna_tcm_init_device(struct syna_tcm_hcd *tcm_hcd)
 	INIT_BUFFER(tcm_hcd->default_config, false);
 	INIT_BUFFER(tcm_hcd->report.buffer, true);
 
-	hrtimer_init(&tcm_hcd->watchdog, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	tcm_hcd->watchdog.function = syna_tcm_reset_timeout;
+	hrtimer_setup(&tcm_hcd->watchdog, syna_tcm_reset_timeout, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	INIT_WORK(&tcm_hcd->timeout_work, syna_reset_timeout_work);
 
 	retval = syna_tcm_alloc_mem(tcm_hcd,

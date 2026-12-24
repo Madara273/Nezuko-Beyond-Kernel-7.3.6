@@ -396,7 +396,7 @@ int Interrupt_Free(struct egis_data *egis)
 	if (fps_ints.drdy_irq_flag == DRDY_IRQ_ENABLE) {
 		DEBUG_PRINT("[egis] %s (DISABLE IRQ)\n", __func__);
 		disable_irq_nosync(gpio_irq);
-		del_timer_sync(&fps_ints.timer);
+		timer_delete_sync(&fps_ints.timer);
 		fps_ints.drdy_irq_flag = DRDY_IRQ_DISABLE;
 	}
 	return 0;
@@ -721,7 +721,7 @@ static int egis_remove(struct platform_device *pdev)
 {
 	DEBUG_PRINT("[egis] %s (#%d)\n", __func__, __LINE__);
 	free_irq(gpio_irq, g_data);
-	del_timer_sync(&fps_ints.timer);
+	timer_delete_sync(&fps_ints.timer);
 	wakeup_source_destroy(&wakeup_source_fp);
 
 	request_irq_done = 0;

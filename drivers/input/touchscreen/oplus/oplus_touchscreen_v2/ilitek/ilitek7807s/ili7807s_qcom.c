@@ -4869,7 +4869,7 @@ module_init(tp_driver_init_ili_7807s);
 module_exit(tp_driver_exit_ili_7807s);
 
 #if IS_MODULE(CONFIG_TOUCHPANEL_OPLUS)
-MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 #endif
 
 MODULE_DESCRIPTION("Touchscreen ili7807s Driver");

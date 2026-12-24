@@ -337,7 +337,7 @@ static void oplus_vooc_del_watchdog_timer(struct oplus_vooc_chip *chip)
 		chg_err("oplus_vooc_chip is not ready\n");
 		return;
 	}
-	del_timer(&chip->watchdog);
+	timer_delete(&chip->watchdog);
 }
 
 static void oplus_vooc_setup_watchdog_timer(struct oplus_vooc_chip *chip, unsigned int ms)
@@ -349,7 +349,7 @@ static void oplus_vooc_setup_watchdog_timer(struct oplus_vooc_chip *chip, unsign
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0))
 	mod_timer(&chip->watchdog, jiffies + msecs_to_jiffies(25000));
 #else
-	del_timer(&chip->watchdog);
+	timer_delete(&chip->watchdog);
 	chip->watchdog.expires = jiffies + msecs_to_jiffies(ms);
 	add_timer(&chip->watchdog);
 #endif
@@ -2411,7 +2411,7 @@ void fw_update_thread(struct work_struct *work)
 					chip->fastchg_dummy_started = false;
 					chip->fastchg_started = false;
 					chip->allow_reading = true;
-					del_timer(&chip->watchdog);
+					timer_delete(&chip->watchdog);
 				}
 			}
 			release_firmware(fw);
@@ -2426,7 +2426,7 @@ void fw_update_thread(struct work_struct *work)
 			chip->fastchg_dummy_started = false;
 			chip->fastchg_started = false;
 			chip->allow_reading = true;
-			del_timer(&chip->watchdog);
+			timer_delete(&chip->watchdog);
 		}
 	}
 	chip->mcu_update_ing = false;
@@ -2472,7 +2472,7 @@ void fw_update_thread_fix(struct work_struct *work)
 					chip->fastchg_dummy_started = false;
 					chip->fastchg_started = false;
 					chip->allow_reading = true;
-					del_timer(&chip->watchdog);
+					timer_delete(&chip->watchdog);
 				}
 			}
 			release_firmware(fw);
@@ -2487,7 +2487,7 @@ void fw_update_thread_fix(struct work_struct *work)
 			chip->fastchg_dummy_started = false;
 			chip->fastchg_started = false;
 			chip->allow_reading = true;
-			del_timer(&chip->watchdog);
+			timer_delete(&chip->watchdog);
 		}
 	}
 	chip->mcu_update_ing = false;

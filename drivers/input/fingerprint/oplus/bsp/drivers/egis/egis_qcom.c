@@ -402,7 +402,7 @@ int Interrupt_Free(struct egistec_data *etspi)
     fps_ints.finger_on = 0;
 
     if (1 == g_data->irq_enable_flag) {
-        del_timer_sync(&fps_ints.timer);
+        timer_delete_sync(&fps_ints.timer);
         egis_irq_enable(0, 0);
     }
     //spin_unlock_irq(&interrupt_lock);
@@ -862,7 +862,7 @@ static int etspi_remove(struct platform_device *pdev)
 {
     DEBUG_PRINT("%s(#%d)\n", __func__, __LINE__);
     free_irq(gpio_irq, NULL);
-    //del_timer_sync(&fps_ints.timer);
+    //timer_delete_sync(&fps_ints.timer);
     //wakeup_source_destroy(&wakeup_source_fp);
     wakeup_source_trash(&wakeup_source_fp);
     request_irq_done = 0;

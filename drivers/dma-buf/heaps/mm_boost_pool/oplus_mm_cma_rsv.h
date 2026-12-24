@@ -26,7 +26,7 @@ fallback:
 
 static void cma_rsv_release(struct timer_list *t)
 {
-	struct config_cma_rsv *cma_rsv = from_timer(cma_rsv, t, timer);
+	struct config_cma_rsv *cma_rsv = timer_container_of(cma_rsv, t, timer);
 	struct page *pages;
 	size_t size;
 	unsigned long nr_pages;

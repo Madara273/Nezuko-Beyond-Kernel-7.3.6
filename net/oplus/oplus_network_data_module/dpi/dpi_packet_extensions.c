@@ -17,8 +17,8 @@ struct dpi_match_info {
 };
 
 static_assert(sizeof(struct dpi_match_info) == 16);
-/* This OEM packet flag occupies a KABI reservation, not skb->mark. */
-static_assert(offsetof(struct sk_buff, __kabi_reserved2) == 200);
+/* The word of the OEM data of a packet that carries its flags */
+#define SKB_OEM_FLAGS	2
 
 static bool dpi_mt(const struct sk_buff *skb, struct xt_action_param *par)
 {
@@ -74,7 +74,7 @@ static unsigned int wifi_accelerate_hook(void *priv, struct sk_buff *skb,
 	u32 delta = id - 0x160101U;
 
 	if (!(delta & 0xffffU) && (delta >> 16) < 6)
-		skb->__kabi_reserved2 |= 3;
+		skb_shinfo(skb)->android_oem_data1[SKB_OEM_FLAGS] |= 3;
 	return NF_ACCEPT;
 }
 

@@ -180,13 +180,11 @@ int frame_timer_init(void)
 			return -1;
 
 		raw_spin_lock_init(&ft->step_lock);
-		hrtimer_init(&ft->frame_step_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		ft->frame_step_timer.function = frame_step_timeout;
+		hrtimer_setup(&ft->frame_step_timer, frame_step_timeout, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 		ft->step_state = FRAME_STEP_DEFAULT;
 
 		raw_spin_lock_init(&ft->half_vsync_lock);
-		hrtimer_init(&ft->frame_half_vsync_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		ft->frame_half_vsync_timer.function = frame_half_vsync_timeout;
+		hrtimer_setup(&ft->frame_half_vsync_timer, frame_half_vsync_timeout, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 		ft->half_vsync_state = FRAME_STEP_DEFAULT;
 
 		ft->info = info;

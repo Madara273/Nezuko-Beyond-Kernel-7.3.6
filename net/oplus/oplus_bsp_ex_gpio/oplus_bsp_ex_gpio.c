@@ -374,13 +374,16 @@ static int aw951xx_gpio_get_direction(struct gpio_chip *gc, unsigned int off)
 	return read_bit(gpiochip_get_data(gc), AW_REG_CONFIG, off);
 }
 
-static void aw951xx_gpio_set_value(struct gpio_chip *gc, unsigned int off, int value)
+static int aw951xx_gpio_set_value(struct gpio_chip *gc, unsigned int off, int value)
 {
 	struct aw951xx *c = gpiochip_get_data(gc);
+	int ret;
 
 	mutex_lock(&c->lock);
-	set_output_locked(c, off, value);
+	ret = set_output_locked(c, off, value);
 	mutex_unlock(&c->lock);
+
+	return ret < 0 ? ret : 0;
 }
 
 static int aw951xx_gpio_of_xlate(struct gpio_chip *gc, const struct of_phandle_args *spec, u32 *flags)
@@ -624,7 +627,7 @@ static int aw951xx_pinconf_get(struct pinctrl_dev *pctldev, unsigned int pin, un
 		ret = aw951xx_i2c_read(c, AW_REG_CONFIG + pin / 8, &v);
 		arg = !!(v & bit);
 		break;
-	case PIN_CONFIG_OUTPUT:
+	case PIN_CONFIG_LEVEL:
 		ret = aw951xx_i2c_read(c, AW_REG_OUTPUT + pin / 8, &v);
 		arg = !!(v & bit);
 		break;
@@ -691,7 +694,7 @@ static int aw951xx_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 			ret = aw951xx_i2c_write(c, AW_REG_DRIVE + pin / 4, c->drive[pin / 4]);
 			break;
 		}
-		case PIN_CONFIG_OUTPUT:
+		case PIN_CONFIG_LEVEL:
 			ret = set_output_locked(c, pin, arg);
 			if (!ret)
 				ret = set_dir_locked(c, pin, false);

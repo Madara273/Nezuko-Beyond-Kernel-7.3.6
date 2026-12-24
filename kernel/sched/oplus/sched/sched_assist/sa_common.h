@@ -725,13 +725,9 @@ void android_rvh_setscheduler_handler(void *unused, struct task_struct *p);
 void android_vh_sched_setaffinity_early_handler(void *unused, struct task_struct *task, const struct cpumask *new_mask, bool *skip);
 #endif
 
-#ifdef CONFIG_OPLUS_SCHED_GROUP_OPT
-void android_vh_reweight_entity_handler(void *unused, struct sched_entity *se);
-#endif
-
 #ifdef CONFIG_BLOCKIO_UX_OPT
 int sa_blockio_init(void);
 void sa_blockio_exit(void);
 #endif
-extern struct notifier_block process_exit_notifier_block;
+void android_vh_exit_check_handler(void *unused, struct task_struct *p);
 #endif /* _OPLUS_SA_COMMON_H_ */

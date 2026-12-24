@@ -108,7 +108,7 @@ static int horae_shell_probe(struct platform_device *pdev)
 	return 0;
 
 err_remove_id:
-	ida_simple_remove(&shell_temp_ida, result);
+	ida_free(&shell_temp_ida, result);
 err_free_mem:
 	kfree(hst);
 	return ret;

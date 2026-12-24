@@ -345,21 +345,25 @@ u64 fbg_ktime_get_ns(void)
 }
 EXPORT_SYMBOL_GPL(fbg_ktime_get_ns);
 
-static void fbg_resume(void)
+static void fbg_resume(void *data)
 {
 	fbg_ktime_suspended = false;
 }
 
-static int fbg_suspend(void)
+static int fbg_suspend(void *data)
 {
 	ktime_last = ktime_get();
 	fbg_ktime_suspended = true;
 	return 0;
 }
 
-static struct syscore_ops fbg_syscore_ops = {
+static const struct syscore_ops fbg_syscore_ops = {
 	.resume		= fbg_resume,
-	.suspend	= fbg_suspend
+	.suspend	= fbg_suspend,
+};
+
+static struct syscore fbg_syscore = {
+	.ops = &fbg_syscore_ops,
 };
 
 /***************************************************
@@ -2979,7 +2983,7 @@ void fbg_game_ed(struct rq *rq)
 	if (!__frame_boost_enabled())
 		return;
 
-	if (!rq->cfs.h_nr_running)
+	if (!rq->cfs.h_nr_queued)
 		return;
 
 	grp = frame_boost_groups[GAME_FRAME_GROUP_ID];
@@ -3139,9 +3143,9 @@ static void fbg_update_suspend_resume(void *unused, const char *action, int val,
 
 	if (!strncmp(action, "timekeeping_freeze", 18)) {
 		if (start)
-			fbg_suspend();
+			fbg_suspend(NULL);
 		else
-			fbg_resume();
+			fbg_resume(NULL);
 	}
 }
 
@@ -3298,7 +3302,7 @@ int frame_group_init(void)
 			arch_scale_cpu_capacity(cpumask_first(&cluster->cpus)),
 			num_possible_cpus());
 
-	register_syscore_ops(&fbg_syscore_ops);
+	register_syscore(&fbg_syscore);
 
 	init_irq_work(&game_ed_irq_work, fbg_game_ed_irq_work);
 

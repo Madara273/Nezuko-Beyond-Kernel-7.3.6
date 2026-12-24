@@ -337,7 +337,7 @@ int Interrupt_Free(struct egistec_data *egistec)
 		DEBUG_PRINT("%s (DISABLE IRQ)\n", __func__);
 		disable_irq_nosync(gpio_irq);
 
-		del_timer_sync(&fps_ints.timer);
+		timer_delete_sync(&fps_ints.timer);
 		fps_ints.drdy_irq_flag = DRDY_IRQ_DISABLE;
 	}
 	return 0;
@@ -939,7 +939,7 @@ static int egistec_remove(struct platform_device *pdev)
 	sysfs_egis_destroy(egistec);
 	#endif
 	wakeup_source_destroy(&wakeup_source_fp);
-	del_timer_sync(&fps_ints.timer);
+	timer_delete_sync(&fps_ints.timer);
 	request_irq_done = 0;
 	kfree(egistec);
     return 0;
@@ -1102,7 +1102,7 @@ static void delete_device_node(void)
 {
 	//int retval;
 	DEBUG_PRINT("%s\n", __func__);
-	//del_timer_sync(&fps_ints.timer);
+	//timer_delete_sync(&fps_ints.timer);
 	//spi_clk_enable(0);
 	device_destroy(egistec_class, g_data->devt);
 	DEBUG_PRINT("device_destroy \n");

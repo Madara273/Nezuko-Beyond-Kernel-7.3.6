@@ -57,7 +57,7 @@ int oplus_chg_ic_get_new_minor(void)
 
 void oplus_chg_ic_free_minor(unsigned int minor)
 {
-	ida_simple_remove(&oplus_chg_ic_ida, minor);
+	ida_free(&oplus_chg_ic_ida, minor);
 }
 #endif
 

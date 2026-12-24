@@ -78,8 +78,7 @@ void init_tlt_stats(void)
 	loop_cnt = 0;
 	sig_task = NULL;
 
-	hrtimer_init(&gc_user_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	gc_user_timer.function = gc_user_timer_callback;
+	hrtimer_setup(&gc_user_timer, gc_user_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	init_irq_work(&start_gc_action_irq_work, start_gc_action);
 	init_irq_work(&cancel_gc_action_irq_work, cancel_gc_action);

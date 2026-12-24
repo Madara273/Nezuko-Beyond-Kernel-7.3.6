@@ -6,7 +6,9 @@
 #ifndef _LOWMEM_HELPER_H
 #define _LOWMEM_HELPER_H
 
-void lowmem_report(void *ignore, int order, gfp_t gfp_flags);
+struct mem_cgroup;
+void lowmem_report(void *ignore, gfp_t gfp_flags, int order,
+		   struct mem_cgroup *memcg);
 void init_mem_config(void);
 
 #endif /* _LOWMEM_HELPER_H */

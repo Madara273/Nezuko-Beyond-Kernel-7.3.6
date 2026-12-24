@@ -522,40 +522,42 @@ void ufs_sleep_time_get(struct ufs_hba *hba)
 }
 EXPORT_SYMBOL_GPL(ufs_sleep_time_get);
 
-static void ufshcd_lrb_scsicmd_time_statistics(struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
+static void ufshcd_lrb_scsicmd_time_statistics(struct ufs_hba *hba, struct scsi_cmnd *cmd)
 {
-	if (lrbp->cmd->cmnd[0] == WRITE_10 || lrbp->cmd->cmnd[0] == WRITE_16) {
+	struct ufshcd_lrb *lrbp = scsi_cmd_priv(cmd);
+
+	if (cmd->cmnd[0] == WRITE_10 || cmd->cmnd[0] == WRITE_16) {
 		if (hba->pwr_info.gear_tx == 1) {
-			ufs_transmission_status.gear_min_write_sec += blk_rq_sectors(scsi_cmd_to_rq(lrbp->cmd));
+			ufs_transmission_status.gear_min_write_sec += blk_rq_sectors(scsi_cmd_to_rq(cmd));
 			ufs_transmission_status.gear_min_write_us +=
 				ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp);
 		}
 
 		if (hba->pwr_info.gear_tx == 3 || hba->pwr_info.gear_tx == 4) {
-			ufs_transmission_status.gear_max_write_sec += blk_rq_sectors(scsi_cmd_to_rq(lrbp->cmd));
+			ufs_transmission_status.gear_max_write_sec += blk_rq_sectors(scsi_cmd_to_rq(cmd));
 			ufs_transmission_status.gear_max_write_us +=
 				ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp);
 		}
-	} else if (lrbp->cmd->cmnd[0] == READ_10 || lrbp->cmd->cmnd[0] == READ_16) {
+	} else if (cmd->cmnd[0] == READ_10 || cmd->cmnd[0] == READ_16) {
 		if (hba->pwr_info.gear_rx == 1) {
-			ufs_transmission_status.gear_min_read_sec += blk_rq_sectors(scsi_cmd_to_rq(lrbp->cmd));
+			ufs_transmission_status.gear_min_read_sec += blk_rq_sectors(scsi_cmd_to_rq(cmd));
 			ufs_transmission_status.gear_min_read_us +=
 				ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp);
 		}
 
 		if (hba->pwr_info.gear_rx == 3 || hba->pwr_info.gear_rx == 4) {
-			ufs_transmission_status.gear_max_read_sec += blk_rq_sectors(scsi_cmd_to_rq(lrbp->cmd));
+			ufs_transmission_status.gear_max_read_sec += blk_rq_sectors(scsi_cmd_to_rq(cmd));
 			ufs_transmission_status.gear_max_read_us +=
 				ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp);
 		}
 	} else {
 		if (hba->pwr_info.gear_rx == 1) {
-			ufs_transmission_status.gear_min_other_sec += blk_rq_sectors(scsi_cmd_to_rq(lrbp->cmd));
+			ufs_transmission_status.gear_min_other_sec += blk_rq_sectors(scsi_cmd_to_rq(cmd));
 			ufs_transmission_status.gear_min_other_us += ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp);
 		}
 
 		if (hba->pwr_info.gear_rx == 3 || hba->pwr_info.gear_rx == 4) {
-			ufs_transmission_status.gear_max_other_sec += blk_rq_sectors(scsi_cmd_to_rq(lrbp->cmd));
+			ufs_transmission_status.gear_max_other_sec += blk_rq_sectors(scsi_cmd_to_rq(cmd));
 			ufs_transmission_status.gear_max_other_us += ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp);
 		}
 	}
@@ -576,10 +578,10 @@ static void ufshcd_lrb_devcmd_time_statistics(struct ufs_hba *hba, struct ufshcd
 	}
 }
 
-void ufs_send_cmd_handle(void *data, struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
+void ufs_send_cmd_handle(void *data, struct ufs_hba *hba, struct scsi_cmnd *cmd)
 {
 	if (ufs_transmission_status.transmission_status_enable) {
-		if(lrbp->cmd) {
+		if (ufshcd_is_scsi_cmd(cmd)) {
 			ufs_transmission_status.scsi_send_count++;
 		} else {
 			ufs_transmission_status.dev_cmd_count++;
@@ -587,45 +589,32 @@ void ufs_send_cmd_handle(void *data, struct ufs_hba *hba, struct ufshcd_lrb *lrb
 	}
 }
 
-void ufs_compl_cmd_handle(void *data, struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
+void ufs_compl_cmd_handle(void *data, struct ufs_hba *hba, struct scsi_cmnd *cmd)
 {
-#if (LINUX_VERSION_CODE <= KERNEL_VERSION(6, 6, 0))
-	if (lrbp->cmd) {
-		if (ufs_transmission_status.transmission_status_enable) {
-			lrbp->compl_time_stamp = ktime_get();
-			ufshcd_lrb_scsicmd_time_statistics(hba, lrbp);
-		}
-	} else if (lrbp->command_type == UTP_CMD_TYPE_DEV_MANAGE ||
-			lrbp->command_type == UTP_CMD_TYPE_UFS_STORAGE) {
-		if (ufs_transmission_status.transmission_status_enable) {
+	struct ufshcd_lrb *lrbp = scsi_cmd_priv(cmd);
+
+	if (!ufshcd_is_scsi_cmd(cmd)) {
+		if (ufs_transmission_status.transmission_status_enable &&
+		    lrbp->command_type == UTP_CMD_TYPE_UFS_STORAGE)
 			ufshcd_lrb_devcmd_time_statistics(hba, lrbp);
-		}
+		return;
 	}
-#else
-	if (lrbp->cmd) {
-		if (ufs_transmission_status.transmission_status_enable) {
-			lrbp->compl_time_stamp = ktime_get();
-			ufshcd_lrb_scsicmd_time_statistics(hba, lrbp);
-		}
-	} else if (lrbp->command_type == UTP_CMD_TYPE_UFS_STORAGE) {
-		if (ufs_transmission_status.transmission_status_enable) {
-			ufshcd_lrb_devcmd_time_statistics(hba, lrbp);
-		}
+
+	if (ufs_transmission_status.transmission_status_enable) {
+		lrbp->compl_time_stamp = ktime_get();
+		ufshcd_lrb_scsicmd_time_statistics(hba, cmd);
 	}
-	if (lrbp && lrbp->cmd) {
-		struct scsi_cmnd *cmd = lrbp->cmd;
-		if ((cmd->cmnd[0] == READ_10 || cmd->cmnd[0] == WRITE_10
-				|| cmd->cmnd[0] == READ_16 || cmd->cmnd[0] == WRITE_16)
-				&& (ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp) > 100000)) {
-					printk_ratelimited(
-						KERN_WARNING "%s cost more than 100ms, it's %lldms\n",
-							cmd->cmnd[0] == READ_10 ? "READ_10" :
-							cmd->cmnd[0] == WRITE_10 ? "WRITE_10" :
-							cmd->cmnd[0] == READ_16 ? "READ_16" : "WRITE_16",
-							ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp) / 1000);
-		}
+
+	if ((cmd->cmnd[0] == READ_10 || cmd->cmnd[0] == WRITE_10
+			|| cmd->cmnd[0] == READ_16 || cmd->cmnd[0] == WRITE_16)
+			&& (ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp) > 100000)) {
+		printk_ratelimited(
+			KERN_WARNING "%s cost more than 100ms, it's %lldms\n",
+				cmd->cmnd[0] == READ_10 ? "READ_10" :
+				cmd->cmnd[0] == WRITE_10 ? "WRITE_10" :
+				cmd->cmnd[0] == READ_16 ? "READ_16" : "WRITE_16",
+				ktime_us_delta(lrbp->compl_time_stamp, lrbp->issue_time_stamp) / 1000);
 	}
-#endif
 }
 
 static ssize_t ufshcd_transmission_status_data_show(struct device *dev,
@@ -865,7 +854,7 @@ int ufs_ioctl_monitor(struct scsi_device *dev, void __user *buf_user)
 	req->retries = 5;
 
 	if (bytes) {
-		err = blk_rq_map_kern(q, rq, buffer, bytes, GFP_NOIO);
+		err = blk_rq_map_kern(rq, buffer, bytes, GFP_NOIO);
 		if (err)
 			goto error;
 	}
@@ -1280,11 +1269,10 @@ static void iostack_monitor_work(struct work_struct *work)
 	unsigned int self_block = hba->host->host_self_blocked;
 
 	if (hba->mcq_enabled) {
-		msi_lock_descs(hba->dev);
+		guard(msi_descs_lock)(hba->dev);
 		msi_for_each_desc(desc, hba->dev, MSI_DESC_ALL) {
 			irqs += kstat_irqs_usr(desc->irq);
 		}
-		msi_unlock_descs(hba->dev);
 	} else {
 		irqs = kstat_irqs_usr(hba->irq);
 	}

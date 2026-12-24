@@ -56,11 +56,11 @@ static struct binder_buffer *binder_buffer_next(struct binder_buffer *buffer)
 }
 
 
-static size_t binder_alloc_buffer_size(struct binder_alloc *alloc,
+static size_t watcher_buffer_size(struct binder_alloc *alloc,
 				       struct binder_buffer *buffer)
 {
 	if (list_is_last(&buffer->entry, &alloc->buffers))
-		return alloc->buffer + alloc->buffer_size - buffer->user_data;
+		return alloc->vm_start + alloc->buffer_size - buffer->user_data;
 	return binder_buffer_next(buffer)->user_data - buffer->user_data;
 }
 
@@ -185,7 +185,7 @@ void binder_buffer_watcher(void *ignore, size_t size, size_t *free_async_space,
 					continue;
 				if (!buffer->async_transaction)
 					continue;
-				total_alloc_size += binder_alloc_buffer_size(alloc, buffer)
+				total_alloc_size += watcher_buffer_size(alloc, buffer)
 					+ sizeof(struct binder_buffer);
 				num_buffers++;
 			}

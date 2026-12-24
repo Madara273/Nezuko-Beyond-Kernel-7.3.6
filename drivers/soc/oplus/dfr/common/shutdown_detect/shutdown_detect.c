@@ -148,7 +148,7 @@ static bool ufs_flag = true;
 static struct kmsg_dumper shutdown_kmsg_dumper;
 
 static DECLARE_COMPLETION(shd_comp);
-static DEFINE_MUTEX(shd_wf_mutex);
+static __maybe_unused DEFINE_MUTEX(shd_wf_mutex);
 
 static unsigned int shutdown_phase;
 static bool shutdown_detect_started = false;
@@ -669,7 +669,7 @@ static ssize_t shutdown_detect_trigger(struct file *filp, const char *ubuf,
 		mod_timer(&shutdown_timer, jiffies + HZ * shutdown_timeout);
 		pr_err("shutdown_delay enable , shutdown timeout : %d\n", shutdown_timeout);
 	} else if (val == SHUTDOWN_DELAY_DISABLE) {
-		del_timer_sync(&shutdown_timer);
+		timer_delete_sync(&shutdown_timer);
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0))
 		wake_unlock(&shutdown_wakelock);
 #else
@@ -748,7 +748,7 @@ static ssize_t shutdown_detect_trigger(struct file *filp, const char *ubuf,
 		}
 		/* pr_err("shutdown_init_start_time %ld\n", shutdown_init_start_time); */
 		shutdown_phase = val;
-		del_timer_sync(&shutdown_timer);
+		timer_delete_sync(&shutdown_timer);
 		pr_err("shutdown_detect_phase: shutdown  current phase init\n");
 		break;
 	case SHUTDOWN_TIMEOUNT_UMOUNT:
@@ -1208,6 +1208,6 @@ static int __init init_shutdown_detect_ctrl(void)
 device_initcall(init_shutdown_detect_ctrl);
 
 #if IS_MODULE(CONFIG_OPLUS_FEATURE_SHUTDOWN_DETECT)
-MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 #endif
 MODULE_LICENSE("GPL v2");

@@ -63,7 +63,7 @@ extern void phx_get_base_info(phx_baseinfo **);
 
 static DECLARE_COMPLETION(phx_comp);
 /* mutex for write file */
-static DEFINE_MUTEX(phx_wf_mutex);
+static __maybe_unused DEFINE_MUTEX(phx_wf_mutex);
 
 static void phx_dump_hang_oplus_log(const char *);
 static void phx_dump_kernel_exception_log(const char *);
@@ -313,6 +313,6 @@ void phx_log_dump(const char *phx_error)
 EXPORT_SYMBOL(phx_log_dump);
 
 #if IS_MODULE(CONFIG_OPLUS_FEATURE_PHOENIX)
-MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 #endif
 MODULE_LICENSE("GPL v2");

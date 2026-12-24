@@ -54,7 +54,7 @@ enum hrtimer_restart scheduler_tick_no_balance(struct hrtimer *timer)
 {
 	int cpu = smp_processor_id();
 	struct rq *rq = cpu_rq(cpu);
-	struct task_struct *curr = rq->curr;
+	struct task_struct *curr = rq->donor;
 	struct rq_flags rf;
 
 	rq_lock(rq, &rf);
@@ -71,10 +71,8 @@ void shadow_tick_timer_init(void)
 
 	for_each_possible_cpu(cpu) {
 		for (i = 0; i < NUM_SHADOW_TICK_TIMER; i++) {
-			hrtimer_init(shadow_tick_timer(cpu, i),
-					CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-			shadow_tick_timer(cpu, i)->function =
-					&scheduler_tick_no_balance;
+			hrtimer_setup(shadow_tick_timer(cpu, i), &scheduler_tick_no_balance,
+				      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 		}
 	}
 }

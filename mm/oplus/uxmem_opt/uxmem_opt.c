@@ -39,6 +39,7 @@
 #include <linux/kprobes.h>
 #include <linux/delay.h>
 #include "../../mm/internal.h"
+#include "../../mm/page_alloc.h"
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_OSVELTE)
 #include "../mm_osvelte/mm-config.h"
 #include "../mm_osvelte/sys-memstat.h"
@@ -74,10 +75,6 @@ module_param(enable, bool, S_IRUGO | S_IWUSR);
 
 static void prep_new_page_dup(struct page *page, unsigned int order, gfp_t gfp_flags,
 								unsigned int alloc_flags);
-typedef void (*post_alloc_hook_t)(struct page *page, unsigned int order, gfp_t gfp_flags);
-static post_alloc_hook_t post_alloc_hook_dup = NULL;
-typedef void (*prep_compound_page_t)(struct page *page, unsigned int order);
-static prep_compound_page_t prep_compound_page_dup = NULL;
 
 #ifdef UXPAGEPOOL_DEBUG
 static atomic_long_t g_alloc_pages_fast[NUM_ORDERS][POOL_MIGRATETYPE_TYPES_SIZE] = {{ATOMIC_LONG_INIT(0)}};
@@ -496,56 +493,26 @@ struct zone *next_zone(struct zone *zone)
 }
 
 /* As prep_new_page is inlined, we duplicate one here */
-static void __nocfi prep_new_page_dup(struct page *page, unsigned int order, gfp_t gfp_flags,
+static void prep_new_page_dup(struct page *page, unsigned int order, gfp_t gfp_flags,
 							unsigned int alloc_flags)
 {
-	post_alloc_hook_dup(page, order, gfp_flags);
-	/* Newer post_alloc_hook() callers must initialize the reference. */
-	if (!page_count(page))
-		set_page_refcounted(page);
+	post_alloc_hook(page, order, gfp_flags, alloc_flags);
 
 	if (order && (gfp_flags & __GFP_COMP))
-		prep_compound_page_dup(page, order);
+		prep_compound_page(page, order);
 }
 
 static struct proc_dir_entry *ux_page_pool_entry;
 static int ux_page_pool_init(void)
 {
-	int ret = 0;
 	int i;
 	struct proc_dir_entry *root_dir_entry = oplus_proc_get_dir(OPLUS_PROC_MEM);
 	struct zone *zone;
-	struct kprobe post_alloc_hook_kp = {
-		.symbol_name = "post_alloc_hook"
-	};
-
-	struct kprobe prep_compound_page_kp = {
-		.symbol_name = "prep_compound_page"
-	};
 
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_OSVELTE)
 	struct config_oplus_bsp_uxmem_opt *config;
 	config = oplus_read_mm_config(module_name_uxmem_opt);
 #endif /* CONFIG_OPLUS_FEATURE_MM_OSVELTE */
-
-	/* get some symbols address using kprobe */
-	ret = register_kprobe(&post_alloc_hook_kp);
-	if (ret) {
-		pr_err("get post_alloc_hook addr from kprobe failed! ret=%d\n", ret);
-		return ret;
-	}
-	post_alloc_hook_dup = (post_alloc_hook_t)post_alloc_hook_kp.addr;
-	pr_info("suceesfully get post_alloc_hook addr:0x%px\n", post_alloc_hook_dup);
-	unregister_kprobe(&post_alloc_hook_kp);
-
-	ret = register_kprobe(&prep_compound_page_kp);
-	if (ret) {
-		pr_err("get prep_compound_page addr from kprobe failed! ret=%d\n", ret);
-		return ret;
-	}
-	prep_compound_page_dup = (prep_compound_page_t)prep_compound_page_kp.addr;
-	pr_info("suceesfully get prep_compound_page addr:0x%px\n", prep_compound_page_dup);
-	unregister_kprobe(&prep_compound_page_kp);
 
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_OSVELTE)
 	if (config && config->page_pool_order0_mb) {
@@ -607,7 +574,7 @@ static inline bool current_is_key_task(void)
 		|| (current->flags & PF_WQ_WORKER);
 }
 
-static void __nocfi get_page_from_uxmempool(void *data, gfp_t gfp_mask, int order, int alloc_flags,
+static void get_page_from_uxmempool(void *data, gfp_t gfp_mask, int order, int alloc_flags,
 		int migratetype, struct page **p_page)
 {
 	struct page *page = NULL;
@@ -630,7 +597,9 @@ static void __nocfi get_page_from_uxmempool(void *data, gfp_t gfp_mask, int orde
 				}
 
 				if (order && (gfp_mask & __GFP_COMP))
-					prep_compound_page_dup(page, order);
+					prep_compound_page(page, order);
+				/* the allocator hands out frozen pages and takes the reference itself */
+				set_page_count(page, 0);
 			}
 		}
 	}

@@ -894,7 +894,7 @@ EXPORT_SYMBOL_GPL(oplus_restore_freq_qos_request);
 
 static void restore_backup_requests(struct timer_list *tl)
 {
-	struct sbe_exclusive_context *ctx = from_timer(ctx, tl, timer);
+	struct sbe_exclusive_context *ctx = timer_container_of(ctx, tl, timer);
 	struct qos_backup *entry, *temp;
 	struct plist_node *node, *tmp;
 	struct freq_qos_request *thermal_req;
@@ -1062,7 +1062,7 @@ static void sbe_release_early(void)
 	spin_unlock_irqrestore(&sbe_context.lock, flags);
 
 	/* sync is safe */
-	del_timer_sync(&sbe_context.timer);
+	timer_delete_sync(&sbe_context.timer);
 	restore_backup_requests(&sbe_context.timer);
 }
 
