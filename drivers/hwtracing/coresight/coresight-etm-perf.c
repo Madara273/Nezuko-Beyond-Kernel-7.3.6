@@ -838,6 +838,10 @@ int etm_perf_add_symlink_sink(struct coresight_device *csdev)
 	if (csdev->ea != NULL)
 		return -EINVAL;
 
+	/* etm_setup_aux() refuses a sink without buffers, do not offer it */
+	if (!sink_ops(csdev)->alloc_buffer || !sink_ops(csdev)->free_buffer)
+		return 0;
+
 	name = dev_name(dev);
 	csdev->ea = etm_perf_add_symlink_group(dev, name, "sinks");
 	if (IS_ERR(csdev->ea)) {
