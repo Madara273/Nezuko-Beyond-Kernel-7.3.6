@@ -113,7 +113,7 @@ LZ4LIB_API int LZ4_compress_HC_destSize(void* stateHC,
  *  A same state can be used multiple times consecutively,
  *  starting with LZ4_resetStreamHC_fast() to start a new stream of blocks.
  */
-LZ4LIB_API LZ4_streamHC_t* LZ4_createStreamHC(void);
+LZ4_NOALLOC_WARNING LZ4LIB_API LZ4_streamHC_t* LZ4_createStreamHC(void);
 LZ4LIB_API int             LZ4_freeStreamHC (LZ4_streamHC_t* streamHCPtr);
 
 /*
@@ -161,7 +161,26 @@ LZ4LIB_API int             LZ4_freeStreamHC (LZ4_streamHC_t* streamHCPtr);
   just by resetting it, using LZ4_resetStreamHC_fast().
 */
 
-LZ4LIB_API void LZ4_resetStreamHC_fast(LZ4_streamHC_t* streamHCPtr, int compressionLevel);   /* v1.9.0+ */
+/*! LZ4_resetStreamHC_fast() : v1.9.0+
+ *  When an LZ4_streamHC_t is known to be in an internally coherent state,
+ *  it can be prepared for a new compression with almost no work, instead of
+ *  the full, expensive reset that is required when the stream is in an
+ *  indeterminate state (i.e., the initialization performed by LZ4_initStreamHC()).
+ *  It is not compatible with memory regions containing garbage data.
+ *
+ *  LZ4_streamHCs are guaranteed to be in a valid state when:
+ *  - returned from LZ4_createStreamHC()
+ *  - initialized by LZ4_initStreamHC()
+ *  - memset(stream, 0, sizeof(LZ4_streamHC_t))
+ *  - the stream was in a valid state and was reset by LZ4_resetStreamHC_fast()
+ *  - the stream was in a valid state and was then used in any compression call,
+ *    successful or not
+ *  - the stream was in an indeterminate state and was used in a compression
+ *    call that fully reset the state (LZ4_compress_HC_extStateHC()) and that
+ *    returned success
+ */
+LZ4LIB_API void LZ4_resetStreamHC_fast(LZ4_streamHC_t* streamHCPtr, int compressionLevel);
+
 LZ4LIB_API int  LZ4_loadDictHC (LZ4_streamHC_t* streamHCPtr, const char* dictionary, int dictSize);
 
 LZ4LIB_API int LZ4_compress_HC_continue (LZ4_streamHC_t* streamHCPtr,
@@ -207,8 +226,10 @@ LZ4LIB_API int LZ4_saveDictHC (LZ4_streamHC_t* streamHCPtr, char* safeBuffer, in
  *  Alternatively, the provided dictionary stream pointer may be NULL, in which
  *  case any existing dictionary stream is unset.
  *
- *  A dictionary should only be attached to a stream without any history (i.e.,
- *  a stream that has just been reset).
+ *  If a dictionary is provided, it replaces any pre-existing stream history.
+ *  The dictionary contents are the only history that can be referenced and
+ *  logically immediately precede the data compressed in the first subsequent
+ *  compression call.
  *
  *  The dictionary will remain attached to the working stream only for the
  *  current stream session. Calls to LZ4_resetStreamHC_fast() or LZ4_initStreamHC()
@@ -299,11 +320,8 @@ LZ4LIB_API LZ4_streamHC_t* LZ4_initStreamHC(void* buffer, size_t size);
  * LZ4_slideInputBufferHC() */
 
 /* LZ4_resetStreamHC() : deprecated (v1.11.0)
- * LZ4_resetStreamHC(s, level) is replaced by :
- *     LZ4_initStreamHC(s, sizeof(*s));
- *     LZ4_resetStreamHC_fast(s, level);
- * Same behavior : @s may contain garbage, and is initialized as a state of sizeof(LZ4_streamHC_t) bytes.
- * To start a new stream on an already initialized state, LZ4_resetStreamHC_fast(s, level) alone is faster.
+ * Use LZ4_initStreamHC(s, sizeof(*s)) to initialize a state,
+ * and LZ4_resetStreamHC_fast(s, level) to start a new stream on an already initialized state.
  */
 LZ4_DEPRECATED("use LZ4_initStreamHC(s, sizeof(*s)) then LZ4_resetStreamHC_fast(s, level) instead") LZ4LIB_API void LZ4_resetStreamHC (LZ4_streamHC_t* streamHCPtr, int compressionLevel);
 
@@ -350,26 +368,6 @@ LZ4LIB_STATIC_API void LZ4_setCompressionLevel(
  */
 LZ4LIB_STATIC_API void LZ4_favorDecompressionSpeed(
     LZ4_streamHC_t* LZ4_streamHCPtr, int favor);
-
-/*! LZ4_resetStreamHC_fast() : v1.9.0+
- *  When an LZ4_streamHC_t is known to be in a internally coherent state,
- *  it can be prepared for a new compression with almost no work, instead of
- *  the full, expensive reset that is required when the stream is in an
- *  indeterminate state (i.e., the initialization performed by LZ4_initStreamHC()).
- *
- *  LZ4_streamHCs are guaranteed to be in a valid state when:
- *  - returned from LZ4_createStreamHC()
- *  - initialized by LZ4_initStreamHC()
- *  - memset(stream, 0, sizeof(LZ4_streamHC_t))
- *  - the stream was in a valid state and was reset by LZ4_resetStreamHC_fast()
- *  - the stream was in a valid state and was then used in any compression call,
- *    successful or not
- *  - the stream was in an indeterminate state and was used in a compression
- *    call that fully reset the state (LZ4_compress_HC_extStateHC()) and that
- *    returned success
- */
-LZ4LIB_STATIC_API void LZ4_resetStreamHC_fast(
-    LZ4_streamHC_t* LZ4_streamHCPtr, int compressionLevel);
 
 /*! LZ4_STREAMHC_EXTSIZE : v1.11.0+ (experimental)
  *  Levels >= LZ4HC_CLEVEL_OPT_MIN employ a temporary buffer (~64 KB), allocated at each compression
