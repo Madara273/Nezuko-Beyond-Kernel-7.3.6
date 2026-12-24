@@ -516,3 +516,6 @@
 /vendor/lib/modules/adsp_sleepmon.ko: /vendor/lib/modules/rproc_qcom_common.ko /vendor/lib/modules/qcom_q6v5_pas.ko
 /vendor/lib/modules/ucsi_qti_glink.ko: /vendor/lib/modules/qti_pmic_glink.ko
 /vendor/lib/modules/ntfs.ko:
+/vendor/lib/modules/tcp_prague.ko:
+/vendor/lib/modules/sch_cake.ko:
+/vendor/lib/modules/sch_dualpi2.ko:
