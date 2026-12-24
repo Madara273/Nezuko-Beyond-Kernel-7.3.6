@@ -259,7 +259,7 @@ static int shd_display_init_base_crtc(struct drm_device *dev, struct shd_display
 }
 
 static int shd_crtc_validate_shared_display(struct drm_crtc *crtc,
-					    struct drm_atomic_state *atomic_state)
+					    struct drm_atomic_commit *atomic_state)
 {
 	struct sde_crtc *sde_crtc;
 	struct shd_crtc *shd_crtc;
@@ -327,7 +327,7 @@ static int shd_crtc_validate_shared_display(struct drm_crtc *crtc,
 	return 0;
 }
 
-static int shd_crtc_atomic_check(struct drm_crtc *crtc, struct drm_atomic_state *atomic_state)
+static int shd_crtc_atomic_check(struct drm_crtc *crtc, struct drm_atomic_commit *atomic_state)
 {
 	struct drm_crtc_state *state = drm_atomic_get_new_crtc_state(atomic_state, crtc);
 	struct sde_crtc *sde_crtc = to_sde_crtc(crtc);
@@ -528,7 +528,7 @@ static int shd_display_set_default_clock(struct drm_crtc_state *crtc_state,
 	return 0;
 }
 
-static int shd_display_atomic_check(struct msm_kms *kms, struct drm_atomic_state *state)
+static int shd_display_atomic_check(struct msm_kms *kms, struct drm_atomic_commit *state)
 {
 	struct msm_drm_private *priv;
 	struct drm_crtc *crtc;

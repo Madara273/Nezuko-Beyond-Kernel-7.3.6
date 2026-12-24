@@ -2742,7 +2742,7 @@ static int wcd9378_tx_mode_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = NULL;
 	int ret = 0;
 	unsigned int path = 0;
@@ -2768,7 +2768,7 @@ static int wcd9378_tx_mode_put(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = NULL;
 	u32 mode_val;
 	unsigned int path = 0;
@@ -2799,7 +2799,7 @@ static int wcd9378_loopback_mode_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	u32 loopback_mode = 0;
 
 	if (!component)
@@ -2816,7 +2816,7 @@ static int wcd9378_loopback_mode_put(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	u32 loopback_mode = 0;
 
 	if (!component)
@@ -2838,7 +2838,7 @@ static int wcd9378_aux_dsm_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	u32 aux_dsm_in = 0;
 
 	if (!component)
@@ -2855,7 +2855,7 @@ static int wcd9378_aux_dsm_put(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	u32 aux_dsm_in = 0;
 
 	if (!component)
@@ -2877,7 +2877,7 @@ static int wcd9378_hph_dsm_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	u32 hph_dsm_in = 0;
 
 	if (!component)
@@ -2894,7 +2894,7 @@ static int wcd9378_hph_dsm_put(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	u32 hph_dsm_in = 0;
 
 	if (!component)
@@ -2915,7 +2915,7 @@ static int wcd9378_hph_dsm_put(struct snd_kcontrol *kcontrol,
 static int wcd9378_hph_put_gain(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 	u16 offset = ucontrol->value.enumerated.item[0];
 	u32 temp = 0;
@@ -2931,7 +2931,7 @@ static int wcd9378_hph_put_gain(struct snd_kcontrol *kcontrol,
 static int wcd9378_hph_get_gain(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 	u32 temp = 0;
 	u16 offset =  0;
@@ -2951,7 +2951,7 @@ static int wcd9378_ear_pa_gain_get(struct snd_kcontrol *kcontrol,
 					struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	int ear_gain = 0;
 
 	if (component == NULL)
@@ -2971,7 +2971,7 @@ static int wcd9378_ear_pa_gain_put(struct snd_kcontrol *kcontrol,
 					struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	int ear_gain = 0;
 
 	if (component == NULL)
@@ -2998,7 +2998,7 @@ static int wcd9378_aux_pa_gain_get(struct snd_kcontrol *kcontrol,
 					struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	int aux_gain = 0;
 
 	if (component == NULL)
@@ -3017,7 +3017,7 @@ static int wcd9378_aux_pa_gain_put(struct snd_kcontrol *kcontrol,
 					struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	int aux_gain = 0;
 
 	if (component == NULL)
@@ -3042,7 +3042,7 @@ static int wcd9378_aux_pa_gain_put(struct snd_kcontrol *kcontrol,
 static int wcd9378_rx2_mode_put(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 =
 			snd_soc_component_get_drvdata(component);
 
@@ -3056,7 +3056,7 @@ static int wcd9378_rx2_mode_put(struct snd_kcontrol *kcontrol,
 static int wcd9378_rx_hph_mode_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 
 	ucontrol->value.enumerated.item[0] = wcd9378->hph_mode;
@@ -3067,7 +3067,7 @@ static int wcd9378_rx_hph_mode_get(struct snd_kcontrol *kcontrol,
 static int wcd9378_rx_hph_mode_put(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 
 	if (wcd9378->hph_mode == ucontrol->value.enumerated.item[0])
@@ -3105,7 +3105,7 @@ static int wcd9378_get_compander(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 	bool hphr;
 	struct soc_mixer_control *mc;
@@ -3122,7 +3122,7 @@ static int wcd9378_set_compander(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 =
 			snd_soc_component_get_drvdata(component);
 	int value = ucontrol->value.integer.value[0];
@@ -3240,7 +3240,7 @@ static int wcd9378_tx_master_ch_get(struct snd_kcontrol *kcontrol,
 					struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = NULL;
 	int slave_ch_idx = -EINVAL;
 
@@ -3265,7 +3265,7 @@ static int wcd9378_tx_master_ch_put(struct snd_kcontrol *kcontrol,
 					struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = NULL;
 	int slave_ch_idx = -EINVAL, idx = 0;
 
@@ -3297,7 +3297,7 @@ static int wcd9378_bcs_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-				snd_soc_kcontrol_component(kcontrol);
+				snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 
 	ucontrol->value.integer.value[0] = wcd9378->bcs_dis;
@@ -3309,7 +3309,7 @@ static int wcd9378_bcs_put(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 
 	wcd9378->bcs_dis = ucontrol->value.integer.value[0];
@@ -3496,7 +3496,7 @@ static int wcd93xx_die_crk_det_en_put(struct snd_kcontrol *kcontrol,
 		return -EINVAL;
 	}
 
-	component = snd_soc_kcontrol_component(kcontrol);
+	component = snd_kcontrol_chip(kcontrol);
 	if (!component)
 		return -EINVAL;
 
@@ -3525,7 +3525,7 @@ static int wcd93xx_die_crk_det_en_get(struct snd_kcontrol *kcontrol,
 	if (!kcontrol) {
 		return -EINVAL;
 	}
-	component = snd_soc_kcontrol_component(kcontrol);
+	component = snd_kcontrol_chip(kcontrol);
 
 	if (!component) {
 		return -EINVAL;
@@ -3554,7 +3554,7 @@ static int wcd93xx_die_crk_det_int1_put(struct snd_kcontrol *kcontrol,
 	if (!kcontrol) {
 		return -EINVAL;
 	}
-	component = snd_soc_kcontrol_component(kcontrol);
+	component = snd_kcontrol_chip(kcontrol);
 	if (!component)
 		return -EINVAL;
 
@@ -3582,7 +3582,7 @@ static int wcd93xx_die_crk_det_int1_get(struct snd_kcontrol *kcontrol,
 	if (!kcontrol) {
 		return -EINVAL;
 	}
-	component = snd_soc_kcontrol_component(kcontrol);
+	component = snd_kcontrol_chip(kcontrol);
 
 	if (!component) {
 		return -EINVAL;
@@ -3611,7 +3611,7 @@ static int wcd93xx_die_crk_det_out_get(struct snd_kcontrol *kcontrol,
 	if (!kcontrol) {
 		return -EINVAL;
 	}
-	component = snd_soc_kcontrol_component(kcontrol);
+	component = snd_kcontrol_chip(kcontrol);
 
 	if (!component) {
 		return -EINVAL;
@@ -4333,7 +4333,7 @@ static int wcd9378_soc_codec_probe(struct snd_soc_component *component)
 {
 	struct wcd9378_priv *wcd9378 = snd_soc_component_get_drvdata(component);
 	struct snd_soc_dapm_context *dapm =
-			snd_soc_component_get_dapm(component);
+			snd_soc_component_to_dapm(component);
 	int ret = -EINVAL;
 	u32 val;
 
@@ -5072,7 +5072,7 @@ static int wcd9378_suspend(struct device *dev)
 	}
 	if (wcd9378->dapm_bias_off ||
 		(wcd9378->component &&
-		(snd_soc_component_get_bias_level(wcd9378->component) ==
+		(snd_soc_dapm_get_bias_level(snd_soc_component_to_dapm(wcd9378->component)) ==
 			SND_SOC_BIAS_OFF))) {
 		msm_cdc_set_supplies_lpm_mode(wcd9378->dev,
 					      wcd9378->supplies,

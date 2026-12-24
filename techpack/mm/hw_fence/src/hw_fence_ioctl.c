@@ -8,6 +8,7 @@
 #include <linux/ioctl.h>
 #include <linux/types.h>
 #include <linux/sync_file.h>
+#include <linux/nezuko_fence.h>
 
 #include "hw_fence_drv_priv.h"
 #include "hw_fence_drv_utils.h"
@@ -363,7 +364,7 @@ static long hw_sync_ioctl_create_fence_array(struct hw_sync_obj *obj, unsigned l
 	}
 
 	/* create the fence array from array of dma fences */
-	fence_array = dma_fence_array_create(num_fences, fences, obj->context, data.seqno, 0);
+	fence_array = nezuko_fence_array_create(num_fences, fences, obj->context, data.seqno, 0);
 	if (!fence_array) {
 		HWFNC_ERR("Error creating fence_array\n");
 		/* decrease the refcount incremented for each child fences */

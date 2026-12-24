@@ -55,6 +55,7 @@
 #include <drm/drm_dsc.h>
 #endif
 #include <drm/drm_bridge.h>
+#include <drm/drm_print.h>
 #include <drm/drm_framebuffer.h>
 
 #include "sde_power_handle.h"
@@ -1263,6 +1264,9 @@ struct msm_drm_private {
 
 	struct drm_device *dev;
 
+	/* the lock that struct drm_device used to have */
+	struct mutex struct_mutex;
+
 	struct msm_kms *kms;
 
 	struct sde_power_handle phandle;
@@ -1363,7 +1367,7 @@ struct msm_drm_private {
 	struct notifier_block vmap_notifier;
 	struct shrinker shrinker;
 
-	struct drm_atomic_state *pm_state;
+	struct drm_atomic_commit *pm_state;
 
 	/* task holding struct_mutex.. currently only used in submit path
 	 * to detect and reject faults from copy_from_user() for submit
@@ -1411,9 +1415,9 @@ struct msm_format {
 
 int msm_atomic_prepare_fb(struct drm_plane *plane,
 			  struct drm_plane_state *new_state);
-void msm_atomic_commit_tail(struct drm_atomic_state *state);
+void msm_atomic_commit_tail(struct drm_atomic_commit *state);
 int msm_atomic_commit(struct drm_device *dev,
-	struct drm_atomic_state *state, bool nonblock);
+	struct drm_atomic_commit *state, bool nonblock);
 
 /* callback from wq once fence has passed: */
 struct msm_fence_cb {
@@ -1429,9 +1433,9 @@ void __msm_fence_worker(struct work_struct *work);
 		(_cb)->func = _func;                         \
 	} while (0)
 
-struct drm_atomic_state *msm_atomic_state_alloc(struct drm_device *dev);
-void msm_atomic_state_clear(struct drm_atomic_state *state);
-void msm_atomic_state_free(struct drm_atomic_state *state);
+struct drm_atomic_commit *msm_atomic_state_alloc(struct drm_device *dev);
+void msm_atomic_state_clear(struct drm_atomic_commit *state);
+void msm_atomic_state_free(struct drm_atomic_commit *state);
 
 void msm_atomic_flush_display_threads(struct msm_drm_private *priv);
 
@@ -1600,10 +1604,12 @@ uint32_t msm_framebuffer_phys(struct drm_framebuffer *fb, int plane);
 struct drm_gem_object *msm_framebuffer_bo(struct drm_framebuffer *fb, int plane);
 const struct msm_format *msm_framebuffer_format(struct drm_framebuffer *fb);
 struct drm_framebuffer *msm_framebuffer_init(struct drm_device *dev,
+		const struct drm_format_info *info,
 		const struct drm_mode_fb_cmd2 *mode_cmd,
 		struct drm_gem_object **bos);
 struct drm_framebuffer *msm_framebuffer_create(struct drm_device *dev,
-		struct drm_file *file, const struct drm_mode_fb_cmd2 *mode_cmd);
+		struct drm_file *file, const struct drm_format_info *info,
+		const struct drm_mode_fb_cmd2 *mode_cmd);
 int msm_framebuffer_set_cache_hint(struct drm_framebuffer *fb,
 		u32 flags, u32 rd_type, u32 wr_type);
 int msm_framebuffer_get_cache_hint(struct drm_framebuffer *fb,
@@ -1951,4 +1957,24 @@ bool msm_iommu_present_on_bus(const struct bus_type *bus);
  * Return: true if the IOMMU is present, false otherwise.
  */
 bool mdss_iommu_present(struct drm_device *dev);
+static inline struct mutex *msm_struct_mutex(struct drm_device *dev)
+{
+	return &((struct msm_drm_private *)dev->dev_private)->struct_mutex;
+}
+
+/*
+ * The drivers own the memory of their bridges: the extra reference keeps the
+ * bridge core from freeing it.
+ */
+static inline void msm_drm_bridge_init(struct drm_bridge *bridge, void *container,
+				       const struct drm_bridge_funcs *funcs)
+{
+	INIT_LIST_HEAD(&bridge->list);
+	bridge->container = container;
+	bridge->funcs = funcs;
+	kref_init(&bridge->refcount);
+	drm_bridge_get(bridge);
+	drm_bridge_add(bridge);
+}
+
 #endif /* __MSM_DRV_H__ */

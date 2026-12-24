@@ -180,7 +180,7 @@ static int ftm_spk_rev_get(struct snd_kcontrol *kcontrol,
 #if LINUX_VERSION_CODE < KERNEL_VERSION(3,16,0)
 	struct snd_soc_component *codec = snd_kcontrol_chip(kcontrol);
 #else
-	struct snd_soc_component *codec = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *codec = snd_kcontrol_chip(kcontrol);
 #endif
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(codec);
 
@@ -1192,7 +1192,7 @@ static int tfa98xx_get_profile(struct snd_kcontrol *kcontrol,
 static int tfa98xx_set_profile(struct snd_kcontrol *kcontrol,
 	struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *codec = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *codec = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(codec);
 	int change = 0;
 	int new_profile;
@@ -1666,7 +1666,7 @@ static void tfa98xx_add_widgets(struct tfa98xx *tfa98xx)
 	unsigned int num_dapm_widgets =
 		ARRAY_SIZE(tfa98xx_dapm_widgets_common);
 
-	dapm = snd_soc_component_get_dapm(tfa98xx->codec);
+	dapm = snd_soc_component_to_dapm(tfa98xx->codec);
 	widgets = devm_kzalloc(&tfa98xx->i2c->dev,
 		sizeof(struct snd_soc_dapm_widget) *
 		ARRAY_SIZE(tfa98xx_dapm_widgets_common),
@@ -2525,7 +2525,7 @@ static int tfa98xx_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
 	switch (fmt & SND_SOC_DAIFMT_FORMAT_MASK) {
 	case SND_SOC_DAIFMT_I2S:
 		if ((fmt & SND_SOC_DAIFMT_MASTER_MASK)
-				!= SND_SOC_DAIFMT_CBS_CFS) {
+				!= SND_SOC_DAIFMT_CBC_CFC) {
 			dev_err(codec->dev, "Invalid Codec master mode\n");
 			pr_err("Invalid Codec master mode\n");
 			return -EINVAL;

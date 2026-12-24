@@ -1866,9 +1866,8 @@ static int _sde_encoder_rsc_client_update_vsync_wait(
 	int wait_vblank_crtc_id)
 {
 	int wait_refcount = 0, ret = 0;
-	int pipe = -1;
 	int wait_count = 0;
-	struct drm_crtc *primary_crtc;
+	struct drm_crtc *primary_crtc = NULL;
 	struct drm_crtc *crtc;
 
 	crtc = sde_enc->crtc;
@@ -1888,7 +1887,6 @@ static int _sde_encoder_rsc_client_update_vsync_wait(
 					wait_vblank_crtc_id);
 			return -EINVAL;
 		}
-		pipe = drm_crtc_index(primary_crtc);
 	}
 
 	/**
@@ -1904,7 +1902,7 @@ static int _sde_encoder_rsc_client_update_vsync_wait(
 			ret = sde_encoder_wait_for_event(drm_enc,
 					MSM_ENC_VBLANK);
 		else
-			drm_wait_one_vblank(drm_enc->dev, pipe);
+			drm_crtc_wait_one_vblank(primary_crtc);
 
 		if (ret) {
 			SDE_ERROR_ENC(sde_enc,
@@ -7257,7 +7255,8 @@ void _sde_encoder_delay_kickoff_processing(struct sde_encoder_virt *sde_enc)
 
 	snprintf(atrace_buf, sizeof(atrace_buf), "schedule_timeout_%llu", ept);
 	SDE_ATRACE_BEGIN(atrace_buf);
-	usleep_range((timeout_us - USEC_PER_MSEC), timeout_us);
+	if (timeout_us > USEC_PER_MSEC)
+		usleep_range((timeout_us - USEC_PER_MSEC), timeout_us);
 	SDE_ATRACE_END(atrace_buf);
 
 	SDE_EVT32(DRMID(&sde_enc->base), qsync_mode, avr_step_fps, min_fps, fps,

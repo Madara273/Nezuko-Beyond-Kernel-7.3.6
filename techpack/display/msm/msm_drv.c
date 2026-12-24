@@ -160,7 +160,7 @@ static void msm_drm_display_thread_priority_worker(struct kthread_work *work)
  * Zero for success or -errorno.
  */
 int msm_atomic_check(struct drm_device *dev,
-			    struct drm_atomic_state *state)
+			    struct drm_atomic_commit *state)
 {
 	struct msm_drm_private *priv;
 
@@ -932,6 +932,7 @@ static int msm_drm_device_init(struct platform_device *pdev,
 		goto priv_alloc_fail;
 	}
 
+	mutex_init(&priv->struct_mutex);
 	ddev->dev_private = priv;
 	priv->dev = ddev;
 
@@ -1273,7 +1274,7 @@ static void msm_lastclose(struct drm_device *dev)
 		struct timer_list *disable_timer = &vblank->disable_timer;
 
 #if (KERNEL_VERSION(6, 15, 0) > LINUX_VERSION_CODE)
-		if (del_timer_sync(disable_timer))
+		if (timer_delete_sync(disable_timer))
 			disable_timer->function(disable_timer);
 #else
 		if (timer_delete_sync(disable_timer))
@@ -1294,9 +1295,11 @@ static void msm_lastclose(struct drm_device *dev)
 	msm_atomic_flush_display_threads(priv);
 
 	if (priv->fbdev) {
-		rc = drm_fb_helper_restore_fbdev_mode_unlocked(priv->fbdev);
+#ifdef CONFIG_DRM_FBDEV_EMULATION
+		rc = drm_fb_helper_restore_fbdev_mode_unlocked(priv->fbdev, false);
 		if (rc)
 			DRM_ERROR("restore FBDEV mode failed: %d\n", rc);
+#endif
 #if (KERNEL_VERSION(6, 13, 0) > LINUX_VERSION_CODE)
 	} else if (kms && kms->client.dev) {
 		rc = drm_client_modeset_commit_locked(&kms->client);
@@ -1328,10 +1331,10 @@ static void msm_postclose(struct drm_device *dev, struct drm_file *file)
 	if (kms->funcs && kms->funcs->postclose)
 		kms->funcs->postclose(kms, file);
 
-	mutex_lock(&dev->struct_mutex);
+	mutex_lock(msm_struct_mutex(dev));
 	if (ctx == priv->lastctx)
 		priv->lastctx = NULL;
-	mutex_unlock(&dev->struct_mutex);
+	mutex_unlock(msm_struct_mutex(dev));
 
 	mutex_lock(&ctx->power_lock);
 	if (ctx->enable_refcnt) {
@@ -1429,7 +1432,7 @@ static int msm_ioctl_gem_madvise(struct drm_device *dev, void *data,
 		return -EINVAL;
 	}
 
-	ret = mutex_lock_interruptible(&dev->struct_mutex);
+	ret = mutex_lock_interruptible(msm_struct_mutex(dev));
 	if (ret)
 		return ret;
 
@@ -1448,7 +1451,7 @@ static int msm_ioctl_gem_madvise(struct drm_device *dev, void *data,
 	drm_gem_object_put(obj);
 
 unlock:
-	mutex_unlock(&dev->struct_mutex);
+	mutex_unlock(msm_struct_mutex(dev));
 	return ret;
 }
 

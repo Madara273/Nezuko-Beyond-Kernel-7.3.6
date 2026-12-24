@@ -6,6 +6,7 @@
 
 
 #include <drm/drm_atomic_helper.h>
+#include <drm/drm_atomic_state_helper.h>
 #include <drm/drm_atomic.h>
 #include <drm/drm_edid.h>
 
@@ -186,6 +187,7 @@ static void dsi_convert_to_msm_mode(const struct dsi_display_mode *dsi_mode,
 }
 
 static int dsi_bridge_attach(struct drm_bridge *bridge,
+			struct drm_encoder *encoder,
 			enum drm_bridge_attach_flags flags)
 {
 	struct dsi_bridge *c_bridge = to_dsi_bridge(bridge);
@@ -201,7 +203,8 @@ static int dsi_bridge_attach(struct drm_bridge *bridge,
 
 }
 
-static void dsi_bridge_pre_enable(struct drm_bridge *bridge)
+static void dsi_bridge_pre_enable(struct drm_bridge *bridge,
+		struct drm_atomic_commit *commit)
 {
 	int rc = 0;
 	struct dsi_bridge *c_bridge = to_dsi_bridge(bridge);
@@ -277,7 +280,8 @@ static void dsi_bridge_pre_enable(struct drm_bridge *bridge)
 									rc);
 }
 
-static void dsi_bridge_enable(struct drm_bridge *bridge)
+static void dsi_bridge_enable(struct drm_bridge *bridge,
+		struct drm_atomic_commit *commit)
 {
 	int rc = 0;
 	struct dsi_bridge *c_bridge = to_dsi_bridge(bridge);
@@ -319,7 +323,8 @@ static void dsi_bridge_enable(struct drm_bridge *bridge)
 	}
 }
 
-static void dsi_bridge_disable(struct drm_bridge *bridge)
+static void dsi_bridge_disable(struct drm_bridge *bridge,
+		struct drm_atomic_commit *commit)
 {
 	int rc = 0;
 	struct dsi_display *display;
@@ -359,7 +364,8 @@ static void dsi_bridge_disable(struct drm_bridge *bridge)
 	}
 }
 
-static void dsi_bridge_post_disable(struct drm_bridge *bridge)
+static void dsi_bridge_post_disable(struct drm_bridge *bridge,
+		struct drm_atomic_commit *commit)
 {
 	int rc = 0;
 	struct dsi_display *display;
@@ -791,12 +797,15 @@ int dsi_conn_get_mode_info(struct drm_connector *connector,
 }
 
 static const struct drm_bridge_funcs dsi_bridge_ops = {
+	.atomic_create_state = drm_atomic_helper_bridge_create_state,
+	.atomic_duplicate_state = drm_atomic_helper_bridge_duplicate_state,
+	.atomic_destroy_state = drm_atomic_helper_bridge_destroy_state,
 	.attach       = dsi_bridge_attach,
 	.mode_fixup   = dsi_bridge_mode_fixup,
-	.pre_enable   = dsi_bridge_pre_enable,
-	.enable       = dsi_bridge_enable,
-	.disable      = dsi_bridge_disable,
-	.post_disable = dsi_bridge_post_disable,
+	.atomic_pre_enable   = dsi_bridge_pre_enable,
+	.atomic_enable       = dsi_bridge_enable,
+	.atomic_disable      = dsi_bridge_disable,
+	.atomic_post_disable = dsi_bridge_post_disable,
 	.mode_set     = dsi_bridge_mode_set,
 };
 
@@ -1568,7 +1577,7 @@ struct dsi_bridge *dsi_drm_bridge_init(struct dsi_display *display,
 	}
 
 	bridge->display = display;
-	bridge->base.funcs = &dsi_bridge_ops;
+	msm_drm_bridge_init(&bridge->base, bridge, &dsi_bridge_ops);
 	bridge->base.encoder = encoder;
 
 	rc = drm_bridge_attach(encoder, &bridge->base, NULL,

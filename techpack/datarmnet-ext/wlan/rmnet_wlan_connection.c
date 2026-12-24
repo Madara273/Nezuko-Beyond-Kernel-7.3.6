@@ -245,7 +245,7 @@ static rx_handler_result_t rmnet_wlan_receive_skb(struct sk_buff *skb, uint8_t n
 		fl6.flowi6_flags = FLOWI_FLAG_KNOWN_NH;
 
 
-		dst = ipv6_stub->ipv6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
+		dst = ip6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
 		if (IS_ERR(dst)) {
 			rmnet_wlan_forward_stats_update(RMNET_WLAN_F_S_R0_IPV6_ROUTE_FAIL);
 			goto drop;
@@ -351,7 +351,7 @@ static rx_handler_result_t rmnet_wlan_receive_skb(struct sk_buff *skb, uint8_t n
 		memcpy(&fl6.saddr, &ip6h->saddr, sizeof(struct in6_addr));
 		memcpy(&fl6.daddr, &ip6h->daddr, sizeof(struct in6_addr));
 
-		dst = ipv6_stub->ipv6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
+		dst = ip6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
 		if (IS_ERR(dst)) {
 			rmnet_wlan_forward_stats_update(RMNET_WWAN_F_S_NON_R0_IPV6_DST_LOOKUP_FAIL);
 
@@ -364,7 +364,7 @@ static rx_handler_result_t rmnet_wlan_receive_skb(struct sk_buff *skb, uint8_t n
 			fl6.flowi6_oif = ddev->ifindex;
 			fl6.flowi6_flags = FLOWI_FLAG_KNOWN_NH;
 
-			dst = ipv6_stub->ipv6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
+			dst = ip6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
 			if (IS_ERR(dst)) {
 				rmnet_wlan_forward_stats_update(RMNET_WWAN_F_S_NON_R0_IPV6_DDST_LOOKUP_FAIL);
 				goto drop;
@@ -460,7 +460,7 @@ static rx_handler_result_t rmnet_wlan_receive_skb(struct sk_buff *skb, uint8_t n
 		memcpy(&fl6.saddr, &ip6h->saddr, sizeof(struct in6_addr));
 		memcpy(&fl6.daddr, &ip6h->daddr, sizeof(struct in6_addr));
 
-		dst = ipv6_stub->ipv6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
+		dst = ip6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
 		if (IS_ERR(dst)) {
 			rmnet_wlan_forward_stats_update(RMNET_WLAN_F_S_NON_R0_IPV6_DST_LOOKUP_FAIL);
 
@@ -473,7 +473,7 @@ static rx_handler_result_t rmnet_wlan_receive_skb(struct sk_buff *skb, uint8_t n
 			fl6.flowi6_oif = ddev->ifindex;
 			fl6.flowi6_flags = FLOWI_FLAG_KNOWN_NH;
 
-			dst = ipv6_stub->ipv6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
+			dst = ip6_dst_lookup_flow(&init_net, NULL, &fl6, NULL);
 			if (IS_ERR(dst)) {
 				rmnet_wlan_forward_stats_update(RMNET_WLAN_F_S_NON_R0_IPV6_DDST_LOOKUP_FAIL);
 				goto drop;

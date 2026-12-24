@@ -4883,8 +4883,16 @@ struct dsi_panel *dsi_panel_get(struct device *parent,
 	}
 
 	panel->power_mode = SDE_MODE_DPMS_OFF;
-	drm_panel_init(&panel->drm_panel, &panel->mipi_device.dev,
-			NULL, DRM_MODE_CONNECTOR_DSI);
+	/* the panel core only initializes panels that it allocates itself */
+	INIT_LIST_HEAD(&panel->drm_panel.list);
+	INIT_LIST_HEAD(&panel->drm_panel.followers);
+	mutex_init(&panel->drm_panel.follower_lock);
+	panel->drm_panel.dev = &panel->mipi_device.dev;
+	panel->drm_panel.connector_type = DRM_MODE_CONNECTOR_DSI;
+	panel->drm_panel.container = panel;
+	/* this driver owns the memory: hold one more reference */
+	kref_init(&panel->drm_panel.refcount);
+	drm_panel_get(&panel->drm_panel);
 	panel->mipi_device.dev.of_node = of_node;
 
 	drm_panel_add(&panel->drm_panel);

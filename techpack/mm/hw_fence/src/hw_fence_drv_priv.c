@@ -1746,7 +1746,7 @@ static int hw_fence_dma_fence_table_del(struct hw_fence_driver_data *drv_data, u
 	/* avoid signaling hw-fence when releasing hlos ref */
 	dma_fence_remove_callback(fence, &hw_dma_fence->signal_cb.fence_cb);
 
-	spin_lock_irqsave(fence->lock, lock_flags);
+	dma_fence_lock_irqsave(fence, lock_flags);
 	if (!dma_fence_is_signaled(fence)) {
 		if (!(flags & MSM_HW_FENCE_FLAG_SIGNAL))
 			error = SYNX_STATE_SIGNALED_CANCEL;
@@ -1754,7 +1754,7 @@ static int hw_fence_dma_fence_table_del(struct hw_fence_driver_data *drv_data, u
 			dma_fence_set_error(fence, -error);
 		dma_fence_signal_locked(fence);
 	}
-	spin_unlock_irqrestore(fence->lock, lock_flags);
+	dma_fence_unlock_irqrestore(fence, lock_flags);
 	dma_fence_put(fence);
 
 	return ret;

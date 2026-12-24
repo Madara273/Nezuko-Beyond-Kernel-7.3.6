@@ -22,6 +22,7 @@
 #include <uapi/sync_fence/qcom_sync_file.h>
 #include <qcom_sync_file.h>
 #include <linux/version.h>
+#include <linux/nezuko_fence.h>
 
 #define CLASS_NAME	"sync"
 #define DRV_NAME	"spec_sync"
@@ -251,7 +252,7 @@ static int spec_sync_create_array(struct fence_create_data *f)
 
 	signal_any = f->flags & SPEC_FENCE_SIGNAL_ALL ? false : true;
 
-	fence_array = dma_fence_array_create(f->num_fences, fences,
+	fence_array = nezuko_fence_array_create(f->num_fences, fences,
 				dma_fence_context_alloc(1), 0, signal_any);
 	if (!fence_array) {
 		/* fence-array create failed,  remove extra refcounts */
@@ -399,7 +400,7 @@ static int spec_sync_bind_array(struct fence_bind_data *sync_bind_info)
 		goto out;
 	}
 
-	spin_lock(fence->lock);
+	spin_lock(dma_fence_spinlock(fence));
 	for (i = 0; i < num_fences; i++) {
 		user_fence = sync_file_get_fence(user_fds[i]);
 		if (!user_fence) {
@@ -427,8 +428,8 @@ static int spec_sync_bind_array(struct fence_bind_data *sync_bind_info)
 	}
 
 	clear_bit(DMA_FENCE_FLAG_ENABLE_SIGNAL_BIT, &fence->flags);
-	spin_unlock(fence->lock);
-	dma_fence_enable_sw_signaling(&fence_array->base);
+	spin_unlock(dma_fence_spinlock(fence));
+	dma_fence_enable_signaling(&fence_array->base);
 
 	clear_fence_array_tracker(false);
 
@@ -438,7 +439,7 @@ bind_invalid:
 
 	if (ret) {
 		dma_fence_set_error(fence, -EINVAL);
-		spin_unlock(fence->lock);
+		spin_unlock(dma_fence_spinlock(fence));
 		dma_fence_signal(fence);
 		clear_fence_array_tracker(false);
 	}

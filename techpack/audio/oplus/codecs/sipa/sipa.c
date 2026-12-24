@@ -1478,7 +1478,7 @@ static int sia91xx_set_check_feedback(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1499,7 +1499,7 @@ static int sia91xx_get_check_feedback(struct snd_kcontrol *kcontrol,
 						struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1520,7 +1520,7 @@ static int sia91xx_set_bypass_feedback(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1535,7 +1535,7 @@ static int sia91xx_get_bypass_feedback(struct snd_kcontrol *kcontrol,
 						struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1552,7 +1552,7 @@ static int sia91xx_get_vbatlow_cnt(struct snd_kcontrol *kcontrol,
 						struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1885,7 +1885,7 @@ static int sipa_power_get(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1905,7 +1905,7 @@ static int sipa_power_set(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1933,7 +1933,7 @@ static int sipa_audio_scene_get(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1953,7 +1953,7 @@ static int sipa_audio_scene_set(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -1981,7 +1981,7 @@ static int sipa_pvdd_limit_set(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2002,7 +2002,7 @@ static int sipa_status_get(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2029,7 +2029,7 @@ static int sipa_chip_type_get(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2056,7 +2056,7 @@ static int sipa_mute_get(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2076,7 +2076,7 @@ static int sipa_mute_set(
 	struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2106,7 +2106,7 @@ static int sipa_reg_get(struct snd_kcontrol *kcontrol,
 						 unsigned int size)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2150,7 +2150,7 @@ static int sipa_reg_set(struct snd_kcontrol *kcontrol,
 						 unsigned int size)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2188,7 +2188,7 @@ static int sipa_get_freq_support(
 		struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2208,7 +2208,7 @@ static int sipa_get_min_freq(
 		struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2228,7 +2228,7 @@ static int sipa_get_max_freq(
 		struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2249,7 +2249,7 @@ static int sipa_get_min_mohms(
 		struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2269,7 +2269,7 @@ static int sipa_get_max_mohms(
 		struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);
@@ -2289,7 +2289,7 @@ static int sipa_get_default_mohms(
 		struct snd_ctl_elem_value *ucontrol)
 {
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(4, 16, 28))
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 #else
 	struct snd_soc_codec *codec = snd_soc_kcontrol_codec(kcontrol);

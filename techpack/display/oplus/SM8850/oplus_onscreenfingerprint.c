@@ -302,8 +302,7 @@ int oplus_ofp_init(void *dsi_panel)
 
 			if (oplus_ofp_local_hbm_unlocking_acceleration_is_enabled()) {
 				/* add for uiready notifier call chain */
-				hrtimer_init(&p_oplus_ofp_params->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-				p_oplus_ofp_params->timer.function = oplus_ofp_notify_uiready_timer_handler;
+				hrtimer_setup(&p_oplus_ofp_params->timer, oplus_ofp_notify_uiready_timer_handler, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 			}
 		}
 

@@ -1610,7 +1610,7 @@ static ssize_t app0_get_fac_calib_show(struct kobject *kobj,
 }
 
 static ssize_t app0_tof_output_read(struct file * fp, struct kobject * kobj,
-	struct bin_attribute * attr, char *buf,
+	const struct bin_attribute * attr, char *buf,
 	loff_t off, size_t size)
 {
 //	struct device *dev = kobj_to_dev(kobj);
@@ -1741,7 +1741,7 @@ static struct attribute *tof_app0_attrs[] = {
 	&oplus_attr_app0_get_distance.attr,
 	NULL,
 };
-static struct bin_attribute *tof_app0_bin_attrs[] = {
+static const struct bin_attribute *const tof_app0_bin_attrs[] = {
 	&bin_attr_app0_tof_output,
 	NULL,
 };
@@ -3281,7 +3281,7 @@ static void tof_remove(struct i2c_client *client)
 		input_unregister_device(chip->obj_input_dev);
 		tof8801_registered_driver.dev_registered = FALSE;
 	}
-	del_timer_sync(&chip->meas_timer); //delete measure timer
+	timer_delete_sync(&chip->meas_timer); //delete measure timer
 	CAM_EXT_INFO(CAM_EXT_TOF, "%s\n", __func__);
 	i2c_set_clientdata(client, NULL);
 

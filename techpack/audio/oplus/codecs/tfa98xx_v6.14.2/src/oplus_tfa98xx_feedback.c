@@ -642,7 +642,7 @@ static int tfa98xx_get_bypass_feedback(struct snd_kcontrol *kcontrol,
 static int tfa98xx_get_vbatlow_cnt(struct snd_kcontrol *kcontrol,
 						struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 
 	if ((tfa_fb.chk_flag & CHECK_STATUS_REGS_MASKS) && (tfa98xx->dsp_init != TFA98XX_DSP_INIT_STOPPED) &&

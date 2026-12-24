@@ -78,7 +78,7 @@ struct sde_cdev *backlight_cdev_register(struct device *dev,
 	else
 		disp_cdev->cdev_sf = 1;
 
-	disp_cdev->cdev = thermal_of_cooling_device_register(dev->of_node,
+	disp_cdev->cdev = thermal_of_cooling_device_register(dev->of_node, 0,
 				(char *)dev_name(&bd->dev), disp_cdev,
 				&sde_cdev_ops);
 	if (IS_ERR_OR_NULL(disp_cdev->cdev)) {

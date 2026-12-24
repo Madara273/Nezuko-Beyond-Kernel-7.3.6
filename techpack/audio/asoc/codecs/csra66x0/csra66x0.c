@@ -496,7 +496,7 @@ static int csra66x0_get_volume(struct snd_kcontrol *kcontrol,
 	struct soc_mixer_control *mc =
 			(struct soc_mixer_control *)kcontrol->private_value;
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	unsigned int reg_l = mc->reg;
 	unsigned int reg_r = mc->rreg;
 	unsigned int val_l, val_r;
@@ -518,7 +518,7 @@ static int csra66x0_set_volume(struct snd_kcontrol *kcontrol,
 	struct soc_mixer_control *mc =
 			(struct soc_mixer_control *)kcontrol->private_value;
 	struct snd_soc_component *component =
-			snd_soc_kcontrol_component(kcontrol);
+			snd_kcontrol_chip(kcontrol);
 	struct csra66x0_priv *csra66x0 =
 			snd_soc_component_get_drvdata(component);
 	unsigned int reg_l = mc->reg;
@@ -888,7 +888,7 @@ static int csra66x0_soc_probe(struct snd_soc_component *component)
 
 	csra66x0->component = component;
 	if (csra66x0->in_cluster) {
-		dapm = snd_soc_component_get_dapm(component);
+		dapm = snd_soc_component_to_dapm(component);
 		dev_dbg(component->dev, "%s: assign prefix %s to component device %s\n",
 			__func__, component->name_prefix,
 			component->name);
@@ -915,12 +915,12 @@ static int csra66x0_soc_probe(struct snd_soc_component *component)
 
 		/* master slave config */
 		csra66x0_msconfig(csra66x0);
-		if (dapm->component) {
-			strlcpy(name, dapm->component->name_prefix,
+		if (snd_soc_dapm_to_component(dapm)) {
+			strlcpy(name, snd_soc_dapm_to_component(dapm)->name_prefix,
 					sizeof(name));
 			strlcat(name, " IN", sizeof(name));
 			snd_soc_dapm_ignore_suspend(dapm, name);
-			strlcpy(name, dapm->component->name_prefix,
+			strlcpy(name, snd_soc_dapm_to_component(dapm)->name_prefix,
 					sizeof(name));
 			strlcat(name, " SPKR", sizeof(name));
 			snd_soc_dapm_ignore_suspend(dapm, name);

@@ -47,7 +47,7 @@ int dp_connector_config_hdr(struct drm_connector *connector,
  */
 int dp_connector_atomic_check(struct drm_connector *connector,
 	void *display,
-	struct drm_atomic_state *state);
+	struct drm_atomic_commit *state);
 
 /**
  * dp_connector_set_colorspace - callback to set new colorspace
@@ -202,7 +202,7 @@ static inline int dp_connector_config_hdr(struct drm_connector *connector,
 }
 
 static inline int dp_connector_atomic_check(struct drm_connector *connector,
-		void *display, struct drm_atomic_state *state)
+		void *display, struct drm_atomic_commit *state)
 {
 	return 0;
 }

@@ -354,6 +354,7 @@ static void __exit camera_extension_exit(void)
 }
 
 MODULE_LICENSE("GPL v2");
+MODULE_IMPORT_NS("IIO_CONSUMER");
 MODULE_DESCRIPTION("Camera Extension Linux Kernel module");
 
 module_init(camera_extension_init);

@@ -11,9 +11,7 @@
 pid_t camera_provider_pid;
 
 
-EXPORT_SYMBOL(__traceiter_cam_tracing_mark_write);
-
-EXPORT_SYMBOL(__tracepoint_cam_tracing_mark_write);
+EXPORT_TRACEPOINT_SYMBOL(cam_tracing_mark_write);
 
 const char* GetFileName(const char* pFilePath)
 {
