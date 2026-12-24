@@ -8,11 +8,18 @@ kernelsu-objs += feature/sucompat.o
 kernelsu-objs += hook/lsm_hook.o
 kernelsu-objs += hook/setuid_hook.o
 kernelsu-objs += hook/syscall_event_bridge.o
+ifeq ($(CONFIG_KSU_SYSCALL_TABLE_HOOK),y)
+kernelsu-objs += hook/direct_syscall_table.o
+kernelsu-objs += hook/syscall_table_manager.o
+else
 kernelsu-objs += hook/syscall_hook_manager.o
 kernelsu-objs += hook/tp_marker.o
+endif
 ifeq ($(CONFIG_ARM64),y)
 kernelsu-objs += hook/arm64/patch_memory.o
+ifneq ($(CONFIG_KSU_SYSCALL_TABLE_HOOK),y)
 kernelsu-objs += hook/arm64/syscall_hook.o
+endif
 else ifeq ($(CONFIG_X86_64),y)
 kernelsu-objs += hook/x86_64/patch_memory.o
 kernelsu-objs += hook/x86_64/syscall_hook.o
