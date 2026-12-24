@@ -13,8 +13,8 @@ canoe_oplus_connectivity_routerboost_cflags := -I$(srctree)/drivers/net/wireless
 
 obj-$(CONFIG_CANOE_OPLUS_CONNECTIVITY_ROUTERBOOST) += oplus_connectivity_routerboost.o
 oplus_connectivity_routerboost-y := oplus_connectivity_routerboost/oplus_routerboost.o oplus_connectivity_routerboost/oplus_routerboost_game_monitor.o
-CFLAGS_oplus_connectivity_routerboost/oplus_routerboost.o += $(canoe_oplus_connectivity_routerboost_cflags) -I$(srctree)/drivers/net/wireless/oplus/oplus_connectivity_routerboost
-CFLAGS_oplus_connectivity_routerboost/oplus_routerboost_game_monitor.o += $(canoe_oplus_connectivity_routerboost_cflags) -I$(srctree)/drivers/net/wireless/oplus/oplus_connectivity_routerboost
+CFLAGS_oplus_connectivity_routerboost/oplus_routerboost.o += $(canoe_oplus_connectivity_routerboost_cflags) -I$(srctree)/drivers/net/wireless/oplus/oplus_connectivity_routerboost -DCONFIG_OPLUS_GAME_FIRST_IRIS=1
+CFLAGS_oplus_connectivity_routerboost/oplus_routerboost_game_monitor.o += $(canoe_oplus_connectivity_routerboost_cflags) -I$(srctree)/drivers/net/wireless/oplus/oplus_connectivity_routerboost -DCONFIG_OPLUS_GAME_FIRST_IRIS=1
 
 canoe_oplus_connectivity_sla_cflags := -I$(srctree)/drivers/net/wireless/oplus -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include \
 	-I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/drivers/power/oplus/v2/include \

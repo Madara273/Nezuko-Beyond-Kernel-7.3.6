@@ -199,7 +199,8 @@ canoe_oplus_network_game_first_cflags := -I$(srctree)/net/oplus -I$(srctree)/net
 
 obj-$(CONFIG_CANOE_OPLUS_NETWORK_GAME_FIRST) += oplus_network_game_first.o
 oplus_network_game_first-y := oplus_game_first/oplus_game_first.o
-CFLAGS_oplus_game_first/oplus_game_first.o += $(canoe_oplus_network_game_first_cflags) -I$(srctree)/net/oplus/oplus_game_first
+CFLAGS_oplus_game_first/oplus_game_first.o += $(canoe_oplus_network_game_first_cflags) -I$(srctree)/net/oplus/oplus_game_first \
+	-DCONFIG_OPLUS_GAME_FIRST_IRIS=1 -DCONFIG_OPLUS_GAME_FIRST_QOS=1 -DCONFIG_OPLUS_GAME_FIRST_QOS_ATHENA=1
 
 canoe_oplus_network_kernel_state_monitor_cflags := -I$(srctree)/net/oplus -I$(srctree)/net/oplus/oplus_network_data_module/include -I$(srctree)/net/oplus/oplus_network_data_module/proto-src -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/mtk/include \
 	-I$(srctree)/drivers/input/fingerprint/oplus/bsp/drivers_kernel/component3.0/qcom/include -I$(srctree)/drivers/input/fingerprint/oplus/bsp/uff/driver/include -I$(srctree)/drivers/block/zram/oplus/zstd/include -I$(srctree)/net/oplus/include -I$(srctree)/net/oplus/data_module/include \
