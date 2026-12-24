@@ -7427,7 +7427,7 @@ dp_qos_update_latency_percentile(enum cdp_report_granularity granularity,
 				 uint32_t dest[][CDP_PERC_BUCKET_SIZE])
 {
 	uint8_t tid, index;
-	uint64_t buck[CDP_MAX_DATA_TIDS][PERC_BUCKET_SIZE] = {0};
+	uint64_t buck[PERC_BUCKET_SIZE] = {0};
 	uint64_t **curr_buc, **prev_buc;
 	QDF_STATUS status = QDF_STATUS_SUCCESS;
 
@@ -7435,13 +7435,13 @@ dp_qos_update_latency_percentile(enum cdp_report_granularity granularity,
 	case CDP_REPORT_GRAN_TID:
 	for (tid = 0; tid < CDP_MAX_DATA_TIDS; tid++) {
 		for (index = 0; index < PERC_BUCKET_SIZE; index++) {
-			buck[tid][index] = curr_report[tid][index] -
+			buck[index] = curr_report[tid][index] -
 						prev_report[tid][index];
 			prev_report[tid][index] = curr_report[tid][index];
 		}
 		for (index = 0; index < MAX_PERC_LATENCY_IDX; index++)
 			dest[tid][index] =
-				dp_calculate_percentile(buck[tid],
+				dp_calculate_percentile(buck,
 							latency_perc_bucket,
 							PERC_BUCKET_SIZE,
 							cdp_latency_perc_bucket[index]);
@@ -7495,13 +7495,13 @@ dp_qos_update_latency_percentile(enum cdp_report_granularity granularity,
 		}
 		for (tid = 0; tid < CDP_MAX_DATA_AC; tid++) {
 			for (index = 0; index < PERC_BUCKET_SIZE; index++) {
-				buck[tid][index] =
+				buck[index] =
 					curr_buc[tid][index] -
 					prev_buc[tid][index];
 			}
 		for (index = 0; index < MAX_PERC_LATENCY_IDX; index++)
 			dest[tid][index] =
-				dp_calculate_percentile(buck[tid],
+				dp_calculate_percentile(buck,
 							latency_perc_bucket,
 							PERC_BUCKET_SIZE,
 							cdp_latency_perc_bucket[index]);
@@ -7548,11 +7548,11 @@ ac_mem_free:
 			}
 		}
 		for (index = 0; index < PERC_BUCKET_SIZE; index++)
-			(*buck)[index] =
+			buck[index] =
 				(*curr_buc)[index] - (*prev_buc)[index];
 		for (index = 0; index < MAX_PERC_LATENCY_IDX; index++)
 			(*dest)[index] =
-				dp_calculate_percentile((*buck),
+				dp_calculate_percentile(buck,
 							latency_perc_bucket,
 							PERC_BUCKET_SIZE,
 							cdp_latency_perc_bucket[index]);
