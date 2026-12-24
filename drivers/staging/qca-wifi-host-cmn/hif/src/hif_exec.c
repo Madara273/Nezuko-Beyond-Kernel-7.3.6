@@ -983,6 +983,10 @@ static void hif_exec_napi_kill(struct hif_exec_context *ctx)
 	int irq_ind;
 	struct net_device *dummy_nd = qdf_napi_get_dummy_nd_ptr(n_ctx);
 
+	/* A driver stop gets here twice, the first call freed the netdev */
+	if (!dummy_nd)
+		return;
+
 	if (ctx->inited) {
 		qdf_napi_disable(&n_ctx->napi);
 		ctx->inited = 0;
