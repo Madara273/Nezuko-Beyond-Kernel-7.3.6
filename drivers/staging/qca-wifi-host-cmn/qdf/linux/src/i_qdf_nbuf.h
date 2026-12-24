@@ -536,7 +536,7 @@ __qdf_nbuf_page_pool_alloc(qdf_device_t osdev, size_t size, int reserve,
  * called from interrupt context and then do it or else in
  * normal case use GFP_KERNEL
  *
- * example     use "in_irq() || irqs_disabled()"
+ * example     use "in_hardirq() || irqs_disabled()"
  *
  * Return: cloned skb
  */

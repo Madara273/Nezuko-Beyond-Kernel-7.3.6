@@ -4095,7 +4095,7 @@ int icnss_thermal_cdev_register(struct device *dev, unsigned long max_state,
 	if (of_find_property(dev_node, "#cooling-cells", NULL)) {
 		icnss_tcdev->tcdev = thermal_of_cooling_device_register(
 						dev_node,
-						cdev_node_name, icnss_tcdev,
+						0, cdev_node_name, icnss_tcdev,
 						&icnss_cooling_ops);
 		if (IS_ERR_OR_NULL(icnss_tcdev->tcdev)) {
 			ret = PTR_ERR(icnss_tcdev->tcdev);
@@ -6909,7 +6909,7 @@ static void icnss_remove(struct platform_device *pdev)
 
 void icnss_recovery_timeout_hdlr(struct timer_list *t)
 {
-	struct icnss_priv *priv = from_timer(priv, t, recovery_timer);
+	struct icnss_priv *priv = timer_container_of(priv, t, recovery_timer);
 
 	/* This is to handle if slate is not up and modem SSR is triggered */
 	if (priv->is_slate_rfa && !test_bit(ICNSS_SLATE_UP, &priv->state))
@@ -6921,7 +6921,7 @@ void icnss_recovery_timeout_hdlr(struct timer_list *t)
 
 void icnss_wpss_ssr_timeout_hdlr(struct timer_list *t)
 {
-	struct icnss_priv *priv = from_timer(priv, t, wpss_ssr_timer);
+	struct icnss_priv *priv = timer_container_of(priv, t, wpss_ssr_timer);
 
 	icnss_pr_err("Timeout waiting for WPSS SSR notification 0x%lx\n",
 		      priv->state);

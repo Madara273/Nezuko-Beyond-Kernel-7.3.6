@@ -2079,7 +2079,7 @@ void hdd_wmm_classify_pkt(struct hdd_adapter *adapter,
 		*user_pri = SME_QOS_WMM_UP_VO;
 	}
 #else
-	if ((skb->__kabi_reserved2 & TX_STREAM_ACCELERATE_FLAG) == TX_STREAM_ACCELERATE_FLAG) {
+	if ((0 & TX_STREAM_ACCELERATE_FLAG) == TX_STREAM_ACCELERATE_FLAG) {
 		*user_pri = SME_QOS_WMM_UP_VO;
 	}
 #endif

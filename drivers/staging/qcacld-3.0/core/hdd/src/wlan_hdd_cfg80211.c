@@ -35799,8 +35799,8 @@ static int wlan_hdd_cfg80211_tx_control_port(struct wiphy *wiphy,
 					     const u8 *buf,
 					     size_t len,
 					     const u8 *dest, const __be16 proto,
-					     bool unencrypted, int link_id,
-					     u64 *cookie)
+					     const bool unencrypted, int link_id,
+					     u64 cookie)
 {
 	struct hdd_adapter *adapter = WLAN_HDD_GET_PRIV_PTR(dev);
 
@@ -36867,8 +36867,7 @@ __wlan_hdd_cfg80211_setup_link_reconfig(struct wiphy *wiphy,
  * delete link data from upper layer.
  * @wiphy: wiphy struct
  * @dev: net device
- * @add_links: added link reconfig params
- * @rem_links: removed link id bitmap
+ * @req: links to add and bitmap of the link ids to remove
  *
  * This API fetch add or delete link params based on link id mask
  * and invokes target if API to send add delete link info.
@@ -36878,8 +36877,7 @@ __wlan_hdd_cfg80211_setup_link_reconfig(struct wiphy *wiphy,
 static int
 wlan_hdd_cfg80211_setup_link_reconfig(struct wiphy *wiphy,
 				      struct net_device *dev,
-				      struct cfg80211_assoc_link *add_links,
-				      u16 rem_links)
+				      struct cfg80211_ml_reconf_req *req)
 {
 	int errno;
 	struct osif_vdev_sync *vdev_sync;
@@ -36889,8 +36887,8 @@ wlan_hdd_cfg80211_setup_link_reconfig(struct wiphy *wiphy,
 		return errno;
 
 	errno = __wlan_hdd_cfg80211_setup_link_reconfig(wiphy, dev,
-							add_links,
-							rem_links);
+							req->add_links,
+							req->rem_links);
 
 	osif_vdev_sync_op_stop(vdev_sync);
 
@@ -37369,40 +37367,140 @@ int wlan_hdd_cfg80211_set_action_oui(struct wiphy *wiphy,
 }
 #endif
 
+/* the callbacks take a wireless device and a radio index since Linux 7.x */
+static int hdd_op_change_station(struct wiphy *wiphy, struct wireless_dev *wdev, const u8 *mac,
+		struct station_parameters *params)
+{
+	return wlan_hdd_change_station(wiphy, wdev->netdev, mac, params);
+}
+
+static int hdd_op_add_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id,
+		u8 key_index, bool pairwise, const u8 *mac,
+		struct key_params *params)
+{
+	return wlan_hdd_cfg80211_add_key(wiphy, wdev->netdev, link_id, key_index,
+			pairwise, mac, params);
+}
+
+static int hdd_op_get_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id,
+		u8 key_index, bool pairwise, const u8 *mac, void *cookie,
+		void (*callback)(void *cookie, struct key_params *))
+{
+	return wlan_hdd_cfg80211_get_key(wiphy, wdev->netdev, link_id, key_index,
+			pairwise, mac, cookie, callback);
+}
+
+static int hdd_op_del_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id,
+		u8 key_index, bool pairwise, const u8 *mac)
+{
+	return wlan_hdd_cfg80211_del_key(wiphy, wdev->netdev, link_id, key_index,
+			pairwise, mac);
+}
+
+static int hdd_op_set_wiphy_params(struct wiphy *wiphy, int radio_idx, u32 changed)
+{
+	return wlan_hdd_cfg80211_set_wiphy_params(wiphy, changed);
+}
+
+static int hdd_op_set_tx_power(struct wiphy *wiphy, struct wireless_dev *wdev, int radio_idx,
+		enum nl80211_tx_power_setting type, int mbm)
+{
+	return wlan_hdd_cfg80211_set_txpower(wiphy, wdev, type, mbm);
+}
+
+static int hdd_op_get_tx_power(struct wiphy *wiphy, struct wireless_dev *wdev, int radio_idx,
+		unsigned int link_id, int *dbm)
+{
+	return wlan_hdd_cfg80211_get_txpower(wiphy, wdev, link_id, dbm);
+}
+
+static int hdd_op_remain_on_channel(struct wiphy *wiphy, struct wireless_dev *wdev,
+		struct ieee80211_channel *chan, unsigned int duration,
+		u64 *cookie, const u8 *rx_addr)
+{
+	return wlan_hdd_cfg80211_remain_on_channel(wiphy, wdev, chan, duration, cookie);
+}
+
+static int hdd_op_set_default_mgmt_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id,
+		u8 key_index)
+{
+	return wlan_hdd_set_default_mgmt_key(wiphy, wdev->netdev, link_id, key_index);
+}
+
+static int hdd_op_set_default_beacon_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id,
+		u8 key_index)
+{
+	return wlan_hdd_cfg80211_set_default_beacon_key(wiphy, wdev->netdev, link_id, key_index);
+}
+
+static int hdd_op_dump_station(struct wiphy *wiphy, struct wireless_dev *wdev, int idx, u8 *mac,
+		struct station_info *sinfo)
+{
+	return wlan_hdd_cfg80211_dump_station(wiphy, wdev->netdev, idx, mac, sinfo);
+}
+
+static int hdd_op_get_station(struct wiphy *wiphy, struct wireless_dev *wdev, const u8 *mac,
+		struct station_info *sinfo)
+{
+	return wlan_hdd_cfg80211_get_station(wiphy, wdev->netdev, mac, sinfo);
+}
+
+static int hdd_op_del_station(struct wiphy *wiphy, struct wireless_dev *wdev,
+		struct station_del_parameters *params)
+{
+	return wlan_hdd_cfg80211_del_station(wiphy, wdev->netdev, params);
+}
+
+static int hdd_op_add_station(struct wiphy *wiphy, struct wireless_dev *wdev, const u8 *mac,
+		struct station_parameters *params)
+{
+	return wlan_hdd_cfg80211_add_station(wiphy, wdev->netdev, mac, params);
+}
+
+static int hdd_op_set_antenna(struct wiphy *wiphy, int radio_idx, u32 tx, u32 rx)
+{
+	return wlan_hdd_cfg80211_set_chainmask(wiphy, tx, rx);
+}
+
+static int hdd_op_get_antenna(struct wiphy *wiphy, int radio_idx, u32 *tx, u32 *rx)
+{
+	return wlan_hdd_cfg80211_get_chainmask(wiphy, tx, rx);
+}
+
 static struct cfg80211_ops wlan_hdd_cfg80211_ops = {
 	.add_virtual_intf = wlan_hdd_add_virtual_intf,
 	.del_virtual_intf = wlan_hdd_del_virtual_intf,
 	.change_virtual_intf = wlan_hdd_cfg80211_change_iface,
-	.change_station = wlan_hdd_change_station,
+	.change_station = hdd_op_change_station,
 	.start_ap = wlan_hdd_cfg80211_start_ap,
 	.change_beacon = wlan_hdd_cfg80211_change_beacon,
 	.stop_ap = wlan_hdd_cfg80211_stop_ap,
 	.change_bss = wlan_hdd_cfg80211_change_bss,
-	.add_key = wlan_hdd_cfg80211_add_key,
-	.get_key = wlan_hdd_cfg80211_get_key,
-	.del_key = wlan_hdd_cfg80211_del_key,
+	.add_key = hdd_op_add_key,
+	.get_key = hdd_op_get_key,
+	.del_key = hdd_op_del_key,
 	.set_default_key = wlan_hdd_cfg80211_set_default_key,
 	.scan = wlan_hdd_cfg80211_scan,
 	.connect = wlan_hdd_cfg80211_connect,
 	.disconnect = wlan_hdd_cfg80211_disconnect,
-	.set_wiphy_params = wlan_hdd_cfg80211_set_wiphy_params,
-	.set_tx_power = wlan_hdd_cfg80211_set_txpower,
-	.get_tx_power = wlan_hdd_cfg80211_get_txpower,
-	.remain_on_channel = wlan_hdd_cfg80211_remain_on_channel,
+	.set_wiphy_params = hdd_op_set_wiphy_params,
+	.set_tx_power = hdd_op_set_tx_power,
+	.get_tx_power = hdd_op_get_tx_power,
+	.remain_on_channel = hdd_op_remain_on_channel,
 	.cancel_remain_on_channel = wlan_hdd_cfg80211_cancel_remain_on_channel,
 	.mgmt_tx = wlan_hdd_mgmt_tx,
 	.mgmt_tx_cancel_wait = wlan_hdd_cfg80211_mgmt_tx_cancel_wait,
-	.set_default_mgmt_key = wlan_hdd_set_default_mgmt_key,
+	.set_default_mgmt_key = hdd_op_set_default_mgmt_key,
 #if defined (CFG80211_BIGTK_CONFIGURATION_SUPPORT) || \
 	    (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0))
-	.set_default_beacon_key = wlan_hdd_cfg80211_set_default_beacon_key,
+	.set_default_beacon_key = hdd_op_set_default_beacon_key,
 #endif
 	.set_txq_params = wlan_hdd_set_txq_params,
-	.dump_station = wlan_hdd_cfg80211_dump_station,
-	.get_station = wlan_hdd_cfg80211_get_station,
+	.dump_station = hdd_op_dump_station,
+	.get_station = hdd_op_get_station,
 	.set_power_mgmt = wlan_hdd_cfg80211_set_power_mgmt,
-	.del_station = wlan_hdd_cfg80211_del_station,
-	.add_station = wlan_hdd_cfg80211_add_station,
+	.del_station = hdd_op_del_station,
+	.add_station = hdd_op_add_station,
 	.set_pmksa = wlan_hdd_cfg80211_set_pmksa,
 	.del_pmksa = wlan_hdd_cfg80211_del_pmksa,
 	.flush_pmksa = wlan_hdd_cfg80211_flush_pmksa,
@@ -37461,8 +37559,8 @@ static struct cfg80211_ops wlan_hdd_cfg80211_ops = {
 	.del_nan_func = wlan_hdd_cfg80211_del_nan_func,
 	.nan_change_conf = wlan_hdd_cfg80211_nan_change_conf,
 #endif
-	.set_antenna = wlan_hdd_cfg80211_set_chainmask,
-	.get_antenna = wlan_hdd_cfg80211_get_chainmask,
+	.set_antenna = hdd_op_set_antenna,
+	.get_antenna = hdd_op_get_antenna,
 	.get_channel = wlan_hdd_cfg80211_get_channel,
 	.set_bitrate_mask = wlan_hdd_cfg80211_set_bitrate_mask,
 	.tx_control_port = wlan_hdd_cfg80211_tx_control_port,

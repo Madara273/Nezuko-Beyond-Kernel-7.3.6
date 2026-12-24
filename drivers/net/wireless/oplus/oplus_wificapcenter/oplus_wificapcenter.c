@@ -410,7 +410,7 @@ static void oplus_wcc_timer_init(void)
 
 static void oplus_wcc_timer_fini(void)
 {
-	del_timer(&oplus_timer);
+	timer_delete(&oplus_timer);
 }
 
 /*2021/4/15 Xufenghua add for GKI2.0 modify ALM ID:1177828*/

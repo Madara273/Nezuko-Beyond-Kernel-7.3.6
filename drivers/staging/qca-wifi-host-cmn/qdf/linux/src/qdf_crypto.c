@@ -175,7 +175,7 @@ static inline void leftshift_onebit(const uint8_t *input, uint8_t *output)
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 0))
 static void
-generate_subkey(struct crypto_aes_ctx *aes_ctx, uint8_t *k1, uint8_t *k2)
+generate_subkey(struct aes_enckey *aes_ctx, uint8_t *k1, uint8_t *k2)
 {
 	uint8_t l[AES_BLOCK_SIZE] = {
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -263,13 +263,13 @@ int qdf_crypto_aes_128_cmac(const uint8_t *key, const uint8_t *data,
 	uint8_t k1[AES_KEYSIZE_128], k2[AES_KEYSIZE_128];
 	int cmp_blk;
 	int i, num_block = (len + 15) / AES_BLOCK_SIZE;
-	struct crypto_aes_ctx aes_ctx;
+	struct aes_enckey aes_ctx;
 	int ret;
 
 	/*
 	 * Calculate MIC and then copy
 	 */
-	ret = aes_expandkey(&aes_ctx, key, AES_KEYSIZE_128);
+	ret = aes_prepareenckey(&aes_ctx, key, AES_KEYSIZE_128);
 	if (ret) {
 		qdf_err("aes_expandkey failed (%d)", ret);
 		return ret;
