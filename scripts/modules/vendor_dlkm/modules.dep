@@ -515,3 +515,4 @@
 /vendor/lib/modules/pdr_interface.ko: /vendor/lib/modules/qcom_pdr_msg.ko /vendor/lib/modules/qmi_helpers.ko /vendor/lib/modules/rproc_qcom_common.ko
 /vendor/lib/modules/adsp_sleepmon.ko: /vendor/lib/modules/rproc_qcom_common.ko /vendor/lib/modules/qcom_q6v5_pas.ko
 /vendor/lib/modules/ucsi_qti_glink.ko: /vendor/lib/modules/qti_pmic_glink.ko
+/vendor/lib/modules/ntfs.ko:

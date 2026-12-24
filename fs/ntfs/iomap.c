@@ -90,16 +90,13 @@ static int ntfs_read_iomap_begin_resident(struct inode *inode, loff_t offset, lo
 	int err = 0;
 	char *kattr;
 
-	if (NInoAttr(ni))
-		base_ni = ni->ext.base_ntfs_ino;
-	else
-		base_ni = ni;
-
+	base_ni = ntfs_base_inode(ni);
 	mutex_lock(&base_ni->mrec_lock);
 
 	ctx = ntfs_attr_get_search_ctx(base_ni, NULL);
-	if (!ctx) {
-		err = -ENOMEM;
+	if (IS_ERR(ctx)) {
+		err = PTR_ERR(ctx);
+		ctx = NULL;
 		goto out;
 	}
 
@@ -140,7 +137,8 @@ out:
 	if (ctx)
 		ntfs_attr_put_search_ctx(ctx);
 
-	if (!err && keep_mrec_lock && iomap->type == IOMAP_INLINE) {
+	if (!err && keep_mrec_lock &&
+	    iomap->type == IOMAP_INLINE) {
 		iomap->private = base_ni;
 		return 0;
 	}
@@ -250,7 +248,12 @@ static int ntfs_read_iomap_begin_non_resident(struct inode *inode, loff_t offset
 		return -EIO;
 	}
 
-	if (rl_length && length > rl_length - vcn_ofs)
+	/*
+	 * At or past the allocated size, ntfs_attr_vcn_to_rl() returns the
+	 * end of the runlist and rl_length is not positive: map the rest as a
+	 * hole.
+	 */
+	if (rl_length > 0 && length > rl_length - vcn_ofs)
 		iomap->length = rl_length - vcn_ofs;
 	else
 		iomap->length = length;
@@ -390,6 +393,8 @@ static int ntfs_write_simple_iomap_begin_non_resident(struct inode *inode, loff_
 						      loff_t length, struct iomap *iomap)
 {
 	struct ntfs_inode *ni = NTFS_I(inode);
+	struct ntfs_inode *mrec_ni = ntfs_inode_is_named_stream(ni) ?
+			ntfs_base_inode(ni) : ni;
 	struct ntfs_volume *vol = ni->vol;
 	loff_t vcn_ofs, rl_length;
 	struct runlist_element *rl, *rlc;
@@ -408,7 +413,7 @@ static int ntfs_write_simple_iomap_begin_non_resident(struct inode *inode, loff_
 		up_read(&ni->runlist.lock);
 		err = ntfs_map_runlist(ni, vcn);
 		if (err) {
-			mutex_unlock(&ni->mrec_lock);
+			mutex_unlock(&mrec_ni->mrec_lock);
 			return -ENOENT;
 		}
 		down_read(&ni->runlist.lock);
@@ -422,7 +427,7 @@ remap_rl:
 	rl = __ntfs_attr_find_vcn_nolock(&ni->runlist, vcn);
 	if (IS_ERR(rl)) {
 		up_write(&ni->runlist.lock);
-		mutex_unlock(&ni->mrec_lock);
+		mutex_unlock(&mrec_ni->mrec_lock);
 		return -EIO;
 	}
 	lcn = ntfs_rl_vcn_to_lcn(rl, vcn);
@@ -443,7 +448,7 @@ remap_rl:
 	 */
 	if (lcn == LCN_RL_NOT_MAPPED) {
 		up_write(&ni->runlist.lock);
-		mutex_unlock(&ni->mrec_lock);
+		mutex_unlock(&mrec_ni->mrec_lock);
 		return map_err == -ENOMEM ? -ENOMEM : -EIO;
 	}
 
@@ -453,7 +458,7 @@ remap_rl:
 				"runlist(vcn : %lld, length : %lld) is corrupted\n",
 				rl->vcn, rl->length);
 		up_write(&ni->runlist.lock);
-		mutex_unlock(&ni->mrec_lock);
+		mutex_unlock(&mrec_ni->mrec_lock);
 		return -EIO;
 	}
 
@@ -467,7 +472,7 @@ remap_rl:
 			if (max_clu_count < 0) {
 				err = max_clu_count;
 				up_write(&ni->runlist.lock);
-				mutex_unlock(&ni->mrec_lock);
+				mutex_unlock(&mrec_ni->mrec_lock);
 				return err;
 			}
 		}
@@ -482,7 +487,7 @@ remap_rl:
 					GFP_NOFS);
 			if (!rlc) {
 				up_write(&ni->runlist.lock);
-				mutex_unlock(&ni->mrec_lock);
+				mutex_unlock(&mrec_ni->mrec_lock);
 				return -ENOMEM;
 			}
 
@@ -499,8 +504,8 @@ remap_rl:
 			if (IS_ERR(rl)) {
 				ntfs_error(vol->sb, "Failed to merge runlists");
 				up_write(&ni->runlist.lock);
-				mutex_unlock(&ni->mrec_lock);
-				kvfree(rlc);
+				mutex_unlock(&mrec_ni->mrec_lock);
+				kfree(rlc);
 				return PTR_ERR(rl);
 			}
 
@@ -509,7 +514,7 @@ remap_rl:
 			ni->i_dealloc_clusters += max_clu_count;
 		}
 		up_write(&ni->runlist.lock);
-		mutex_unlock(&ni->mrec_lock);
+		mutex_unlock(&mrec_ni->mrec_lock);
 
 		if (lcn < LCN_DELALLOC)
 			ntfs_hold_dirty_clusters(vol, max_clu_count);
@@ -561,7 +566,7 @@ remap_rl:
 		}
 	} else {
 		up_write(&ni->runlist.lock);
-		mutex_unlock(&ni->mrec_lock);
+		mutex_unlock(&mrec_ni->mrec_lock);
 
 		iomap->type = IOMAP_MAPPED;
 		iomap->addr = ntfs_cluster_to_bytes(vol, lcn) + vcn_ofs;
@@ -586,6 +591,8 @@ static int ntfs_write_da_iomap_begin_non_resident(struct inode *inode,
 		struct iomap *iomap, int ntfs_iomap_flags)
 {
 	struct ntfs_inode *ni = NTFS_I(inode);
+	struct ntfs_inode *mrec_ni = ntfs_inode_is_named_stream(ni) ?
+			ntfs_base_inode(ni) : ni;
 	struct ntfs_volume *vol = ni->vol;
 	loff_t vcn_ofs, rl_length;
 	s64 vcn, start_lcn, lcn_count;
@@ -604,7 +611,7 @@ static int ntfs_write_da_iomap_begin_non_resident(struct inode *inode,
 			max_clu_count, &balloc, update_mp,
 			ntfs_iomap_flags & NTFS_IOMAP_FLAGS_WRITEBACK);
 	up_write(&ni->runlist.lock);
-	mutex_unlock(&ni->mrec_lock);
+	mutex_unlock(&mrec_ni->mrec_lock);
 	if (err) {
 		ni->i_dealloc_clusters = 0;
 		return err;
@@ -658,27 +665,29 @@ static int ntfs_write_da_iomap_begin_non_resident(struct inode *inode,
 
 	if (ntfs_iomap_flags & NTFS_IOMAP_FLAGS_MKWRITE &&
 	    iomap->offset + iomap->length > ni->initialized_size) {
-		err = ntfs_attr_set_initialized_size(ni, iomap->offset +
-				iomap->length);
+		err = ntfs_attr_set_initialized_size(ni,
+				iomap->offset + iomap->length);
 	}
 
 	return err;
 }
 
-static int ntfs_write_iomap_begin_resident(struct inode *inode, loff_t offset,
+/* On success the caller holds mrec_lock while using inline_data. */
+static int ntfs_map_resident_data_for_write(struct inode *inode,
 		struct iomap *iomap)
 {
 	struct ntfs_inode *ni = NTFS_I(inode);
-	struct attr_record *a;
+	struct ntfs_inode *base_ni = ntfs_base_inode(ni);
 	struct ntfs_attr_search_ctx *ctx;
+	struct attr_record *a;
 	u32 attr_len;
-	int err = 0;
-	char *kattr;
+	int err;
 
-	ctx = ntfs_attr_get_search_ctx(ni, NULL);
-	if (!ctx) {
-		err = -ENOMEM;
-		goto out;
+	mutex_lock(&base_ni->mrec_lock);
+	ctx = ntfs_attr_get_search_ctx(base_ni, NULL);
+	if (IS_ERR(ctx)) {
+		err = PTR_ERR(ctx);
+		goto unlock;
 	}
 
 	err = ntfs_attr_lookup(ni->type, ni->name, ni->name_len,
@@ -686,34 +695,85 @@ static int ntfs_write_iomap_begin_resident(struct inode *inode, loff_t offset,
 	if (err) {
 		if (err == -ENOENT)
 			err = -EIO;
-		goto out;
+		goto put_ctx;
 	}
 
 	a = ctx->attr;
-	/* The total length of the attribute value. */
+	if (a->non_resident) {
+		err = -EIO;
+		goto put_ctx;
+	}
 	attr_len = le32_to_cpu(a->data.resident.value_length);
-	kattr = (u8 *)a + le16_to_cpu(a->data.resident.value_offset);
+	if (!attr_len || (iomap->length && attr_len != iomap->length)) {
+		err = -EIO;
+		goto put_ctx;
+	}
 
 	iomap->type = IOMAP_INLINE;
-	iomap->inline_data = kattr;
+	iomap->inline_data = (u8 *)a + le16_to_cpu(a->data.resident.value_offset);
 	iomap->offset = 0;
 	iomap->length = attr_len;
 
-out:
-	if (ctx)
-		ntfs_attr_put_search_ctx(ctx);
-
-	if (err)
-		mutex_unlock(&ni->mrec_lock);
+	/* Writeback takes mrec_lock before writing the record. */
+	mark_mft_record_dirty(ctx->ntfs_ino);
+put_ctx:
+	ntfs_attr_put_search_ctx(ctx);
+	if (!err)
+		return 0;
+unlock:
+	mutex_unlock(&base_ni->mrec_lock);
 
 	return err;
 }
+
+static struct folio *ntfs_resident_write_get_folio(struct iomap_iter *iter,
+		loff_t pos, unsigned int len)
+{
+	struct folio *folio = iomap_get_folio(iter, pos, len);
+	int err;
+
+	if (IS_ERR(folio))
+		return folio;
+
+	/*
+	 * iomap prefaults the source before this callback and copies with
+	 * faults disabled afterwards.
+	 * Take mrec_lock after the folio lock, as on the read path.
+	 */
+	err = ntfs_map_resident_data_for_write(iter->inode, &iter->iomap);
+	if (err) {
+		folio_unlock(folio);
+		folio_put(folio);
+		return ERR_PTR(err);
+	}
+	return folio;
+}
+
+static void ntfs_resident_write_put_folio(struct inode *inode, loff_t pos,
+		unsigned int copied, struct folio *folio)
+{
+	struct ntfs_inode *base_ni = ntfs_base_inode(NTFS_I(inode));
+
+	mutex_unlock(&base_ni->mrec_lock);
+	folio_unlock(folio);
+	folio_put(folio);
+}
+
+static const struct iomap_write_ops ntfs_resident_write_ops = {
+	.get_folio = ntfs_resident_write_get_folio,
+	.put_folio = ntfs_resident_write_put_folio,
+};
 
 static int ntfs_write_iomap_begin_non_resident(struct inode *inode, loff_t offset,
 					       loff_t length, unsigned int flags,
 					       struct iomap *iomap, int ntfs_iomap_flags)
 {
-	mutex_lock(&NTFS_I(inode)->mrec_lock);
+	struct ntfs_inode *ni = NTFS_I(inode);
+	struct ntfs_inode *mrec_ni = ntfs_inode_is_named_stream(ni) ?
+			ntfs_base_inode(ni) : ni;
+
+	mutex_lock(&mrec_ni->mrec_lock);
+
 	if (ntfs_iomap_flags & NTFS_IOMAP_FLAGS_BEGIN)
 		return  ntfs_write_simple_iomap_begin_non_resident(inode, offset,
 								   length, iomap);
@@ -729,16 +789,26 @@ static int __ntfs_write_iomap_begin(struct inode *inode, loff_t offset,
 				    struct iomap *iomap, int ntfs_iomap_flags)
 {
 	struct ntfs_inode *ni = NTFS_I(inode);
+	int err;
 
-	if (NVolShutdown(ni->vol))
-		return -EIO;
+	err = ntfs_emergency_state(ni->vol);
+	if (err)
+		return err;
 
-	if (!NInoNonResident(ni)) {
-		mutex_lock(&ni->mrec_lock);
-		return ntfs_write_iomap_begin_resident(inode, offset, iomap);
+	if (NInoNonResident(ni))
+		return ntfs_write_iomap_begin_non_resident(inode, offset, length,
+				flags, iomap, ntfs_iomap_flags);
+
+	if (ntfs_iomap_flags & NTFS_IOMAP_FLAGS_BEGIN) {
+		/* Map the resident data later, in ->get_folio(). */
+		if (offset >= ni->data_size)
+			return -EIO;
+		iomap->type = IOMAP_INLINE;
+		iomap->offset = 0;
+		iomap->length = ni->data_size;
+		return 0;
 	}
-	return  ntfs_write_iomap_begin_non_resident(inode, offset, length, flags,
-						    iomap, ntfs_iomap_flags);
+	return ntfs_map_resident_data_for_write(inode, iomap);
 }
 
 static int ntfs_write_iomap_begin(struct inode *inode, loff_t offset,
@@ -749,33 +819,35 @@ static int ntfs_write_iomap_begin(struct inode *inode, loff_t offset,
 			NTFS_IOMAP_FLAGS_BEGIN);
 }
 
-static int ntfs_write_iomap_end_resident(struct inode *inode, loff_t pos,
-					 loff_t length, ssize_t written,
-					 unsigned int flags, struct iomap *iomap)
-{
-	struct ntfs_inode *ni = NTFS_I(inode);
+static DEFINE_IOMAP_ITER_NEXT(ntfs_write_iomap_next, ntfs_write_iomap_begin);
 
-	mark_mft_record_dirty(ni);
-	mutex_unlock(&ni->mrec_lock);
-	return written;
+static const struct iomap_ops ntfs_write_iomap_ops = {
+	.iomap_next		= ntfs_write_iomap_next,
+};
+
+ssize_t ntfs_file_buffered_write(struct kiocb *iocb, struct iov_iter *from)
+{
+	const struct iomap_write_ops *ops = &ntfs_iomap_folio_ops;
+	struct inode *inode = file_inode(iocb->ki_filp);
+
+	/* The inode lock serializes changes to residency. */
+	if (!NInoNonResident(NTFS_I(inode)))
+		ops = &ntfs_resident_write_ops;
+	return iomap_file_buffered_write(iocb, from, &ntfs_write_iomap_ops, ops,
+					 NULL);
 }
 
 static int ntfs_write_iomap_end(struct inode *inode, loff_t pos, loff_t length,
 				ssize_t written, unsigned int flags,
 				struct iomap *iomap)
 {
-	if (iomap->type == IOMAP_INLINE)
-		return ntfs_write_iomap_end_resident(inode, pos, length,
-						     written, flags, iomap);
+	if (iomap->type == IOMAP_INLINE) {
+		struct ntfs_inode *base_ni = ntfs_base_inode(NTFS_I(inode));
+
+		mutex_unlock(&base_ni->mrec_lock);
+	}
 	return written;
 }
-
-static DEFINE_IOMAP_ITER_NEXT_END(ntfs_write_iomap_next,
-		ntfs_write_iomap_begin, ntfs_write_iomap_end);
-
-const struct iomap_ops ntfs_write_iomap_ops = {
-	.iomap_next		= ntfs_write_iomap_next,
-};
 
 static int ntfs_page_mkwrite_iomap_begin(struct inode *inode, loff_t offset,
 				  loff_t length, unsigned int flags,

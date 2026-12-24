@@ -126,6 +126,7 @@ msm_sysstats.ko
 msm_video.ko
 mtk_wdt.ko
 nb7vpq904m.ko
+ntfs.ko
 nvmem_qfprom.ko
 nxp-nci.ko
 oplus_audio_aw882xx.ko

@@ -134,13 +134,6 @@ static inline u64 ntfs_mft_no_to_poff(const struct ntfs_volume *vol,
 	return ((u64)mft_no << vol->mft_record_size_bits) & ~PAGE_MASK;
 }
 
-/* Convert folio index to cluster number. */
-static inline u64 ntfs_pidx_to_cluster(const struct ntfs_volume *vol,
-		pgoff_t idx)
-{
-	return ((u64)idx << PAGE_SHIFT) >> vol->cluster_size_bits;
-}
-
 /* Convert cluster number to folio index. */
 static inline pgoff_t ntfs_cluster_to_pidx(const struct ntfs_volume *vol,
 		u64 clu)
@@ -184,6 +177,10 @@ extern const struct inode_operations ntfs_dir_inode_ops;
 
 extern const struct  file_operations ntfs_empty_file_ops;
 extern const struct inode_operations ntfs_empty_inode_ops;
+
+int ntfs_fileattr_get(struct dentry *dentry, struct file_kattr *fa);
+int ntfs_fileattr_set(struct mnt_idmap *idmap, struct dentry *dentry,
+		      struct file_kattr *fa);
 
 extern const struct export_operations ntfs_export_ops;
 
@@ -235,14 +232,14 @@ bool ntfs_are_names_equal(const __le16 *s1, size_t s1_len,
 		const __le16 *upcase, const u32 upcase_size);
 int ntfs_collate_names(const __le16 *name1, const u32 name1_len,
 		const __le16 *name2, const u32 name2_len,
-		const int err_val, const u32 ic,
+		const bool check_invalid, const u32 ic,
 		const __le16 *upcase, const u32 upcase_len);
 int ntfs_ucsncmp(const __le16 *s1, const __le16 *s2, size_t n);
 int ntfs_ucsncasecmp(const __le16 *s1, const __le16 *s2, size_t n,
 		const __le16 *upcase, const u32 upcase_size);
 int ntfs_file_compare_values(const struct file_name_attr *file_name_attr1,
 		const struct file_name_attr *file_name_attr2,
-		const int err_val, const u32 ic,
+		const bool check_invalid, const u32 ic,
 		const __le16 *upcase, const u32 upcase_len);
 int ntfs_nlstoucs(const struct ntfs_volume *vol, const char *ins,
 		const int ins_len, __le16 **outs, int max_name_len);
@@ -289,6 +286,10 @@ static inline int ntfs_ffs(int x)
 		r += 1;
 	return r;
 }
+
+/* From fs/ntfs/aops.c */
+struct folio *ntfs_read_metadata_folio(struct address_space *mapping,
+				       pgoff_t index);
 
 /* From fs/ntfs/bdev-io.c */
 int ntfs_bdev_read(struct block_device *bdev, char *data, loff_t start, size_t size);
