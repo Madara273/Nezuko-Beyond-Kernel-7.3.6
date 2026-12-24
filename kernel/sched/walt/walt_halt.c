@@ -129,6 +129,13 @@ static void migrate_tasks(struct rq *dead_rq, struct rq_flags *rf)
 
 		next = pick_task(rq, &orf);
 
+		/*
+		 * The idle balance asks for a new pick. This stopper counts in
+		 * nr_running, so look there first whether anything is left.
+		 */
+		if (next == RETRY_TASK)
+			continue;
+
 		if (walt_is_idle_task(next))
 			break;
 
