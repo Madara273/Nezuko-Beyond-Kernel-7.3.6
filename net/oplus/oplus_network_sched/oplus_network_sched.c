@@ -722,6 +722,27 @@ static void tsd_latency_update(struct tsd_sched_data *q, u64 step)
 	}
 }
 
+/*
+ * sch_tree_lock() for the delayed works. They run without RTNL, which
+ * qdisc_root_sleeping_lock() insists on, so RCU keeps the root qdisc alive
+ * until the lock is dropped again.
+ */
+static spinlock_t *tsd_work_lock(struct Qdisc *sch)
+{
+	spinlock_t *lock;
+
+	rcu_read_lock();
+	lock = qdisc_lock(sch->flags & TCQ_F_MQROOT ? sch : qdisc_root_sleeping(sch));
+	spin_lock_bh(lock);
+	return lock;
+}
+
+static void tsd_work_unlock(spinlock_t *lock)
+{
+	spin_unlock_bh(lock);
+	rcu_read_unlock();
+}
+
 /* a latency step expired: drop it from the base, keep it on active flows */
 static void tsd_delay_work_fun(struct work_struct *work)
 {
@@ -731,10 +752,11 @@ static void tsd_delay_work_fun(struct work_struct *work)
 	struct tsd_sched_data *q = qdisc_priv(sch);
 	struct tsd_tuple_entry *e;
 	struct tsd_delay_work *it;
+	spinlock_t *lock;
 	u64 now;
 	int bkt;
 
-	sch_tree_lock(sch);
+	lock = tsd_work_lock(sch);
 	q->latency = q->latency >= dw->latency ? q->latency - dw->latency : 0;
 	now = ktime_get();
 	hash_for_each(q->tuples, bkt, e, node) {
@@ -753,7 +775,7 @@ static void tsd_delay_work_fun(struct work_struct *work)
 			break;
 		}
 	}
-	sch_tree_unlock(sch);
+	tsd_work_unlock(lock);
 }
 
 /* forget flows idle for 15 s */
@@ -763,6 +785,7 @@ static void tsd_sock_check(struct work_struct *work)
 		container_of(to_delayed_work(work), struct tsd_sched_data, sock_check);
 	struct tsd_tuple_entry *e;
 	struct hlist_node *tmp;
+	spinlock_t *lock;
 	u64 now;
 	int bkt;
 
@@ -770,7 +793,7 @@ static void tsd_sock_check(struct work_struct *work)
 		pr_info(TSD_TAG " tsd_timer_function q is null");
 		return;
 	}
-	sch_tree_lock(q->sch);
+	lock = tsd_work_lock(q->sch);
 	now = ktime_get();
 	hash_for_each_safe(q->tuples, bkt, tmp, e, node) {
 		if (now - e->last_time <= TSD_TUPLE_IDLE_NS)
@@ -781,7 +804,7 @@ static void tsd_sock_check(struct work_struct *work)
 		hash_del(&e->node);
 		kfree(e);
 	}
-	sch_tree_unlock(q->sch);
+	tsd_work_unlock(lock);
 	queue_delayed_work(system_wq, &q->sock_check, TSD_SOCK_CHECK_DELAY);
 }
 
