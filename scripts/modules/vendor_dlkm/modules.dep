@@ -239,7 +239,7 @@
 /vendor/lib/modules/dmesg_dumper.ko: /vendor/lib/modules/gh_ctrl.ko /vendor/lib/modules/gh_panic_notifier.ko
 /system/lib/modules/virtio_console.ko:
 /vendor/lib/modules/oplus_bsp_dfr_shutdown_speed.ko:
-/vendor/lib/modules/oplus_network_game_first.ko:
+/vendor/lib/modules/oplus_network_game_first.ko: /vendor/lib/modules/oplus_connectivity_routerboost.ko
 /vendor/lib/modules/gsim.ko: /vendor/lib/modules/qcom_va_minidump.ko
 /vendor/lib/modules/wsa884x_dlkm.ko: /vendor/lib/modules/swr_dlkm.ko /vendor/lib/modules/wcd_core_dlkm.ko
 /vendor/lib/modules/oplus_bsp_fw_update.ko:
