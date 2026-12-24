@@ -15,7 +15,11 @@ boot_stats.ko
 bt_fm_swr.ko
 btfm_slim_codec.ko
 btfmcodec.ko
+btintel.ko
+btmtk.ko
 btpower.ko
+btrtl.ko
+btusb.ko
 bwmon.ko
 camera.ko
 camera_extension.ko

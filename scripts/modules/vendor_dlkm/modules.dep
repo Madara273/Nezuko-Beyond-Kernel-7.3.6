@@ -536,3 +536,7 @@
 /vendor/lib/modules/mt76x02-usb.ko: /vendor/lib/modules/mt76x02-lib.ko /vendor/lib/modules/mt76-usb.ko /vendor/lib/modules/mt76.ko
 /vendor/lib/modules/mt76x2-common.ko: /vendor/lib/modules/mt76x02-lib.ko /vendor/lib/modules/mt76.ko
 /vendor/lib/modules/mt76x2u.ko: /vendor/lib/modules/mt76x2-common.ko /vendor/lib/modules/mt76x02-usb.ko /vendor/lib/modules/mt76x02-lib.ko /vendor/lib/modules/mt76-usb.ko /vendor/lib/modules/mt76.ko /vendor/lib/modules/mac80211.ko
+/vendor/lib/modules/btrtl.ko: /system/lib/modules/bluetooth.ko
+/vendor/lib/modules/btintel.ko: /system/lib/modules/bluetooth.ko
+/vendor/lib/modules/btmtk.ko: /system/lib/modules/bluetooth.ko
+/vendor/lib/modules/btusb.ko: /vendor/lib/modules/btrtl.ko /vendor/lib/modules/btintel.ko /vendor/lib/modules/btmtk.ko /system/lib/modules/btbcm.ko /system/lib/modules/bluetooth.ko
