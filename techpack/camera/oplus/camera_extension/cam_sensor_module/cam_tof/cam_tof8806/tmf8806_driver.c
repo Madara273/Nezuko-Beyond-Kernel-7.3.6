@@ -1008,7 +1008,7 @@ static ssize_t app0_read_peak_crosstalk_show(struct kobject *kobj, struct kobj_a
 }
 
 // OUTPUT DATA
-static ssize_t app0_tof_output_read(struct file * fp, struct kobject * kobj, struct bin_attribute * attr,
+static ssize_t app0_tof_output_read(struct file * fp, struct kobject * kobj, const struct bin_attribute * attr,
 									char *buf, loff_t off, size_t size)
 {
 	struct device *dev = kobj_to_dev(kobj);
@@ -1125,7 +1125,7 @@ static struct attribute *tmf8806_app0_attrs[] = {
 	//&oplus_attr_app0_get_distance.attr,
 	NULL,
 };
-static struct bin_attribute *tof_app0_bin_attrs[] = {
+static const struct bin_attribute *const tof_app0_bin_attrs[] = {
 	&bin_attr_app0_tof_output,
 	NULL,
 };

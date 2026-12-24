@@ -204,7 +204,7 @@ struct sde_encoder_vrr_info {
 	u32 frame_interval;
 	struct msm_freq_step_pattern *curr_freq_pattern;
 	u32 curr_idx;
-	struct drm_atomic_state *current_state;
+	struct drm_atomic_commit *current_state;
 	struct sde_sim_arp_panel_mode sim_arp_panel_mode;
 	u32 debugfs_arp_te_in_ms;
 	u32 *debugfs_freq_array;

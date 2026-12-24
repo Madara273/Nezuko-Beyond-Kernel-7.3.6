@@ -44,7 +44,7 @@ int g_frame_count = 0;
 
 struct msm_commit {
 	struct drm_device *dev;
-	struct drm_atomic_state *state;
+	struct drm_atomic_commit *state;
 	uint32_t crtc_mask;
 	uint32_t plane_mask;
 	bool nonblock;
@@ -76,7 +76,7 @@ static struct drm_connector_state *_msm_get_conn_state(struct drm_crtc_state *cr
 	return conn_state;
 }
 
-static inline bool _msm_seamless_for_crtc(struct drm_atomic_state *state,
+static inline bool _msm_seamless_for_crtc(struct drm_atomic_commit *state,
 			struct drm_crtc_state *crtc_state, bool enable)
 {
 	struct drm_connector *connector = NULL;
@@ -182,7 +182,7 @@ static void commit_destroy(struct msm_commit *c)
 
 static void msm_atomic_wait_for_commit_done(
 		struct drm_device *dev,
-		struct drm_atomic_state *old_state)
+		struct drm_atomic_commit *old_state)
 {
 	struct drm_crtc *crtc;
 	struct drm_crtc_state *new_crtc_state;
@@ -199,7 +199,7 @@ static void msm_atomic_wait_for_commit_done(
 }
 
 static void
-msm_disable_outputs(struct drm_device *dev, struct drm_atomic_state *old_state)
+msm_disable_outputs(struct drm_device *dev, struct drm_atomic_commit *old_state)
 {
 	struct drm_connector *connector;
 	struct drm_connector_state *old_conn_state;
@@ -304,7 +304,7 @@ msm_disable_outputs(struct drm_device *dev, struct drm_atomic_state *old_state)
 }
 
 static void
-msm_crtc_set_mode(struct drm_device *dev, struct drm_atomic_state *old_state)
+msm_crtc_set_mode(struct drm_device *dev, struct drm_atomic_commit *old_state)
 {
 	struct drm_crtc *crtc;
 	struct drm_crtc_state *old_crtc_state;
@@ -400,7 +400,7 @@ msm_crtc_set_mode(struct drm_device *dev, struct drm_atomic_state *old_state)
  * PM since planes updates then only happen when the CRTC is actually enabled.
  */
 void msm_atomic_helper_commit_modeset_disables(struct drm_device *dev,
-		struct drm_atomic_state *old_state)
+		struct drm_atomic_commit *old_state)
 {
 	msm_disable_outputs(dev, old_state);
 
@@ -424,7 +424,7 @@ void msm_atomic_helper_commit_modeset_disables(struct drm_device *dev,
  * PM since planes updates then only happen when the CRTC is actually enabled.
  */
 static void msm_atomic_helper_commit_modeset_enables(struct drm_device *dev,
-		struct drm_atomic_state *old_state)
+		struct drm_atomic_commit *old_state)
 {
 	struct drm_crtc *crtc;
 	struct drm_crtc_state *old_crtc_state;
@@ -656,7 +656,7 @@ int msm_atomic_prepare_fb(struct drm_plane *plane,
  */
 static void complete_commit(struct msm_commit *c)
 {
-	struct drm_atomic_state *state = c->state;
+	struct drm_atomic_commit *state = c->state;
 	struct drm_device *dev = state->dev;
 	struct msm_drm_private *priv = dev->dev_private;
 	struct msm_kms *kms = priv->kms;
@@ -740,7 +740,7 @@ static void complete_commit(struct msm_commit *c)
 	}
 #endif /* OPLUS_FEATURE_DISPLAY */
 
-	drm_atomic_state_put(state);
+	drm_atomic_commit_put(state);
 
 	commit_destroy(c);
 }
@@ -761,7 +761,7 @@ static void _msm_drm_commit_work_cb(struct kthread_work *work)
 	SDE_ATRACE_END("complete_commit");
 }
 
-static struct msm_commit *commit_init(struct drm_atomic_state *state,
+static struct msm_commit *commit_init(struct drm_atomic_commit *state,
 	bool nonblock)
 {
 	struct msm_commit *c = kzalloc(sizeof(*c), GFP_KERNEL);
@@ -780,7 +780,7 @@ static struct msm_commit *commit_init(struct drm_atomic_state *state,
 
 /* Start display thread function */
 static void msm_atomic_commit_dispatch(struct drm_device *dev,
-		struct drm_atomic_state *state, struct msm_commit *commit)
+		struct drm_atomic_commit *state, struct msm_commit *commit)
 {
 	struct msm_drm_private *priv = dev->dev_private;
 	struct drm_crtc *crtc = NULL;
@@ -861,7 +861,7 @@ static void msm_atomic_commit_dispatch(struct drm_device *dev,
  * Zero for success or -errno.
  */
 int msm_atomic_commit(struct drm_device *dev,
-		struct drm_atomic_state *state, bool nonblock)
+		struct drm_atomic_commit *state, bool nonblock)
 {
 	struct msm_drm_private *priv = dev->dev_private;
 	struct msm_commit *c;
@@ -989,7 +989,7 @@ retry:
 	 * current layout
 	 */
 
-	drm_atomic_state_get(state);
+	drm_atomic_commit_get(state);
 	msm_atomic_commit_dispatch(dev, state, c);
 
 	SDE_ATRACE_END("atomic_commit");
@@ -1003,11 +1003,11 @@ error:
 	return ret;
 }
 
-struct drm_atomic_state *msm_atomic_state_alloc(struct drm_device *dev)
+struct drm_atomic_commit *msm_atomic_state_alloc(struct drm_device *dev)
 {
 	struct msm_kms_state *state = kzalloc(sizeof(*state), GFP_KERNEL);
 
-	if (!state || drm_atomic_state_init(dev, &state->base) < 0) {
+	if (!state || drm_atomic_commit_init(dev, &state->base) < 0) {
 		kfree(state);
 		return NULL;
 	}
@@ -1015,23 +1015,23 @@ struct drm_atomic_state *msm_atomic_state_alloc(struct drm_device *dev)
 	return &state->base;
 }
 
-void msm_atomic_state_clear(struct drm_atomic_state *s)
+void msm_atomic_state_clear(struct drm_atomic_commit *s)
 {
 	struct msm_kms_state *state = to_kms_state(s);
 
-	drm_atomic_state_default_clear(&state->base);
+	drm_atomic_commit_default_clear(&state->base);
 	kfree(state->state);
 	state->state = NULL;
 }
 
-void msm_atomic_state_free(struct drm_atomic_state *state)
+void msm_atomic_state_free(struct drm_atomic_commit *state)
 {
 	kfree(to_kms_state(state)->state);
-	drm_atomic_state_default_release(state);
+	drm_atomic_commit_default_release(state);
 	kfree(state);
 }
 
-void msm_atomic_commit_tail(struct drm_atomic_state *state)
+void msm_atomic_commit_tail(struct drm_atomic_commit *state)
 {
 	struct drm_device *dev = state->dev;
 	struct msm_drm_private *priv = dev->dev_private;

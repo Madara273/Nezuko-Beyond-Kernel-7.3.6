@@ -47,7 +47,7 @@ static unsigned int g_fade_out_time = AW_1000_US >> 1;
 static LIST_HEAD(g_dev_list);
 static DEFINE_MUTEX(g_dev_lock);
 
-static DEFINE_MUTEX(g_algo_auth_dsp_lock);
+static __maybe_unused DEFINE_MUTEX(g_algo_auth_dsp_lock);
 int g_algo_auth_st;
 
 /*********************************algo auth*************************************/

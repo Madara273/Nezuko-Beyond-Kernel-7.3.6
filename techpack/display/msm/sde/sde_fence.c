@@ -5,6 +5,7 @@
  */
 
 #define pr_fmt(fmt)	"[drm:%s:%d] " fmt, __func__, __LINE__
+#include <linux/nezuko_fence.h>
 #include <linux/sync_file.h>
 #include <linux/dma-fence.h>
 #include <linux/dma-fence-array.h>
@@ -461,7 +462,7 @@ int sde_fence_register_hw_fences_wait(struct sde_hw_ctl *hw_ctl, struct dma_fenc
 
 		seqno = data->hw_fence_array_seqno++;
 		temp_array = dma_fence_array_create(fence_list_index, fence_list,
-				data->dma_context, seqno, 0);
+				data->dma_context, seqno);
 		if (!temp_array) {
 			SDE_ERROR("unable to create fence array, cant register for wait\n");
 			_cleanup_fences_refcount(fences, num_fences);
@@ -879,22 +880,38 @@ void sde_sync_put(void *fence)
 		dma_fence_put(fence);
 }
 
+static struct dma_fence_ops sde_fence_ops;
+
+static inline struct sde_fence *to_sde_fence(struct dma_fence *fence)
+{
+	return container_of(fence, struct sde_fence, base);
+}
+
+static void sde_fence_timeline_value_str(struct dma_fence *fence, char *str,
+		int size)
+{
+	struct sde_fence *f = to_sde_fence(fence);
+
+	if (rcu_access_pointer(fence->ops) == &sde_fence_ops && f->ctx)
+		snprintf(str, size, "%d", f->ctx->done_count);
+	else
+		strscpy(str, "unknown", size);
+}
+
 void sde_fence_dump(struct dma_fence *fence)
 {
 	struct dma_fence_array *array = NULL;
 	char timeline_str[TIMELINE_VAL_LENGTH];
 	uint32_t i;
 
-	if (fence->ops->timeline_value_str)
-		fence->ops->timeline_value_str(fence, timeline_str, TIMELINE_VAL_LENGTH);
+	sde_fence_timeline_value_str(fence, timeline_str, TIMELINE_VAL_LENGTH);
 
 	SDE_ERROR(
 		"fence drv name:%s timeline name:%s seqno:0x%llx timeline:%s signaled:0x%x status:%d flags:0x%lx\n",
-		fence->ops->get_driver_name(fence),
-		fence->ops->get_timeline_name(fence),
+		nezuko_fence_driver_name(fence),
+		nezuko_fence_timeline_name(fence),
 		fence->seqno, timeline_str,
-		fence->ops->signaled ?
-		fence->ops->signaled(fence) : 0xffffffff,
+		nezuko_fence_signaled(fence),
 		dma_fence_get_status(fence), fence->flags);
 
 	/* dump child fences for any array fence */
@@ -945,7 +962,7 @@ signed long sde_sync_wait(void *fnc, long timeout_ms, int *error_status)
 			if (status == -EINVAL) {
 				SDE_INFO("spec fence bind failure status:%d\n", status);
 				rc = -EBADF;
-			} else if (fence->ops->signaled && fence->ops->signaled(fence)) {
+			} else if (nezuko_fence_signaled(fence)) {
 				SDE_INFO("spec fence status:%d\n", status);
 			} else {
 				sde_fence_dump(fence);
@@ -970,7 +987,7 @@ uint32_t sde_sync_get_name_prefix(void *fence)
 	if (!fence)
 		return 0;
 
-	name = f->ops->get_driver_name(f);
+	name = nezuko_fence_driver_name(f);
 	if (!name)
 		return 0;
 
@@ -992,11 +1009,6 @@ static void sde_fence_destroy(struct kref *kref)
 
 	ctx = container_of(kref, struct sde_fence_context, kref);
 	kfree(ctx);
-}
-
-static inline struct sde_fence *to_sde_fence(struct dma_fence *fence)
-{
-	return container_of(fence, struct sde_fence, base);
 }
 
 static const char *sde_fence_get_driver_name(struct dma_fence *fence)
@@ -1044,25 +1056,6 @@ static void sde_fence_release(struct dma_fence *fence)
 	}
 }
 
-static void sde_fence_value_str(struct dma_fence *fence, char *str, int size)
-{
-	if (!fence || !str)
-		return;
-
-	snprintf(str, size, "%llu", fence->seqno);
-}
-
-static void sde_fence_timeline_value_str(struct dma_fence *fence, char *str,
-		int size)
-{
-	struct sde_fence *f = to_sde_fence(fence);
-
-	if (!fence || !f->ctx || !str)
-		return;
-
-	snprintf(str, size, "%d", f->ctx->done_count);
-}
-
 static struct dma_fence_ops sde_fence_ops = {
 	.get_driver_name = sde_fence_get_driver_name,
 	.get_timeline_name = sde_fence_get_timeline_name,
@@ -1070,8 +1063,6 @@ static struct dma_fence_ops sde_fence_ops = {
 	.signaled = sde_fence_signaled,
 	.wait = dma_fence_default_wait,
 	.release = sde_fence_release,
-	.fence_value_str = sde_fence_value_str,
-	.timeline_value_str = sde_fence_timeline_value_str,
 };
 
 /**
@@ -1368,16 +1359,13 @@ void sde_fence_list_dump(struct dma_fence *fence, struct seq_file **s)
 {
 	char timeline_str[TIMELINE_VAL_LENGTH];
 
-	if (fence->ops->timeline_value_str)
-		fence->ops->timeline_value_str(fence,
-		timeline_str, TIMELINE_VAL_LENGTH);
+	sde_fence_timeline_value_str(fence, timeline_str, TIMELINE_VAL_LENGTH);
 
 	seq_printf(*s, "fence name:%s timeline name:%s seqno:0x%llx timeline:%s signaled:0x%x\n",
-		fence->ops->get_driver_name(fence),
-		fence->ops->get_timeline_name(fence),
+		nezuko_fence_driver_name(fence),
+		nezuko_fence_timeline_name(fence),
 		fence->seqno, timeline_str,
-		fence->ops->signaled ?
-		fence->ops->signaled(fence) : 0xffffffff);
+		nezuko_fence_signaled(fence));
 }
 
 void sde_debugfs_timeline_dump(struct sde_fence_context *ctx,

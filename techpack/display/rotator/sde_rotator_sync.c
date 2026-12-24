@@ -67,7 +67,7 @@ static struct sde_rot_fence *to_sde_rot_fence(struct dma_fence *fence)
  */
 static struct sde_rot_timeline *to_sde_rot_timeline(struct dma_fence *fence)
 {
-	return container_of(fence->lock, struct sde_rot_timeline, lock);
+	return container_of(fence->extern_lock, struct sde_rot_timeline, lock);
 }
 
 /*
@@ -143,10 +143,10 @@ static void sde_rot_fence_release(struct dma_fence *fence)
 	struct sde_rot_fence *f = to_sde_rot_fence(fence);
 	unsigned long flags;
 
-	spin_lock_irqsave(fence->lock, flags);
+	dma_fence_lock_irqsave(fence, flags);
 	if (!list_empty(&f->fence_list))
 		list_del(&f->fence_list);
-	spin_unlock_irqrestore(fence->lock, flags);
+	dma_fence_unlock_irqrestore(fence, flags);
 	sde_rotator_put_timeline(to_sde_rot_timeline(fence));
 	kfree(f);
 }

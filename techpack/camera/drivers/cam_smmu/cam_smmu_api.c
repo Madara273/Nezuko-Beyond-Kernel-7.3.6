@@ -1362,7 +1362,7 @@ static int cam_smmu_alloc_scratch_va(struct scratch_mapping *mapping,
 	start = bitmap_find_next_zero_area(mapping->bitmap, mapping->bits, 0,
 					   count, align);
 
-	if (start > mapping->bits)
+	if (start >= mapping->bits)
 		return -ENOMEM;
 
 	bitmap_set(mapping->bitmap, start, count);

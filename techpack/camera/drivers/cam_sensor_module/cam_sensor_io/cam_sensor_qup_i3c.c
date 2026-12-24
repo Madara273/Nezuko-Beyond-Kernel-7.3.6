@@ -19,7 +19,7 @@ static int cam_qup_i3c_rxdata(struct i3c_device *dev_client, unsigned char *rxda
 {
 	int rc;
 	uint32_t us = 0;
-	struct i3c_priv_xfer read_buf[2] = {
+	struct i3c_xfer read_buf[2] = {
 		{
 			.rnw = 0,
 			.len = addr_type,
@@ -52,7 +52,7 @@ static int cam_qup_i3c_rxdata(struct i3c_device *dev_client, unsigned char *rxda
 
 static inline void cam_qup_i3c_txdata_fill(struct camera_io_master *dev_client,
 	unsigned char *txdata, uint16_t length,
-	struct i3c_priv_xfer *msgs, int curr_mindx)
+	struct i3c_xfer *msgs, int curr_mindx)
 {
 	msgs[curr_mindx].rnw = 0;
 	msgs[curr_mindx].len = length;
@@ -64,7 +64,7 @@ static int cam_qup_i3c_txdata(struct camera_io_master *dev_client, unsigned char
 {
 	int rc;
 	uint32_t us = 0;
-	struct i3c_priv_xfer write_buf = {
+	struct i3c_xfer write_buf = {
 		.rnw = 0,
 		.len = length,
 		.data.out = txdata,
@@ -265,7 +265,7 @@ int cam_qup_i3c_poll(struct i3c_device *client,
 
 static inline int32_t cam_qup_i3c_write_optimized(struct camera_io_master *client,
 	struct cam_sensor_i2c_reg_setting *write_setting,
-	struct i3c_priv_xfer *msgs,
+	struct i3c_xfer *msgs,
 	unsigned char *buf)
 {
 	int32_t rc = 0;
@@ -395,14 +395,14 @@ int cam_qup_i3c_write_table(struct camera_io_master *client,
 {
 	int rc = -EINVAL;
 	uint32_t us = 0;
-	struct i3c_priv_xfer *msgs = NULL;
+	struct i3c_xfer *msgs = NULL;
 	unsigned char *buf = NULL;
 	int i3c_msg_size = 0;
 
 	if (!client || !write_setting || !client->qup_client)
 		return -EINVAL;
 
-	msgs = CAM_MEM_ZALLOC_ARRAY(write_setting->size, sizeof(struct i3c_priv_xfer), GFP_KERNEL);
+	msgs = CAM_MEM_ZALLOC_ARRAY(write_setting->size, sizeof(struct i3c_xfer), GFP_KERNEL);
 	if (!msgs) {
 		CAM_ERR(CAM_SENSOR_IO, "Message Buffer memory allocation failed");
 		return -ENOMEM;

@@ -33,7 +33,7 @@
 #define MIN_BYTES_FOR_PIPE_CAPS(x) DWORDS_TO_BYTES(1 + x[0] +  1)
 
 static int hfi_kms_prepare_commit(struct sde_kms *kms,
-		struct drm_atomic_state *state)
+		struct drm_atomic_commit *state)
 {
 	int i, ret = 0;
 	u32 disp_id;
@@ -82,7 +82,7 @@ static int hfi_kms_prepare_commit(struct sde_kms *kms,
 }
 
 static int hfi_kms_trigger_commit(struct sde_kms *kms,
-		struct drm_atomic_state *state)
+		struct drm_atomic_commit *state)
 {
 	int i, ret;
 	u32 disp_id;
@@ -144,7 +144,7 @@ static int hfi_kms_trigger_commit(struct sde_kms *kms,
 }
 
 static int hfi_kms_commit(struct sde_kms *kms,
-		struct drm_atomic_state *state)
+		struct drm_atomic_commit *state)
 {
 	int i, ret = 0;
 	struct drm_crtc *crtc;

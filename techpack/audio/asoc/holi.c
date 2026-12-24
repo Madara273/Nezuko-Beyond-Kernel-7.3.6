@@ -1319,7 +1319,7 @@ static int msm_rx_tx_codec_init(struct snd_soc_pcm_runtime *rtd)
 	}
 	pr_err("%s:: bolero comp lookup done\n", __func__);
 
-	dapm = snd_soc_component_get_dapm(bolero_component);
+	dapm = snd_soc_component_to_dapm(bolero_component);
 	snd_soc_dapm_new_controls(dapm, msm_int_dapm_widgets,
 		ARRAY_SIZE(msm_int_dapm_widgets));
 	pr_err("%s:: dapm new controls msm_int_dapm_widgets \n", __func__);
@@ -1361,7 +1361,7 @@ static int msm_rx_tx_codec_init(struct snd_soc_pcm_runtime *rtd)
 		return -EINVAL;
 	}
 
-	dapm = snd_soc_component_get_dapm(component);
+	dapm = snd_soc_component_to_dapm(component);
 	card = component->card->snd_card;
 
 	pdata = snd_soc_card_get_drvdata(component->card);

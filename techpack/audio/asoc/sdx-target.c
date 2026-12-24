@@ -743,7 +743,7 @@ static int msm_int_audrx_init(struct snd_soc_pcm_runtime *rtd)
 			return -EINVAL;
 		}
 
-		dapm = snd_soc_component_get_dapm(component);
+		dapm = snd_soc_component_to_dapm(component);
 
 		wsa881x_set_channel_map(component, &spkleft_ports[0],
 			WSA881X_MAX_SWR_PORTS, &ch_mask[0],
@@ -766,7 +766,7 @@ static int msm_int_audrx_init(struct snd_soc_pcm_runtime *rtd)
 			return -EINVAL;
 		}
 
-		dapm = snd_soc_component_get_dapm(component);
+		dapm = snd_soc_component_to_dapm(component);
 
 		wsa881x_set_channel_map(component, &spkright_ports[0],
 			WSA881X_MAX_SWR_PORTS, &ch_mask[0],
@@ -813,7 +813,7 @@ static int msm_aux_codec_init(struct snd_soc_pcm_runtime *rtd)
 		pr_err("%s component is NULL\n", __func__);
 		return -EINVAL;
 	}
-	dapm = snd_soc_component_get_dapm(component);
+	dapm = snd_soc_component_to_dapm(component);
 	card = component->card->snd_card;
 
 	snd_soc_dapm_ignore_suspend(dapm, "EAR");

@@ -1004,7 +1004,7 @@ static int qmp_dmic_component_probe(struct snd_soc_component *component)
 {
 	struct qmp_sdca_dmic_priv *qmp_dmic = snd_soc_component_get_drvdata(component);
 	struct snd_soc_dapm_context *dapm =
-			snd_soc_component_get_dapm(component);
+			snd_soc_component_to_dapm(component);
 
 	qmp_dmic = snd_soc_component_get_drvdata(component);
 

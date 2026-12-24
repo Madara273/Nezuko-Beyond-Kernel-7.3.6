@@ -167,7 +167,7 @@ static int ak4376_audrx_init(struct snd_soc_pcm_runtime *rtd)
 		return 0;
 	}
 
-	dapm = snd_soc_component_get_dapm(component);
+	dapm = snd_soc_component_to_dapm(component);
 
 	pr_info("%s() dev_name %s\n", __func__, dev_name(codec_dai->dev));
 

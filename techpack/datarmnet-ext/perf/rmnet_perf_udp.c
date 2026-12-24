@@ -246,13 +246,12 @@ rmnet_perf_udp_track_sk_lookup(struct rmnet_perf_udp_track_tuple *tuple,
 		udp_sock = __udp4_lib_lookup(dev_net(skb->dev), tuple->v4_saddr,
 					     tuple->sport, tuple->v4_daddr,
 					     tuple->dport, inet_iif(skb), 0,
-					     &udp_table, NULL);
+					     NULL);
 	else
 		udp_sock = __udp6_lib_lookup(dev_net(skb->dev),
 					     &tuple->v6_saddr, tuple->sport,
 					     &tuple->v6_daddr, tuple->dport,
-					     inet6_iif(skb), 0, &udp_table,
-					     NULL);
+					     inet6_iif(skb), 0, NULL);
 
 	/* Also, neither of these helpers handle bumping the socket refcount!
 	 * We have to do that, in the manner of udp4/6_lib_lookup().

@@ -441,7 +441,7 @@ int sia91xx_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
 	/* Supported mode: regular I2S, slave, or PDM */
 	switch (fmt & SND_SOC_DAIFMT_FORMAT_MASK) {
 	case SND_SOC_DAIFMT_I2S:
-		if ((fmt & SND_SOC_DAIFMT_MASTER_MASK) != SND_SOC_DAIFMT_CBS_CFS) {
+		if ((fmt & SND_SOC_DAIFMT_MASTER_MASK) != SND_SOC_DAIFMT_CBC_CFC) {
 			pr_err("[  err][%s] %s: Invalid Codec master mode\n",LOG_FLAG, __func__);
 			return -EINVAL;
 		}
@@ -584,7 +584,7 @@ int sia91xx_component_probe(struct snd_soc_component *component)
 	unsigned int num_dapm_widgets = ARRAY_SIZE(sia91xx_dapm_widgets_common);
 	sipa_dev_t *si_pa = snd_soc_component_get_drvdata(component);
 
-	dapm = snd_soc_component_get_dapm(component);
+	dapm = snd_soc_component_to_dapm(component);
 
 	INIT_DELAYED_WORK(&si_pa->interrupt_work, sia91xx_interrupt);
 	//INIT_DELAYED_WORK(&si_pa->monitor_work, sia91xx_monitor);

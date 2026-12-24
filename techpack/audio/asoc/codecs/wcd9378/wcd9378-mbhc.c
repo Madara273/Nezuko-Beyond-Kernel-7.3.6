@@ -931,7 +931,7 @@ static int wcd9378_get_hph_type(struct snd_kcontrol *kcontrol,
 			      struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-					snd_soc_kcontrol_component(kcontrol);
+					snd_kcontrol_chip(kcontrol);
 	struct wcd9378_mbhc *wcd9378_mbhc = wcd9378_soc_get_mbhc(component);
 	struct wcd_mbhc *mbhc;
 
@@ -955,7 +955,7 @@ static int wcd9378_hph_impedance_get(struct snd_kcontrol *kcontrol,
 	bool hphr;
 	struct soc_mixer_control *mc;
 	struct snd_soc_component *component =
-					snd_soc_kcontrol_component(kcontrol);
+					snd_kcontrol_chip(kcontrol);
 	struct wcd9378_mbhc *wcd9378_mbhc = wcd9378_soc_get_mbhc(component);
 
 	if (!wcd9378_mbhc) {
@@ -978,7 +978,7 @@ static int wcd9378_set_feedback_control(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-					snd_soc_kcontrol_component(kcontrol);
+					snd_kcontrol_chip(kcontrol);
 	struct wcd9378_mbhc *wcd9378_mbhc = wcd9378_soc_get_mbhc(component);
 	struct wcd_mbhc *mbhc;
 
@@ -1003,7 +1003,7 @@ static int wcd9378_get_feedback_control(struct snd_kcontrol *kcontrol,
 						struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component =
-					snd_soc_kcontrol_component(kcontrol);
+					snd_kcontrol_chip(kcontrol);
 	struct wcd9378_mbhc *wcd9378_mbhc = wcd9378_soc_get_mbhc(component);
 	struct wcd_mbhc *mbhc;
 

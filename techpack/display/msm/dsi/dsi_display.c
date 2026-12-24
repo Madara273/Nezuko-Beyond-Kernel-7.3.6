@@ -594,7 +594,7 @@ static void dsi_display_register_te_irq(struct dsi_display *display)
 				TLMM_GPIO_CFG_LEN), TLMM_GPIO_CFG_OFFSET);
 
 	rc = devm_request_irq(dev, te_irq, dsi_display_panel_te_irq_handler,
-			      IRQF_TRIGGER_FALLING | IRQF_ONESHOT,
+			      IRQF_TRIGGER_FALLING,
 			      "TE_GPIO", display);
 
 	/* Restore TE gpio configuration after IRQ registration */
@@ -709,9 +709,9 @@ free_aspace_cb:
 	msm_gem_address_space_unregister_cb(display->aspace,
 			dsi_display_aspace_cb_locked, display);
 free_gem:
-	mutex_lock(&display->drm_dev->struct_mutex);
+	mutex_lock(msm_struct_mutex(display->drm_dev));
 	msm_gem_free_object(display->tx_cmd_buf);
-	mutex_unlock(&display->drm_dev->struct_mutex);
+	mutex_unlock(msm_struct_mutex(display->drm_dev));
 error:
 	return rc;
 }
@@ -7045,7 +7045,7 @@ static enum drm_mode_status dsi_display_drm_ext_mode_valid(
 
 static int dsi_display_drm_ext_atomic_check(struct drm_connector *connector,
 		void *disp,
-		struct drm_atomic_state *state)
+		struct drm_atomic_commit *state)
 {
 	struct dsi_display *display = disp;
 	struct drm_connector_state *c_state;

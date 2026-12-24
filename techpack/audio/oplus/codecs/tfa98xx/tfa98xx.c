@@ -238,7 +238,7 @@ static int ftm_spk_rev_get(struct snd_kcontrol *kcontrol,
 	int rev = 0;
 	int ret;
 	int retries = I2C_RETRIES;
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 
 retry:
@@ -323,7 +323,7 @@ static int tfa98xx_spk_reboot_ctrl_get(struct snd_kcontrol *kcontrol,
 static int tfa98xx_spk_reboot_ctrl_put(struct snd_kcontrol *kcontrol,
 		struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 
 	int val = ucontrol->value.integer.value[0];
@@ -372,7 +372,7 @@ static int tfa98xx_spk_l_mute_ctrl_get(struct snd_kcontrol *kcontrol,
 static int tfa98xx_spk_l_mute_ctrl_put(struct snd_kcontrol *kcontrol,
 		struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 
 	int val = ucontrol->value.integer.value[0];
@@ -419,7 +419,7 @@ static int tfa98xx_spk_r_mute_ctrl_get(struct snd_kcontrol *kcontrol,
 static int tfa98xx_spk_r_mute_ctrl_put(struct snd_kcontrol *kcontrol,
 		struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 
 	int val = ucontrol->value.integer.value[0];
@@ -520,7 +520,7 @@ static int tfa98xx_volume_get(struct snd_kcontrol *kcontrol,
 static int tfa98xx_volume_set(struct snd_kcontrol *kcontrol,
 			      struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 	int err = 0;
 
@@ -542,7 +542,7 @@ static int tfa98xx_volume_set(struct snd_kcontrol *kcontrol,
 unsigned int g_tfa98xx_ana_vol = 16;
 static int tfa98xx_ana_volume_get(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 	unsigned int tfa98xx_ana_vol;
 
@@ -559,7 +559,7 @@ static int tfa98xx_ana_volume_get(struct snd_kcontrol *kcontrol, struct snd_ctl_
 
 static int tfa98xx_ana_volume_set(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(component);
 	int err = 0;
 
@@ -2943,7 +2943,7 @@ static int add_sr_to_profile(struct tfa98xx *tfa98xx,
 static int tfa98xx_get_vstep(struct snd_kcontrol *kcontrol,
 				struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *codec = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *codec = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(codec);
 	int mixer_profile = kcontrol->private_value;
 	int ret = 0;
@@ -2972,7 +2972,7 @@ static int tfa98xx_get_vstep(struct snd_kcontrol *kcontrol,
 static int tfa98xx_set_vstep(struct snd_kcontrol *kcontrol,
 			struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *codec = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *codec = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(codec);
 	int mixer_profile = kcontrol->private_value;
 	int profile;
@@ -3054,7 +3054,7 @@ static int tfa98xx_set_vstep(struct snd_kcontrol *kcontrol,
 static int tfa98xx_info_vstep(struct snd_kcontrol *kcontrol,
 			struct snd_ctl_elem_info *uinfo)
 {
-	struct snd_soc_component *codec = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *codec = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(codec);
 
 	int mixer_profile = tfa98xx_mixer_profile;
@@ -3092,7 +3092,7 @@ struct snd_ctl_elem_value *ucontrol)
 static int tfa98xx_set_profile(struct snd_kcontrol *kcontrol,
 				struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *codec = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *codec = snd_kcontrol_chip(kcontrol);
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(codec);
 	int change = 0;
 	int new_profile;
@@ -3875,7 +3875,7 @@ static const struct snd_soc_dapm_route tfa9888_input_dapm_routes[] = {
 static void tfa98xx_add_widgets(struct tfa98xx *tfa98xx)
 {
 	struct snd_soc_dapm_context *dapm =
-		snd_soc_component_get_dapm(tfa98xx->component);
+		snd_soc_component_to_dapm(tfa98xx->component);
 	struct snd_soc_dapm_widget *widgets;
 	unsigned int num_dapm_widgets = ARRAY_SIZE(tfa98xx_dapm_widgets_common);
 
@@ -4965,7 +4965,7 @@ static int tfa98xx_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
 	switch (fmt & SND_SOC_DAIFMT_FORMAT_MASK) {
 	case SND_SOC_DAIFMT_I2S:
 		if ((fmt & SND_SOC_DAIFMT_MASTER_MASK)
-				!= SND_SOC_DAIFMT_CBS_CFS) {
+				!= SND_SOC_DAIFMT_CBC_CFC) {
 			dev_err(codec->dev, "Invalid Codec master mode\n");
 			pr_err("Invalid Codec master mode\n");
 			return -EINVAL;

@@ -3299,7 +3299,7 @@ exit:
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
 static int sde_plane_atomic_check(struct drm_plane *plane,
-		struct drm_atomic_state *atomic_state)
+		struct drm_atomic_commit *atomic_state)
 {
 	struct drm_plane_state *state = NULL;
 
@@ -4381,7 +4381,7 @@ static void sde_plane_atomic_update(struct drm_plane *plane,
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
 static void sde_plane_atomic_update(struct drm_plane *plane,
-				struct drm_atomic_state *atomic_state)
+				struct drm_atomic_commit *atomic_state)
 {
 	struct drm_plane_state *old_state = drm_atomic_get_old_plane_state(atomic_state, plane);
 

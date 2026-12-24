@@ -872,7 +872,7 @@ stop_err:
 void tof8801_app0_measure_timer_expiry_callback(struct timer_list *t)
 {
 	//We have received a timeout event waiting on a response from ToF chip
-	struct tof_sensor_chip *chip = (struct tof_sensor_chip *) from_timer(chip,t,meas_timer);
+	struct tof_sensor_chip *chip = (struct tof_sensor_chip *) timer_container_of(chip,t,meas_timer);
 	MEASURE_UNLOCK(chip->app0_app.measure_in_prog);
 	tof8801_app0_report_error(chip, DRV_OK, ERR_MEASURE_TIMEOUT);
 }
@@ -1194,7 +1194,7 @@ static void tof8801_app0_read_fac_calib(struct tof_sensor_chip *chip)
 	else
 		chip->ext_calib_data.size = 0;
 	MEASURE_UNLOCK(chip->app0_app.measure_in_prog);
-	del_timer_sync(&chip->meas_timer);
+	timer_delete_sync(&chip->meas_timer);
 	//Set update flag for factory config
 	chip->app0_app.cal_update.dataFactoryConfig = 1;
 	return;
@@ -1229,7 +1229,7 @@ void tof8801_app0_process_irq(void *tof_chip, char int_stat)
 			tof8801_app0_read_results(chip);
 			if (tof8801_app0_stop_measurements(chip)) {
 				MEASURE_UNLOCK(app0->measure_in_prog);
-				del_timer_sync(&chip->meas_timer);
+				timer_delete_sync(&chip->meas_timer);
 				chip->app0_app.cap_settings.cmd = 0;
 			}
 		}
