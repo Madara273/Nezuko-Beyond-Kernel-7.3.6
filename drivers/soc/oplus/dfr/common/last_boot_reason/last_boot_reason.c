@@ -32,10 +32,6 @@
 #define OPLUS_RESERVE1_SHUDOWN_KERNEL_EMMC_START              (9076 * 512 + 512)
 #define SHUTDOWN_KERNEL_MAGIC "KERNEL_SHD:"
 
-#if LINUX_VERSION_CODE > KERNEL_VERSION(5, 15, 0)
-static int blkdev_fsync(struct file *filp, loff_t start, loff_t end, int datasync);
-#endif
-
 bool ufs_flag = true;
 
 char global_buffer[LAST_BOOT_REASON_MAX_SIZE] = {0};
@@ -62,30 +58,24 @@ void set_device_type_for_mmc(void)
 
 EXPORT_SYMBOL(set_device_type_for_mmc);
 
-#if LINUX_VERSION_CODE > KERNEL_VERSION(5, 15, 0)
-static int blkdev_fsync(struct file *filp, loff_t start, loff_t end,
-		int datasync)
+/*
+ * The page cache of a block device has no ->write_begin() any more, so
+ * generic_perform_write() cannot be used on it. Write through the file of
+ * the partition, which also flushes the data to the disk.
+ */
+static ssize_t oplus_bdev_write(struct file *bdev_file, void *buf, size_t len, loff_t pos)
 {
-	struct inode *bd_inode = filp->f_mapping->host;
-	struct block_device *bdev = I_BDEV(bd_inode);
-	int error;
+	struct kvec iov = {.iov_base = buf, .iov_len = len};
+	struct iov_iter iter;
+	struct kiocb kiocb;
 
-	error = file_write_and_wait_range(filp, start, end);
-	if (error)
-		return error;
+	iov_iter_kvec(&iter, ITER_SOURCE, &iov, 1, len);
+	init_sync_kiocb(&kiocb, bdev_file);
+	kiocb.ki_pos = pos;
+	kiocb.ki_flags |= IOCB_DSYNC;
 
-	/*
-	 * There is no need to serialise calls to blkdev_issue_flush with
-	 * i_mutex and doing so causes performance issues with concurrent
-	 * O_SYNC writers to a block device.
-	 */
-	error = blkdev_issue_flush(bdev);
-	if (error == -EOPNOTSUPP)
-		error = 0;
-
-	return error;
+	return bdev_file->f_op->write_iter(&kiocb, &iter);
 }
-#endif
 
 /*this callback will print stackframe, task name, module name,to partition*/
 static int reboot_callback_func(struct notifier_block *nb,
@@ -99,15 +89,10 @@ static int reboot_callback_func(struct notifier_block *nb,
     uint8_t i = 0;
     char write_buf[BUF_SIZE] = {0};
     char *ptr = write_buf;
-    int len = 0, total_len = 0, ret = 0;
-    struct block_device *bdev = NULL;
-    struct kiocb kiocb;
-    struct iov_iter iter;
-    struct kvec iov;
-    const struct file_operations f_op = {.fsync = blkdev_fsync};
-    struct file dev_map_file;
+    int len = 0, total_len = 0;
+    ssize_t ret;
+    struct file *bdev_file;
 
-    memset(&dev_map_file, 0, sizeof(struct file));
     /*init trigger shutdown/reboot, don't record the kernel dumpstack*/
     if (current->pid == 1) {
         return 0;
@@ -128,93 +113,18 @@ static int reboot_callback_func(struct notifier_block *nb,
         ptr = write_buf + total_len;
     }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
-    struct file *dev_file_tmp = NULL;
-    dev_file_tmp = bdev_file_open_by_path(TARGET_DEV_BLOCK, FMODE_READ | FMODE_WRITE, NULL, NULL);
-    if (IS_ERR(dev_file_tmp)) {
-        pr_err("Failed to get dev_file_tmp\n");
-        return -1;
-    } else {
-        bdev = file_bdev(dev_file_tmp);
-    }
-#elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0)
-    bdev = blkdev_get_by_path(TARGET_DEV_BLOCK, FMODE_READ | FMODE_WRITE, NULL);
-#else
-    bdev = blkdev_get_by_path(TARGET_DEV_BLOCK, FMODE_READ | FMODE_WRITE, NULL, NULL);
-#endif
-
-    if (IS_ERR(bdev)) {
+    bdev_file = bdev_file_open_by_path(TARGET_DEV_BLOCK, BLK_OPEN_READ | BLK_OPEN_WRITE, NULL, NULL);
+    if (IS_ERR(bdev_file)) {
         pr_err("Failed to get dev block\n");
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
-        fput(dev_file_tmp);
-#endif
         return -1;
     }
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
-	struct inode *bdev_inode = bdev->bd_mapping->host;
-	dev_map_file.f_mapping = bdev_inode->i_mapping;
-	dev_map_file.f_flags = O_DSYNC | __O_SYNC | O_NOATIME;
-	dev_map_file.f_inode = bdev_inode;
-#else
-    dev_map_file.f_mapping = bdev->bd_inode->i_mapping;
-    dev_map_file.f_flags = O_DSYNC | __O_SYNC | O_NOATIME;
-    dev_map_file.f_inode = bdev->bd_inode;
-#endif
 
-#if LINUX_VERSION_CODE > KERNEL_VERSION(6, 1, 0)
-    dev_map_file.f_iocb_flags = IOCB_DSYNC;
-#endif
-
-    init_sync_kiocb(&kiocb, &dev_map_file);
-    if (!ufs_flag) {
-        kiocb.ki_pos = OPLUS_RESERVE1_SHUDOWN_KERNEL_EMMC_START; /*start header offset*/
-    } else {
-        kiocb.ki_pos = OPLUS_RESERVE1_SHUDOWN_KERNEL_UFS_START;
-    }
-    iov.iov_base = write_buf;
-    iov.iov_len = total_len;
-    iov_iter_kvec(&iter, WRITE, &iov, 1, total_len);
-
-    ret = generic_write_checks(&kiocb, &iter);
-
-    if (likely(ret > 0))
-#if LINUX_VERSION_CODE > KERNEL_VERSION(6, 1, 0)
-        ret = generic_perform_write(&kiocb,&iter);
-#else
-        ret = generic_perform_write(&dev_map_file, &iter, kiocb.ki_pos);
-#endif
-    else {
-        pr_err("generic_write_checks failed\n");
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
-        fput(dev_file_tmp);
-#endif
+    ret = oplus_bdev_write(bdev_file, write_buf, total_len, ufs_flag ?
+            OPLUS_RESERVE1_SHUDOWN_KERNEL_UFS_START : OPLUS_RESERVE1_SHUDOWN_KERNEL_EMMC_START);
+    fput(bdev_file);
+    pr_err("Write back size %zd\n", ret);
+    if (ret <= 0)
         return 1;
-    }
-    if (likely(ret > 0)) {
-        dev_map_file.f_op = &f_op;
-        kiocb.ki_pos += ret;
-        pr_err("Write back size %d\n", ret);
-        ret = generic_write_sync(&kiocb, ret);
-        if (ret < 0) {
-            pr_err("Write sync failed\n");
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
-            fput(dev_file_tmp);
-#endif
-            return 1;
-        }
-    }
-    else {
-        pr_err("generic_perform_write failed\n");
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
-        fput(dev_file_tmp);
-#endif
-        return 1;
-        }
-
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
-    fput(dev_file_tmp);
-#endif
-    //filp_close(&dev_map_file, NULL);
 
     /*pr_err("[oem] buf is %s",write_buf);
     dump_stack();
