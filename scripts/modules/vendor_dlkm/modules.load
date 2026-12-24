@@ -600,3 +600,4 @@ st_fts.ko
 qts.ko
 msm_video.ko
 msm_kgsl.ko
+ntfs.ko

@@ -14,6 +14,8 @@
  * Copyright (c) 2007-2021 Jean-Pierre Andre
  */
 
+#include <linux/overflow.h>
+
 #include "collate.h"
 #include "index.h"
 #include "ntfs.h"
@@ -41,9 +43,11 @@ static int ntfs_index_entry_inconsistent(const struct ntfs_volume *vol,
 
 	} else {
 		if (collation_rule == COLLATION_FILE_NAME) {
-			if ((offsetof(struct index_entry, key.file_name.file_name) +
-			     ie->key.file_name.file_name_length	* sizeof(__le16)) >
-					le16_to_cpu(ie->length)) {
+			if (le16_to_cpu(ie->key_length) <
+			    offsetof(struct file_name_attr, file_name) ||
+			    (offsetof(struct file_name_attr, file_name) +
+			     ie->key.file_name.file_name_length * sizeof(__le16)) >
+					le16_to_cpu(ie->key_length)) {
 				ntfs_error(vol->sb,
 					"File name overflow from index entry in inode %lld\n",
 					(long long)inum);
@@ -97,11 +101,29 @@ static s64 ntfs_ib_pos_to_vcn(struct ntfs_index_context *icx, s64 pos)
 	return pos >> icx->vcn_size_bits;
 }
 
+/* Open the index allocation inode if no earlier step of the operation did. */
+static int ntfs_icx_ia_ensure(struct ntfs_index_context *icx)
+{
+	if (!icx->ia_ni) {
+		icx->ia_ni = ntfs_ia_open(icx, icx->idx_ni);
+		if (!icx->ia_ni)
+			return -EIO;
+	}
+	/* Without $INDEX_ALLOCATION the index inode is an empty resident stub. */
+	if (!NInoNonResident(icx->ia_ni))
+		return -EIO;
+	return 0;
+}
+
 static int ntfs_ib_write(struct ntfs_index_context *icx, struct index_block *ib)
 {
 	s64 ret, vcn = le64_to_cpu(ib->index_block_vcn);
 
 	ntfs_debug("vcn: %lld\n", vcn);
+
+	ret = ntfs_icx_ia_ensure(icx);
+	if (ret)
+		return ret;
 
 	ret = pre_write_mst_fixup((struct ntfs_record *)ib, icx->block_size);
 	if (ret)
@@ -255,6 +277,32 @@ static s64 ntfs_ie_get_vcn(struct index_entry *ie)
 	return le64_to_cpup(ntfs_ie_get_vcn_addr(ie));
 }
 
+static int ntfs_index_entry_vcn_inconsistent(const struct ntfs_volume *vol,
+					     struct index_entry *ie,
+					     u8 vcn_size_bits, u64 inum)
+{
+	s64 vcn, pos;
+
+	if (le16_to_cpu(ie->length) <
+	    sizeof(struct index_entry_header) + sizeof(s64)) {
+		ntfs_error(vol->sb,
+			   "Index entry with node flag has no VCN in inode %llu.",
+			   (unsigned long long)inum);
+		return -EIO;
+	}
+
+	vcn = ntfs_ie_get_vcn(ie);
+	if (vcn < 0 ||
+	    check_shl_overflow(vcn, vcn_size_bits, &pos)) {
+		ntfs_error(vol->sb,
+			   "Invalid index entry VCN %lld in inode %llu.",
+			   vcn, (unsigned long long)inum);
+		return -EIO;
+	}
+
+	return 0;
+}
+
 static struct index_entry *ntfs_ie_get_first(struct index_header *ih)
 {
 	return (struct index_entry *)((u8 *)ih + le32_to_cpu(ih->entries_offset));
@@ -326,10 +374,13 @@ static int ntfs_index_header_inconsistent(struct ntfs_volume *vol,
 
 int ntfs_index_entries_inconsistent(const struct ntfs_volume *vol,
 				    const struct index_header *ih,
+				    u32 block_size,
 				    __le32 collation_rule, u64 inum)
 {
 	struct index_entry *ie;
 	u8 *index_end = (u8 *)ih + le32_to_cpu(ih->index_length);
+	u8 vcn_size_bits = vol->cluster_size <= block_size ?
+			vol->cluster_size_bits : NTFS_BLOCK_SIZE_BITS;
 
 	for (ie = ntfs_ie_get_first((struct index_header *)ih);
 	      ; ie = ntfs_ie_get_next(ie)) {
@@ -347,6 +398,11 @@ int ntfs_index_entries_inconsistent(const struct ntfs_volume *vol,
 				   inum);
 			return -EIO;
 		}
+
+		if ((ie->flags & INDEX_ENTRY_NODE) &&
+		    ntfs_index_entry_vcn_inconsistent(vol, ie,
+						      vcn_size_bits, inum))
+			return -EIO;
 
 		if (ntfs_ie_end(ie))
 			break;
@@ -566,7 +622,8 @@ int ntfs_index_block_inconsistent(struct ntfs_volume *vol,
 		return -EIO;
 	}
 
-	if (ntfs_index_entries_inconsistent(vol, &ib->index, cr, inum))
+	if (ntfs_index_entries_inconsistent(vol, &ib->index, block_size,
+					    cr, inum))
 		return -EIO;
 	return 0;
 }
@@ -597,8 +654,9 @@ static struct index_root *ntfs_ir_lookup(struct ntfs_inode *ni, __le16 *name,
 
 	ntfs_debug("Entering\n");
 	*ctx = ntfs_attr_get_search_ctx(ni, NULL);
-	if (!*ctx) {
+	if (IS_ERR(*ctx)) {
 		ntfs_error(ni->vol->sb, "%s, Failed to get search context", __func__);
+		*ctx = NULL;
 		return NULL;
 	}
 
@@ -768,6 +826,10 @@ static int ntfs_ib_read(struct ntfs_index_context *icx, s64 vcn, struct index_bl
 
 	ntfs_debug("vcn: %lld\n", vcn);
 
+	ret = ntfs_icx_ia_ensure(icx);
+	if (ret)
+		return ret;
+
 	pos = ntfs_ib_vcn_to_pos(icx, vcn);
 
 	ret = ntfs_inode_attr_pread(VFS_I(icx->ia_ni), pos, icx->block_size, (u8 *)dst);
@@ -873,7 +935,7 @@ int ntfs_index_lookup(const void *key, const u32 key_len, struct ntfs_index_cont
 	if (ni->vol->cluster_size <= icx->block_size)
 		icx->vcn_size_bits = ni->vol->cluster_size_bits;
 	else
-		icx->vcn_size_bits = ni->vol->sector_size_bits;
+		icx->vcn_size_bits = NTFS_BLOCK_SIZE_BITS;
 
 	icx->cr = ir->collation_rule;
 	if (!ntfs_is_collation_rule_supported(icx->cr)) {
@@ -1039,8 +1101,9 @@ static int ntfs_ibm_add(struct ntfs_index_context *icx)
 
 	ntfs_debug("Entering\n");
 
-	if (ntfs_attr_exist(icx->idx_ni, AT_BITMAP, icx->name, icx->name_len))
-		return 0;
+	ret = ntfs_attr_exist(icx->idx_ni, AT_BITMAP, icx->name, icx->name_len);
+	if (ret)
+		return ret < 0 ? ret : 0;
 	/*
 	 * AT_BITMAP must be at least 8 bytes.
 	 */
@@ -1282,7 +1345,11 @@ static int ntfs_ia_add(struct ntfs_index_context *icx)
 	if (ret)
 		return ret;
 
-	if (!ntfs_attr_exist(icx->idx_ni, AT_INDEX_ALLOCATION, icx->name, icx->name_len)) {
+	ret = ntfs_attr_exist(icx->idx_ni, AT_INDEX_ALLOCATION, icx->name,
+			      icx->name_len);
+	if (ret < 0)
+		return ret;
+	if (!ret) {
 		ret = ntfs_attr_add(icx->idx_ni, AT_INDEX_ALLOCATION, icx->name,
 					icx->name_len, NULL, 0);
 		if (ret) {
@@ -1367,6 +1434,7 @@ retry:
 		icx->idx_ni->data_size = ix_root_size;
 		icx->idx_ni->initialized_size = ix_root_size;
 		icx->idx_ni->allocated_size = (ix_root_size + 7) & ~7;
+		i_size_write(VFS_I(icx->idx_ni), ix_root_size);
 	}
 
 	ntfs_ir_nill(ir);
@@ -1388,6 +1456,7 @@ retry:
 		icx->idx_ni->data_size = ix_root_size;
 		icx->idx_ni->initialized_size = ix_root_size;
 		icx->idx_ni->allocated_size = (ix_root_size + 7) & ~7;
+		i_size_write(VFS_I(icx->idx_ni), ix_root_size);
 	}
 	ntfs_ie_set_vcn(ie, new_ib_vcn);
 	goto err_out;
@@ -1547,9 +1616,9 @@ static int ntfs_ih_insert(struct index_header *ih, struct index_entry *orig_ie, 
 	ie_node = ntfs_ie_get_by_pos(ih, pos);
 	old_vcn = ntfs_ie_get_vcn(ie_node);
 	ntfs_ie_set_vcn(ie_node, new_vcn);
+	ntfs_ie_set_vcn(ie, old_vcn);
 
 	ntfs_ie_insert(ih, ie, ie_node);
-	ntfs_ie_set_vcn(ie_node, old_vcn);
 out:
 	kfree(ie);
 	return ret;
@@ -2213,7 +2282,7 @@ static struct index_entry *ntfs_index_walk_up(struct index_entry *ie,
 		ictx->pindex--;
 		if (!ictx->pindex) {
 			/* we have reached the root */
-			kfree(ictx->ib);
+			kvfree(ictx->ib);
 			ictx->ib = NULL;
 			ictx->is_in_root = true;
 			/* a new search context is to be allocated */
