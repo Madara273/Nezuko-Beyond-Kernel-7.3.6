@@ -258,9 +258,11 @@ def sign_modules(artifacts, trees, output):
 # Check module symbol CRCs, partition placement and load metadata.
 def verify_module_abi(build_output, trees, output, layout):
 	providers = {}
-	for line in (build_output / "vmlinux.symvers").read_text().splitlines():
-		crc, name, *_ = line.split()
-		providers[name] = int(crc, 16)
+	# A joint kernel and module build records everything in Module.symvers.
+	for line in (build_output / "Module.symvers").read_text().splitlines():
+		crc, name, provider, *_ = line.split()
+		if provider == "vmlinux":
+			providers[name] = int(crc, 16)
 	modules = sorted(trees.glob("*/lib/modules/*.ko"))
 	metadata = {path: elf_symbols(path) for path in modules}
 	for path, (_, exports) in metadata.items():

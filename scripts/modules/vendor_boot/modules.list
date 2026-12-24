@@ -19,7 +19,7 @@ charger-ulog-glink.ko
 clk-dummy.ko
 clk-qcom.ko
 clk-rpmh.ko
-clk-scmi.ko
+scmi-clk.ko
 cmd-db.ko
 coresight-csr.ko
 coresight-cti.ko

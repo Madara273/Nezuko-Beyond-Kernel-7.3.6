@@ -1,4 +1,3 @@
-/system/lib/modules/gzvm.ko:
 /system/lib/modules/kheaders.ko:
 /system/lib/modules/zsmalloc.ko:
 /system/lib/modules/netfs.ko:
@@ -42,10 +41,8 @@
 /system/lib/modules/ftdi_sio.ko: /system/lib/modules/usbserial.ko
 /system/lib/modules/ptp.ko: /system/lib/modules/pps_core.ko
 /system/lib/modules/ptp_kvm.ko: /system/lib/modules/ptp.ko
-/system/lib/modules/pwrseq-core.ko:
-/system/lib/modules/exynos-hvm.ko:
 /system/lib/modules/pps_core.ko:
-/system/lib/modules/hci_uart.ko: /system/lib/modules/bluetooth.ko /system/lib/modules/btbcm.ko /system/lib/modules/pwrseq-core.ko /system/lib/modules/btqca.ko
+/system/lib/modules/hci_uart.ko: /system/lib/modules/bluetooth.ko /system/lib/modules/btbcm.ko /system/lib/modules/btqca.ko
 /system/lib/modules/btsdio.ko: /system/lib/modules/bluetooth.ko
 /system/lib/modules/btbcm.ko: /system/lib/modules/bluetooth.ko
 /system/lib/modules/btqca.ko: /system/lib/modules/bluetooth.ko
@@ -78,12 +75,13 @@
 /system/lib/modules/ieee802154_6lowpan.ko: /system/lib/modules/6lowpan.ko /system/lib/modules/ieee802154.ko
 /system/lib/modules/ieee802154.ko:
 /system/lib/modules/ieee802154_socket.ko: /system/lib/modules/ieee802154.ko
-/system/lib/modules/mac802154.ko: /system/lib/modules/ieee802154.ko
+/system/lib/modules/crc-ccitt.ko:
+/system/lib/modules/mac802154.ko: /system/lib/modules/ieee802154.ko /system/lib/modules/crc-ccitt.ko
 /system/lib/modules/nfc.ko: /system/lib/modules/rfkill.ko
 /system/lib/modules/clk_kunit_helpers.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/clk-test.ko: /system/lib/modules/kunit.ko /system/lib/modules/clk_kunit_helpers.ko
 /system/lib/modules/time_test.ko: /system/lib/modules/kunit.ko
-/system/lib/modules/lib_test.ko: /system/lib/modules/kunit.ko
+/system/lib/modules/test_rtc_lib.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/regmap-kunit.ko: /system/lib/modules/kunit.ko /system/lib/modules/regmap-ram.ko /system/lib/modules/regmap-raw-ram.ko
 /system/lib/modules/input_test.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/hid-uclogic-test.ko: /system/lib/modules/kunit.ko
@@ -94,10 +92,11 @@
 /system/lib/modules/of_kunit_helpers.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/kunit-example-test.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/regmap-raw-ram.ko:
-/system/lib/modules/ext4-inode-test.ko: /system/lib/modules/kunit.ko
+/system/lib/modules/ext4-test.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/kunit.ko:
 /system/lib/modules/soc-topology-test.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/regmap-ram.ko:
 /system/lib/modules/dev_addr_lists_test.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/kunit-test.ko: /system/lib/modules/kunit.ko
 /system/lib/modules/platform-test.ko: /system/lib/modules/kunit.ko
+/system/lib/modules/backtrace-suppression-test.ko: /system/lib/modules/kunit.ko

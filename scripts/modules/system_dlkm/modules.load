@@ -1,4 +1,3 @@
-gzvm.ko
 kheaders.ko
 zsmalloc.ko
 netfs.ko
@@ -42,8 +41,6 @@ usbserial.ko
 ftdi_sio.ko
 ptp.ko
 ptp_kvm.ko
-pwrseq-core.ko
-exynos-hvm.ko
 pps_core.ko
 hci_uart.ko
 btsdio.ko
@@ -78,5 +75,6 @@ nhc_udp.ko
 ieee802154_6lowpan.ko
 ieee802154.ko
 ieee802154_socket.ko
+crc-ccitt.ko
 mac802154.ko
 nfc.ko

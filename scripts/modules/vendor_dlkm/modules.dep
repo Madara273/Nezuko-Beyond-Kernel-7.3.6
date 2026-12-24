@@ -288,7 +288,7 @@
 /vendor/lib/modules/oplus_audio_netlink.ko:
 /vendor/lib/modules/oplus_sys_hans.ko:
 /vendor/lib/modules/atmel_mxt_ts.ko: /vendor/lib/modules/panel_event_notifier.ko
-/system/lib/modules/hci_uart.ko: /system/lib/modules/btqca.ko /system/lib/modules/pwrseq-core.ko /system/lib/modules/btbcm.ko /system/lib/modules/bluetooth.ko /system/lib/modules/rfkill.ko
+/system/lib/modules/hci_uart.ko: /system/lib/modules/btqca.ko /system/lib/modules/btbcm.ko /system/lib/modules/bluetooth.ko /system/lib/modules/rfkill.ko
 /vendor/lib/modules/oplus_binder_strategy.ko:
 /vendor/lib/modules/oplus_bsp_tp_hbp_goodix_gt99x6.ko: /vendor/lib/modules/oplus_hbp_core.ko
 /vendor/lib/modules/panel_event_notifier.ko:
@@ -385,7 +385,6 @@
 /vendor/lib/modules/qcom_pil_info.ko:
 /vendor/lib/modules/nvmem_qfprom.ko:
 /vendor/lib/modules/saupwk.ko:
-/system/lib/modules/gzvm.ko:
 /vendor/lib/modules/oplus_network_dns_cache.ko: /vendor/lib/modules/oplus_network_data_module.ko
 /vendor/lib/modules/oplus_bsp_dfr_dump_device_info.ko:
 /system/lib/modules/ieee802154_6lowpan.ko: /system/lib/modules/ieee802154.ko /system/lib/modules/6lowpan.ko
@@ -431,7 +430,6 @@
 /vendor/lib/modules/oplus_connectivity_routerboost.ko:
 /vendor/lib/modules/oplus_network_sim_detect.ko: /vendor/lib/modules/oplus_network_oem_qmi.ko
 /vendor/lib/modules/sysmon_subsystem_stats.ko:
-/system/lib/modules/exynos-hvm.ko:
 /vendor/lib/modules/rmnet_offload.ko: /vendor/lib/modules/rmnet_core.ko
 /vendor/lib/modules/tmecom-intf_dlkm.ko:
 /system/lib/modules/vcan.ko: /system/lib/modules/can-dev.ko
@@ -461,7 +459,6 @@
 /vendor/lib/modules/oplus_overlay.ko:
 /vendor/lib/modules/wcd938x_dlkm.ko: /vendor/lib/modules/swr_dlkm.ko /vendor/lib/modules/wcd_core_dlkm.ko /vendor/lib/modules/wcd9xxx_dlkm.ko /vendor/lib/modules/mbhc_dlkm.ko
 /vendor/lib/modules/coresight-cti.ko: /vendor/lib/modules/coresight.ko
-/system/lib/modules/pwrseq-core.ko:
 /vendor/lib/modules/wcd9xxx_dlkm.ko: /vendor/lib/modules/audio_prm_dlkm.ko
 /vendor/lib/modules/f_fs_ipc_log.ko:
 /vendor/lib/modules/thermal_pause.ko:

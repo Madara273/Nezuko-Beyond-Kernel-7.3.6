@@ -1,3 +1,5 @@
+backtrace-suppression-test.ko
+crc-ccitt.ko
 6lowpan.ko
 8021q.ko
 9pnet.ko
@@ -24,12 +26,10 @@ clk-gate_test.ko
 clk-test.ko
 clk_kunit_helpers.ko
 dev_addr_lists_test.ko
-ext4-inode-test.ko
-exynos-hvm.ko
+ext4-test.ko
 fat_test.ko
 ftdi_sio.ko
 gnss.ko
-gzvm.ko
 hci_uart.ko
 hid-uclogic-test.ko
 hidp.ko
@@ -44,7 +44,7 @@ kunit-test.ko
 kunit.ko
 l2tp_core.ko
 l2tp_ppp.ko
-lib_test.ko
+test_rtc_lib.ko
 libarc4.ko
 mac802154.ko
 macsec.ko
@@ -69,7 +69,6 @@ pps_core.ko
 pptp.ko
 ptp.ko
 ptp_kvm.ko
-pwrseq-core.ko
 r8152.ko
 r8153_ecm.ko
 regmap-kunit.ko

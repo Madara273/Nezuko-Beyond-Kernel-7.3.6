@@ -138,6 +138,23 @@ _c_flags += $(if $(patsubst n%,, \
 	$(CFLAGS_PROPELLER_CLANG))
 endif
 
+# The vendor drivers still call helpers that this kernel has dropped.
+nezuko-compat-dirs := techpack/% arch/arm64/gunyah% drivers/android/oplus_hans% drivers/block/zram% \
+	drivers/bluetooth/qcom% drivers/bus/mhi% drivers/char% drivers/clk/qcom% drivers/cpuidle% drivers/crypto% \
+	drivers/devfreq% drivers/dma/qcom% drivers/dma-buf/heaps% drivers/eom% drivers/firmware/qcom% \
+	drivers/firmware/arm_scmi% drivers/gpu/msm% drivers/hwmon% drivers/hwtracing% drivers/i2c/busses% drivers/i3c% \
+	drivers/iio/adc% drivers/input% drivers/interconnect/qcom% drivers/iommu% drivers/irqchip% drivers/leds% \
+	drivers/mailbox% drivers/mfd% drivers/misc% drivers/mmc/host% drivers/net/wireless/qualcomm% drivers/nfc% \
+	drivers/pci/controller% drivers/perf% drivers/phy/qualcomm% drivers/pinctrl/qcom% drivers/power% drivers/regulator% \
+	drivers/remoteproc% drivers/rpmsg% drivers/rtc% drivers/slimbus% drivers/soc/oplus% drivers/soc/qcom% drivers/spi% \
+	drivers/spmi% drivers/staging/qca% drivers/thermal/qcom% drivers/tty% drivers/ufs% drivers/uio% drivers/usb% \
+	drivers/virt% drivers/virtio% kernel/sched/oplus% kernel/sched/walt% kernel/trace% mm/oplus% net/oplus% net/qrtr% \
+	security/oplus% sound/usb%
+ifdef CONFIG_ARCH_CANOE
+_c_flags   += $(if $(filter $(nezuko-compat-dirs),$(obj)), -include $(srctree)/include/linux/nezuko_compat.h \
+	-Wno-macro-redefined -Wno-missing-prototypes -Wno-missing-declarations)
+endif
+
 # $(src) for including checkin headers from generated source files
 # $(obj) for including generated headers from checkin source files
 ifdef building_out_of_srctree

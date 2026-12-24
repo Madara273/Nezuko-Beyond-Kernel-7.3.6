@@ -34,7 +34,7 @@
 /lib/modules/qti-ocp-notifier.ko: /lib/modules/qcom_ipc_logging.ko
 /lib/modules/mem_object.ko: /lib/modules/si_core_module.ko /lib/modules/qcom-scm.ko /lib/modules/mem_buf_dev.ko
 /lib/modules/oplus_sensor_interact.ko: /lib/modules/panel_event_notifier.ko /lib/modules/oplus_sensor_feedback.ko
-/lib/modules/clk-scmi.ko:
+/lib/modules/scmi-clk.ko:
 /lib/modules/cpu_hotplug.ko:
 /lib/modules/qcom_aoss.ko: /lib/modules/qcom_ipc_logging.ko
 /lib/modules/oplus_bsp_tp_ilitek7807s.ko: /lib/modules/oplus_bsp_tp_common.ko /lib/modules/oplus_bsp_tp_ilitek_common.ko /lib/modules/oplus_bsp_tp_custom.ko

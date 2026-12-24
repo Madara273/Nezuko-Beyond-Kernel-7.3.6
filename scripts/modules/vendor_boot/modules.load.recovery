@@ -15,7 +15,7 @@ gdsc-regulator.ko
 gpucc-canoe.ko
 tcsrcc-canoe.ko
 videocc-canoe.ko
-clk-scmi.ko
+scmi-clk.ko
 msm_gpi.ko
 qcom_dma_heaps.ko
 deferred-free-helper.ko
