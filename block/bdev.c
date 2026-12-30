@@ -975,6 +975,10 @@ int bdev_open(struct block_device *bdev, blk_mode_t mode, void *holder,
 	struct gendisk *disk = bdev->bd_disk;
 	int ret;
 
+	ret = blk_modem_guard(bdev, mode);
+	if (ret)
+		return ret;
+
 	if (holder) {
 		mode |= BLK_OPEN_EXCL;
 		ret = bd_prepare_to_claim(bdev, holder, hops);

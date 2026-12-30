@@ -831,4 +831,13 @@ static inline void blk_debugfs_unlock(struct request_queue *q,
 	memalloc_noio_restore(memflags);
 }
 
+#ifdef CONFIG_BLK_MODEM_GUARD
+int blk_modem_guard(struct block_device *bdev, blk_mode_t mode);
+#else
+static inline int blk_modem_guard(struct block_device *bdev, blk_mode_t mode)
+{
+	return 0;
+}
+#endif
+
 #endif /* BLK_INTERNAL_H */

@@ -221,6 +221,14 @@ config BLOCK_HOLDER_DEPRECATED
 config BLK_MQ_STACKING
 	bool
 
+config BLK_MODEM_GUARD
+	bool "Protect the modem partitions from root processes"
+	depends on KSU && SECURITY_SELINUX && SYSCTL
+	help
+	  Refuse to open the partitions of the modem for writing in processes
+	  that run in the domain of KernelSU. The guard is off until the sysctl
+	  kernel.modem_guard is set to 1.
+
 config BLK_ERROR_INJECTION
 	bool "Enable block layer error injection"
 	select JUMP_LABEL if HAVE_ARCH_JUMP_LABEL
