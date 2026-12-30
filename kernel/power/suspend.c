@@ -9,6 +9,7 @@
 
 #define pr_fmt(fmt) "PM: " fmt
 
+#include <linux/alarmtimer.h>
 #include <linux/string.h>
 #include <linux/delay.h>
 #include <linux/errno.h>
@@ -600,6 +601,10 @@ static void suspend_finish(void)
 static int enter_state(suspend_state_t state)
 {
 	int error;
+
+	/* Do not sync and freeze everything only to give up on an alarm */
+	if (alarmtimer_blocks_suspend())
+		return -EBUSY;
 
 	trace_suspend_resume(TPS("suspend_enter"), state, true);
 	if (state == PM_SUSPEND_TO_IDLE) {

@@ -61,6 +61,7 @@ static DEFINE_SPINLOCK(freezer_delta_lock);
 /* rtc timer and device for setting alarm wakeups at suspend */
 static struct rtc_timer		rtctimer;
 static struct rtc_device	*rtcdev;
+static struct device		*alarmtimer_dev;
 static DEFINE_SPINLOCK(rtcdev_lock);
 
 /**
@@ -101,6 +102,7 @@ static int alarmtimer_rtc_add_device(struct device *dev)
 	scoped_guard(spinlock_irqsave, &rtcdev_lock) {
 		if (!IS_ERR(pdev) && !rtcdev && try_module_get(rtc->owner)) {
 			rtcdev = rtc;
+			alarmtimer_dev = &pdev->dev;
 			/* hold a reference so it doesn't go away */
 			get_device(dev);
 			pdev = NULL;
@@ -111,6 +113,45 @@ static int alarmtimer_rtc_add_device(struct device *dev)
 
 	platform_device_unregister(pdev);
 	return ret;
+}
+
+/**
+ * alarmtimer_blocks_suspend - Check for an alarm that is about to fire
+ *
+ * alarmtimer_suspend() refuses to suspend when an alarm fires within two
+ * seconds. By then the filesystems are synced, all tasks are frozen and some
+ * of the devices are suspended. Ask the same question before that work.
+ *
+ * alarmtimer_suspend() still checks for the alarms that are set later.
+ *
+ * Return: true if the suspend would fail. A wakeup event is held then.
+ */
+bool alarmtimer_blocks_suspend(void)
+{
+	ktime_t min = KTIME_MAX;
+	struct device *dev;
+	int i;
+
+	scoped_guard(spinlock_irqsave, &rtcdev_lock)
+		dev = alarmtimer_dev;
+	if (!dev)
+		return false;
+
+	for (i = 0; i < ALARM_NUMTYPE; i++) {
+		struct alarm_base *base = &alarm_bases[i];
+		struct timerqueue_node *next;
+
+		guard(spinlock_irqsave)(&base->lock);
+		next = timerqueue_getnext(&base->timerqueue);
+		if (next)
+			min = min(min, ktime_sub(next->expires, base->get_ktime()));
+	}
+
+	if (min >= 2 * NSEC_PER_SEC)
+		return false;
+
+	pm_wakeup_event(dev, 2 * MSEC_PER_SEC);
+	return true;
 }
 
 static inline void alarmtimer_rtc_timer_init(void)
