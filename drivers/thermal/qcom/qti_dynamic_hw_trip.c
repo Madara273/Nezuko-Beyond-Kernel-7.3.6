@@ -67,7 +67,7 @@ static int qcom_scmi_vp_set_trip_temp(struct dyn_hw_trip *dyn_th, int trip_temp)
 	ret = dyn_th->ops->set_param(dyn_th->ph, &trip_payload, algo_str,
 			OL_TJ_THRESHOLD, sizeof(trip_payload));
 	if (ret < 0)
-		dev_err(dyn_th->dev,
+		dev_err_once(dyn_th->dev,
 			"Error to set dyntj for trip:%d for %s ret=%d\n",
 			trip_temp, dyn_th->name, ret);
 	return ret;
@@ -90,7 +90,7 @@ static int qcom_scmi_vp_get_trip_temp(struct dyn_hw_trip *dyn_th, int *trip_temp
 			OL_TJ_THRESHOLD, sizeof(trip_payload),
 			sizeof(trip_payload));
 	if (ret < 0)
-		dev_err(dyn_th->dev,
+		dev_err_once(dyn_th->dev,
 			"Error to get dyntj trip for %s ret=%d\n",
 			dyn_th->name, ret);
 	else
