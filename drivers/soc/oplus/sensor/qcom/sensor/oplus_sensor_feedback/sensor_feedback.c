@@ -1354,5 +1354,6 @@ core_initcall(sensor_feedback_init);
 
 
 MODULE_AUTHOR("JangHua.Tang");
+MODULE_DESCRIPTION("OPLUS sensor event feedback");
 MODULE_LICENSE("GPL v2");
 

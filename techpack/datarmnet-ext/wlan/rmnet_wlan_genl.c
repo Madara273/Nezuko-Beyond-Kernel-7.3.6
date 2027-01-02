@@ -632,6 +632,7 @@ static void __exit rmnet_wlan_genl_exit(void)
 }
 
 
+MODULE_DESCRIPTION("Qualcomm RMNET WLAN forwarding");
 MODULE_LICENSE("GPL v2");
 module_init(rmnet_wlan_genl_init);
 module_exit(rmnet_wlan_genl_exit);

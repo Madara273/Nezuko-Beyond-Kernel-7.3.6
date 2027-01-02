@@ -13,6 +13,7 @@
 #include "rmnet_qmap.h"
 #include "rmnet_module.h"
 
+MODULE_DESCRIPTION("Qualcomm RMNET tethering performance support");
 MODULE_LICENSE("GPL v2");
 
 /* Insert newest first, last 4 bytes of the change id */

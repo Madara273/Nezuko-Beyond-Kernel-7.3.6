@@ -279,4 +279,5 @@ static int __init dump_reason_init(void)
 }
 
 module_init(dump_reason_init);
+MODULE_DESCRIPTION("OPLUS crash dump reason");
 MODULE_LICENSE("GPL v2");

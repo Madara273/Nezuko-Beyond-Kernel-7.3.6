@@ -524,4 +524,5 @@ void mem_buf_msgq_unregister(void *mem_buf_msgq_hdl)
 }
 EXPORT_SYMBOL_GPL(mem_buf_msgq_unregister);
 
+MODULE_DESCRIPTION("Qualcomm memory buffer message queue");
 MODULE_LICENSE("GPL");

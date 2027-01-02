@@ -2332,4 +2332,5 @@ static void __exit cdsprm_exit(void)
 module_init(cdsprm_init);
 module_exit(cdsprm_exit);
 
+MODULE_DESCRIPTION("Qualcomm CDSP resource manager");
 MODULE_LICENSE("GPL");

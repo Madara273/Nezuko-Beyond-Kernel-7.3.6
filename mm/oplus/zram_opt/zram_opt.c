@@ -635,4 +635,5 @@ module_param_named(swappiness_threshold2_size, threshold2_swappiness_size, int, 
 #ifdef CONFIG_OPLUS_EXTRA_FREE_KBYTES
 module_param_named(oplus_extra_free_kbytes, oplus_extra_free_kbytes, int, S_IRUGO | S_IWUSR);
 #endif
+MODULE_DESCRIPTION("OPLUS zram tuning");
 MODULE_LICENSE("GPL v2");

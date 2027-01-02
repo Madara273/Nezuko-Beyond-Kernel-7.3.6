@@ -882,4 +882,5 @@ static void __exit kretprobe_exit(void)
 
 module_init(kretprobe_init)
 module_exit(kretprobe_exit)
+MODULE_DESCRIPTION("IPC logging for the USB FunctionFS driver");
 MODULE_LICENSE("GPL");

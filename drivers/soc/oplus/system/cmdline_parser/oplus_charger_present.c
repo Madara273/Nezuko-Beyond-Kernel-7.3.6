@@ -17,5 +17,6 @@ module_param_string(oplus_charger_present, charger_present, MAX_CMDLINE_PARAM_LE
 MODULE_PARM_DESC(oplus_charger_present,
 "oplus_charger_present=<oplus_charger_present>");
 
+MODULE_DESCRIPTION("OPLUS charger state from the command line");
 MODULE_LICENSE("GPL v2");
 

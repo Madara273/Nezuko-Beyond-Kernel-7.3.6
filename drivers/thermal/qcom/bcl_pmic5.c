@@ -1813,4 +1813,5 @@ static void __exit bcl_exit(void)
 
 module_init(bcl_init);
 module_exit(bcl_exit);
+MODULE_DESCRIPTION("Qualcomm PMIC5 battery current limit driver");
 MODULE_LICENSE("GPL");

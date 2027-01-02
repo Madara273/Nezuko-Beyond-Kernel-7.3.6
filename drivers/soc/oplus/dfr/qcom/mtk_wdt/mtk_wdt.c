@@ -23,4 +23,5 @@ module_init(oplus_mtk_wdt_init);
 module_exit(oplus_mtk_wdt_exit);
 
 
+MODULE_DESCRIPTION("OPLUS placeholder that some applications look for");
 MODULE_LICENSE("GPL v2");

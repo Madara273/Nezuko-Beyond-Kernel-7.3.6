@@ -449,6 +449,7 @@ static void __exit hung_task_enh_exit(void)
 #endif
 }
 module_exit(hung_task_enh_exit);
+MODULE_DESCRIPTION("OPLUS hung task detector extension");
 MODULE_LICENSE("GPL v2");
 #else
 void io_check_hung_detection(struct task_struct *t, unsigned long timeout, unsigned int *iowait_count, bool *show_lock, bool *call_panic)

@@ -221,4 +221,5 @@ static void __exit shrink_async_exit(void)
 module_init(shrink_async_init);
 module_exit(shrink_async_exit);
 
+MODULE_DESCRIPTION("OPLUS asynchronous slab shrinker");
 MODULE_LICENSE("GPL v2");

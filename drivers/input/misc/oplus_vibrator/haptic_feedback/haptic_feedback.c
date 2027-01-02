@@ -793,4 +793,5 @@ static void __exit haptic_feedback_exit(void)
 module_init(haptic_feedback_init);
 module_exit(haptic_feedback_exit);
 
+MODULE_DESCRIPTION("OPLUS haptic event feedback");
 MODULE_LICENSE("GPL v2");

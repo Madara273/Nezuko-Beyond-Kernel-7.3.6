@@ -859,4 +859,5 @@ static void __exit kswapd_opt_exit(void)
 
 module_init(kswapd_opt_init);
 module_exit(kswapd_opt_exit);
+MODULE_DESCRIPTION("OPLUS kswapd tuning");
 MODULE_LICENSE("GPL v2");

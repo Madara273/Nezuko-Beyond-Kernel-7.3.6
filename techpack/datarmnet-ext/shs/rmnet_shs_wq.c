@@ -23,6 +23,7 @@
 #include <net/netdev_rx_queue.h>
 #endif
 
+MODULE_DESCRIPTION("Qualcomm RMNET smart hash stamping");
 MODULE_LICENSE("GPL v2");
 /* Local Macros */
 #define RMNET_SHS_FILTER_PKT_LIMIT 200

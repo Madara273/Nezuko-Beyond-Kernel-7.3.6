@@ -222,4 +222,5 @@ static struct platform_driver ddr_cdev_driver = {
 	},
 };
 module_platform_driver(ddr_cdev_driver);
+MODULE_DESCRIPTION("Qualcomm DDR bandwidth cooling device");
 MODULE_LICENSE("GPL");

@@ -69,4 +69,5 @@ static int __init force_shutdown_init(void)
 
 module_init(force_shutdown_init);
 
+MODULE_DESCRIPTION("OPLUS forced shutdown by key press");
 MODULE_LICENSE("GPL v2");

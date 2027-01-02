@@ -1221,4 +1221,5 @@ module_init(msm_vidc_init);
 module_exit(msm_vidc_exit);
 
 MODULE_SOFTDEP("pre: subsys-pil-tz msm-mmrm");
+MODULE_DESCRIPTION("Qualcomm video codec driver");
 MODULE_LICENSE("GPL v2");

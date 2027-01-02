@@ -387,6 +387,7 @@ static void __exit geas_exit(void)
 
 module_init(geas_init);
 module_exit(geas_exit);
+MODULE_DESCRIPTION("OPLUS GEAS system interface");
 MODULE_LICENSE("GPL");
 
 

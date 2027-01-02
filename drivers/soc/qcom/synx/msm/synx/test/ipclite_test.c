@@ -1363,4 +1363,5 @@ static void __exit ipclite_test_exit(void)
 module_init(ipclite_test_init);
 module_exit(ipclite_test_exit);
 
+MODULE_DESCRIPTION("Qualcomm IPCLite test driver");
 MODULE_LICENSE("GPL v2");

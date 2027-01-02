@@ -4940,6 +4940,7 @@ static void __exit i3c_dev_exit(void)
 module_init(i3c_dev_init);
 module_exit(i3c_dev_exit);
 
+MODULE_DESCRIPTION("I3C master driver for Qualcomm GENI serial engines");
 MODULE_LICENSE("GPL");
 MODULE_ALIAS("platform:geni_i3c_master");
 

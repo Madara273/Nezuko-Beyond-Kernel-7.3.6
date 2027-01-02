@@ -1956,4 +1956,5 @@ static void __exit lt9611uxc_exit(void)
 
 module_init(lt9611uxc_init);
 module_exit(lt9611uxc_exit);
+MODULE_DESCRIPTION("Lontium LT9611UXC DSI to HDMI bridge driver");
 MODULE_LICENSE("GPL");

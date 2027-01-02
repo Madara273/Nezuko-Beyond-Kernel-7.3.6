@@ -349,6 +349,7 @@ static void __exit hans_core_exit(void)
 
 module_init(hans_core_init);
 module_exit(hans_core_exit);
+MODULE_DESCRIPTION("OPLUS Hans process freezer support");
 MODULE_LICENSE("GPL v2");
 MODULE_AUTHOR("zhoukun1 <zhoukun1>");
 

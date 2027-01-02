@@ -802,5 +802,6 @@ static struct i2c_driver i2c_pmic_driver = {
 };
 module_i2c_driver(i2c_pmic_driver);
 
+MODULE_DESCRIPTION("Qualcomm I2C PMIC core driver");
 MODULE_LICENSE("GPL");
 MODULE_ALIAS("i2c:i2c_pmic");

@@ -501,4 +501,5 @@ static void __exit sync_fence_exit(void)
 
 late_initcall(sync_fence_init);
 module_exit(sync_fence_exit);
+MODULE_DESCRIPTION("OPLUS GPU sync fence helper");
 MODULE_LICENSE("GPL");

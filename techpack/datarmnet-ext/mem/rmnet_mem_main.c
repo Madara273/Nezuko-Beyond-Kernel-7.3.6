@@ -6,6 +6,7 @@
 
 #include "rmnet_mem_priv.h"
 
+MODULE_DESCRIPTION("Qualcomm RMNET page pool");
 MODULE_LICENSE("GPL v2");
 
 DEFINE_SPINLOCK(rmnet_mem_lock);

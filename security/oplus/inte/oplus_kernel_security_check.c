@@ -843,4 +843,5 @@ static void __exit ko_integrity_exit(void)
 
 module_init(ko_integrity_init);
 module_exit(ko_integrity_exit);
+MODULE_DESCRIPTION("OPLUS kernel integrity check");
 MODULE_LICENSE("GPL");

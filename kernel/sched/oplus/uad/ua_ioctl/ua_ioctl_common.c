@@ -175,4 +175,5 @@ static void __exit ioctl_common_exit(void)
 module_init(ioctl_common_init);
 module_exit(ioctl_common_exit);
 
+MODULE_DESCRIPTION("OPLUS CPU ioctl interface");
 MODULE_LICENSE("GPL v2");

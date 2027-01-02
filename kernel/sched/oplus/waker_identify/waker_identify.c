@@ -896,5 +896,6 @@ static void __exit waker_identify_exit(void)
 
 module_init(waker_identify_init);
 module_exit(waker_identify_exit);
+MODULE_DESCRIPTION("OPLUS waker identification");
 MODULE_LICENSE("GPL v2");
 

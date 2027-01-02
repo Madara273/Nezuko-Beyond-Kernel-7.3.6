@@ -695,4 +695,5 @@ static void __exit kernel_fb_exit(void)
 
 module_init(kernel_fb_init);
 module_exit(kernel_fb_exit);
+MODULE_DESCRIPTION("OPLUS kernel event feedback");
 MODULE_LICENSE("GPL v2");

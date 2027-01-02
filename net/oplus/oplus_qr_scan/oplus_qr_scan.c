@@ -649,6 +649,7 @@ static void __exit oplus_qr_hook_fini(void)
 	printk("nf_hook_fini.");
 }
 
+MODULE_DESCRIPTION("OPLUS QR scan traffic detection");
 MODULE_LICENSE("GPL");
 module_init(oplus_qr_hook_init);
 module_exit(oplus_qr_hook_fini);

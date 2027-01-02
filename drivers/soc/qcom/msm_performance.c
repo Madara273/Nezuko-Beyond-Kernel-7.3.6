@@ -1166,5 +1166,6 @@ static int __init msm_performance_init(void)
 
 	return 0;
 }
+MODULE_DESCRIPTION("Qualcomm CPU performance interface");
 MODULE_LICENSE("GPL");
 late_initcall(msm_performance_init);

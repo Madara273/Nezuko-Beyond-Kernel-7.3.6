@@ -237,4 +237,5 @@ static void __exit storage_log_exit(void)
 
 module_init(storage_log_init);
 module_exit(storage_log_exit);
+MODULE_DESCRIPTION("OPLUS storage log");
 MODULE_LICENSE("GPL v2");

@@ -382,4 +382,5 @@ static void __exit ovnet_dev_fini(void)
 module_init(ovnet_dev_init);
 module_exit(ovnet_dev_fini);
 MODULE_ALIAS_RTNL_LINK("ovnet");
+MODULE_DESCRIPTION("OPLUS virtual network support");
 MODULE_LICENSE("GPL");

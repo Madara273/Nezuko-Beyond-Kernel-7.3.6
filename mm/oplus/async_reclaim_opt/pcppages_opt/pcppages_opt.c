@@ -82,4 +82,5 @@ static void __exit pcppages_opt_exit(void)
 module_init(pcppages_opt_init);
 module_exit(pcppages_opt_exit);
 
+MODULE_DESCRIPTION("OPLUS per-CPU page list tuning");
 MODULE_LICENSE("GPL v2");

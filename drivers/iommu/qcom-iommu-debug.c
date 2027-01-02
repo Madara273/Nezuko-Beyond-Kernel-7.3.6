@@ -385,4 +385,5 @@ static void iommu_debug_exit(void)
 module_init(iommu_debug_init);
 module_exit(iommu_debug_exit);
 
+MODULE_DESCRIPTION("Qualcomm IOMMU test and debug driver");
 MODULE_LICENSE("GPL");

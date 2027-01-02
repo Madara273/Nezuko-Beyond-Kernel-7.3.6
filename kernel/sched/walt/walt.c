@@ -6248,6 +6248,7 @@ static int walt_module_init(void)
 }
 
 module_init(walt_module_init);
+MODULE_DESCRIPTION("Qualcomm window assisted load tracking");
 MODULE_LICENSE("GPL v2");
 
 MODULE_SOFTDEP("pre: socinfo");

@@ -464,4 +464,5 @@ static struct platform_driver thermal_pause_driver = {
 };
 
 module_platform_driver(thermal_pause_driver);
+MODULE_DESCRIPTION("Qualcomm CPU pause cooling device");
 MODULE_LICENSE("GPL v2");

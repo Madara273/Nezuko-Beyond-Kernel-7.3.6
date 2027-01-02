@@ -64,4 +64,5 @@ static void __exit rsmc_exit(void)
 
 module_init(rsmc_init);
 module_exit(rsmc_exit);
+MODULE_DESCRIPTION("OPLUS RSMC satellite communication driver");
 MODULE_LICENSE("GPL");

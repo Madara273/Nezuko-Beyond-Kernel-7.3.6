@@ -727,4 +727,5 @@ static void __exit oplus_wcc_fini(void)
 module_init(oplus_wcc_init);
 module_exit(oplus_wcc_fini);
 
+MODULE_DESCRIPTION("OPLUS Wi-Fi capability center");
 MODULE_LICENSE("GPL");

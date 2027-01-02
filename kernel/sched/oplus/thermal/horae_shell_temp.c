@@ -297,4 +297,5 @@ static void __exit horae_shell_exit(void)
 
 module_init(horae_shell_init);
 module_exit(horae_shell_exit);
+MODULE_DESCRIPTION("OPLUS shell temperature interface");
 MODULE_LICENSE("GPL v2");

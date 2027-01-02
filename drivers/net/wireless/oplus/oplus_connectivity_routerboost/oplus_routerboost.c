@@ -329,4 +329,5 @@ static void __exit routerboost_module_exit(void)
 
 module_init(routerboost_module_init);
 module_exit(routerboost_module_exit);
+MODULE_DESCRIPTION("OPLUS router boost for Wi-Fi");
 MODULE_LICENSE("GPL v2");

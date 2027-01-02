@@ -305,6 +305,7 @@ static void __exit mdmfeature_exit(void)
 
 module_init(mdmfeature_init);
 module_exit(mdmfeature_exit);
+MODULE_DESCRIPTION("OPLUS modem feature interface");
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Oplus");
 //#endif /*OPLUS_FEATURE_MDMFEATURE*/

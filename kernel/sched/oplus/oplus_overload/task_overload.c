@@ -512,4 +512,5 @@ ERROR_INIT_DIR:
 }
 
 module_init(proc_task_overload_init);
+MODULE_DESCRIPTION("OPLUS task overload detector");
 MODULE_LICENSE("GPL v2");

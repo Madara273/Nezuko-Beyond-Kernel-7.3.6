@@ -205,4 +205,5 @@ static void __exit kp_freeze_detect_exit(void){
 
 module_init(kp_freeze_detect_init);
 module_exit(kp_freeze_detect_exit);
+MODULE_DESCRIPTION("OPLUS key press freeze detector");
 MODULE_LICENSE("GPL");

@@ -181,5 +181,6 @@ static void __exit dynamic_readahead_exit(void)
 module_init(dynamic_readahead_init);
 module_exit(dynamic_readahead_exit);
 
+MODULE_DESCRIPTION("OPLUS dynamic readahead");
 MODULE_LICENSE("GPL v2");
 

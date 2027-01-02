@@ -551,4 +551,5 @@ static void __exit kernel_log_wb_exit(void)
 late_initcall(kernel_log_wb_int);
 module_exit(kernel_log_wb_exit);
 MODULE_LICENSE("GPL v2");
+MODULE_DESCRIPTION("OPLUS kernel log write back");
 MODULE_LICENSE("Dual BSD/GPL");

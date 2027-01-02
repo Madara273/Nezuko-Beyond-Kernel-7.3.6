@@ -584,4 +584,5 @@ void msm_adreno_tz_exit(void)
 }
 module_exit(msm_adreno_tz_exit);
 
+MODULE_DESCRIPTION("TrustZone based devfreq governor for Adreno GPUs");
 MODULE_LICENSE("GPL");

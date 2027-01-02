@@ -26,6 +26,7 @@
 #include "rmnet_perf_tcp.h"
 #include "rmnet_perf_udp.h"
 
+MODULE_DESCRIPTION("Qualcomm RMNET performance support");
 MODULE_LICENSE("GPL v2");
 
 /* Insert newest first, last 4 bytes of the change id */

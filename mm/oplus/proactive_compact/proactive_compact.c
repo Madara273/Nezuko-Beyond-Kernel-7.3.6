@@ -291,4 +291,5 @@ module_exit(proactive_compact_exit);
 module_param_named(compaction_hpage_order, g_compaction_hpage_order, uint, S_IRUGO | S_IWUSR);
 module_param_named(compaction_proactiveness, g_compaction_proactiveness, uint, S_IRUGO | S_IWUSR);
 
+MODULE_DESCRIPTION("OPLUS proactive memory compaction");
 MODULE_LICENSE("GPL v2");

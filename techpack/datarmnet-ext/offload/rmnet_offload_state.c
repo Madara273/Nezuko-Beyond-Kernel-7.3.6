@@ -15,6 +15,7 @@
 #include "rmnet_offload_state.h"
 #include "rmnet_offload_engine.h"
 
+MODULE_DESCRIPTION("Qualcomm RMNET receive offload");
 MODULE_LICENSE("GPL v2");
 
 #define DL_PRIO_RMNET_OFFLOAD 0

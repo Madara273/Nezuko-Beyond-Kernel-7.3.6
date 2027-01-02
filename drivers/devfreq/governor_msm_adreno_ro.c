@@ -43,4 +43,5 @@ void msm_adreno_passive_exit(void)
 }
 module_exit(msm_adreno_passive_exit);
 
+MODULE_DESCRIPTION("Read-only devfreq governor for Adreno GPUs");
 MODULE_LICENSE("GPL");

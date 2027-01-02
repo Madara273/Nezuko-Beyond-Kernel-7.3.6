@@ -684,5 +684,6 @@ void mm_fb_kevent_deinit(void)
 module_init(mm_fb_kevent_init);
 module_exit(mm_fb_kevent_deinit);
 
+MODULE_DESCRIPTION("OPLUS multimedia event feedback");
 MODULE_LICENSE("GPL v2");
 

@@ -887,6 +887,7 @@ static void __exit oplus_dns_hook_fini(void)
 	}
 }
 
+MODULE_DESCRIPTION("OPLUS DNS hook");
 MODULE_LICENSE("GPL");
 module_init(oplus_dns_hook_init);
 module_exit(oplus_dns_hook_fini);

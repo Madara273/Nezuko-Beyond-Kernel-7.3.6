@@ -359,4 +359,5 @@ static struct platform_driver bcl_driver = {
 };
 
 module_platform_driver(bcl_driver);
+MODULE_DESCRIPTION("Battery charge level thermal sensor driver");
 MODULE_LICENSE("GPL");

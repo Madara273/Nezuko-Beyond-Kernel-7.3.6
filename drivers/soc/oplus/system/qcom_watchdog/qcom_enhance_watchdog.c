@@ -311,4 +311,5 @@ static int __init oplus_wd_init(void)
 }
 module_init(oplus_wd_init);
 
+MODULE_DESCRIPTION("OPLUS extension of the Qualcomm watchdog");
 MODULE_LICENSE("GPL v2");

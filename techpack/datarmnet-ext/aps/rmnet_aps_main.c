@@ -1692,6 +1692,7 @@ static void __exit rmnet_aps_exit(void)
 	aps_log("aps: exit\n");
 }
 
+MODULE_DESCRIPTION("Qualcomm RMNET application priority support");
 MODULE_LICENSE("GPL v2");
 module_init(rmnet_aps_init);
 module_exit(rmnet_aps_exit);

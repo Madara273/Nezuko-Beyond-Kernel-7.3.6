@@ -269,5 +269,6 @@ void sdca_devices_debugfs_dentry_remove(struct sdca_debugfs_info *debugfs_info)
 }
 EXPORT_SYMBOL_GPL(sdca_devices_debugfs_dentry_remove);
 
+MODULE_DESCRIPTION("SDCA register access for Qualcomm audio codecs");
 MODULE_LICENSE("GPL");
 

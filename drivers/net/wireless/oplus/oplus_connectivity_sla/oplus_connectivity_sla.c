@@ -1813,4 +1813,5 @@ static void __exit oplus_sla_exit(void)
 
 module_init(oplus_sla_init);
 module_exit(oplus_sla_exit);
+MODULE_DESCRIPTION("OPLUS smart link aggregation");
 MODULE_LICENSE("GPL v2");

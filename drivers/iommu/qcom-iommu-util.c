@@ -829,4 +829,5 @@ module_init(qcom_iommu_util_init);
 arch_initcall_sync(qcom_iommu_util_init);
 #endif
 
+MODULE_DESCRIPTION("Qualcomm IOMMU utility functions");
 MODULE_LICENSE("GPL");

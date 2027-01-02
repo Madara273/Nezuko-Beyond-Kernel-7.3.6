@@ -258,6 +258,7 @@ static void __exit rmnet_sch_module_exit(void)
 	unregister_qdisc(&rmnet_sch_qdisc_ops);
 }
 
+MODULE_DESCRIPTION("Qualcomm RMNET packet scheduler");
 MODULE_LICENSE("GPL v2");
 module_init(rmnet_sch_module_init);
 module_exit(rmnet_sch_module_exit);

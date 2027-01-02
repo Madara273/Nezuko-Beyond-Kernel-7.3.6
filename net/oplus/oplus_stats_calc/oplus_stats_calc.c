@@ -480,6 +480,7 @@ static void __exit oplus_stats_calc_fini(void)
 	}
 }
 
+MODULE_DESCRIPTION("OPLUS network statistics");
 MODULE_LICENSE("GPL");
 module_init(oplus_stats_calc_init);
 module_exit(oplus_stats_calc_fini);

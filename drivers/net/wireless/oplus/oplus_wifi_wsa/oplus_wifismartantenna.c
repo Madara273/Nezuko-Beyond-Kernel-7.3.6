@@ -427,4 +427,5 @@ static void __exit oplus_wsa_fini(void)
 
 module_init(oplus_wsa_init);
 module_exit(oplus_wsa_fini);
+MODULE_DESCRIPTION("OPLUS Wi-Fi smart antenna");
 MODULE_LICENSE("Dual BSD/GPL");

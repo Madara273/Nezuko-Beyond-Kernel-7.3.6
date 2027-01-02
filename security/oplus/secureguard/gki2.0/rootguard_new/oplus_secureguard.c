@@ -55,4 +55,5 @@ static void __exit __nocfi oplus_secureguard_exit(void)
 
 module_init(oplus_secureguard_init);
 module_exit(oplus_secureguard_exit);
+MODULE_DESCRIPTION("OPLUS secure guard");
 MODULE_LICENSE("GPL");

@@ -177,4 +177,5 @@ static struct platform_driver op_rf_cable_driver = {
  .driver = { .name = "rf_cable", .of_match_table = rf_of_match },
 };
 module_platform_driver(op_rf_cable_driver);
+MODULE_DESCRIPTION("OPLUS RF cable monitor");
 MODULE_LICENSE("GPL v2");

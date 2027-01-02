@@ -692,4 +692,5 @@ static void __exit sysstats_exit(void)
 module_init(sysstats_init);
 module_exit(sysstats_exit);
 MODULE_IMPORT_NS("MINIDUMP");
+MODULE_DESCRIPTION("Qualcomm per-task system statistics");
 MODULE_LICENSE("GPL");

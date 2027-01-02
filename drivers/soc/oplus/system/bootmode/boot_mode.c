@@ -201,4 +201,5 @@ static int __init boot_mode_init(void)
 }
 
 arch_initcall(boot_mode_init);
+MODULE_DESCRIPTION("OPLUS boot mode interface");
 MODULE_LICENSE("GPL v2");

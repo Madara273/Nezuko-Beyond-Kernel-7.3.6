@@ -872,5 +872,6 @@ static void __exit oplus_game_first_exit(void)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0))
 module_init(oplus_game_first_init);
 module_exit(oplus_game_first_exit);
+MODULE_DESCRIPTION("OPLUS game traffic priority");
 MODULE_LICENSE("GPL v2");
 #endif

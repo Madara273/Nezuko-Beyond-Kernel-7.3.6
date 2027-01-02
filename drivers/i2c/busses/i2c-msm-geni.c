@@ -4066,6 +4066,7 @@ static void __exit i2c_dev_exit(void)
 
 module_init(i2c_dev_init);
 module_exit(i2c_dev_exit);
+MODULE_DESCRIPTION("I2C driver for Qualcomm GENI serial engines");
 MODULE_LICENSE("GPL");
 MODULE_ALIAS("platform:i2c_geni");
 

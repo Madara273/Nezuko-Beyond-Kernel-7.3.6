@@ -16,4 +16,5 @@ module_param_string(force_panic, shutdown_force_panic, MAX_CMDLINE_PARAM_LEN,
 MODULE_PARM_DESC(force_panic,
 "shutdown_speed.force_panic=<force_panic>");
 
+MODULE_DESCRIPTION("OPLUS shutdown time statistics");
 MODULE_LICENSE("GPL v2");

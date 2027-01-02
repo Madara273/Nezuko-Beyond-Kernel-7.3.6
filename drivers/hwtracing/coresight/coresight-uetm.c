@@ -1061,4 +1061,5 @@ static void __exit uetm_exit(void)
 module_init(uetm_init);
 module_exit(uetm_exit)
 
+MODULE_DESCRIPTION("CoreSight UETM trace driver");
 MODULE_LICENSE("GPL");

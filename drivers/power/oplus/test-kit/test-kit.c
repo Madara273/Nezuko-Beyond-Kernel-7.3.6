@@ -1087,4 +1087,5 @@ static __exit void test_kit_driver_exit(void)
 }
 module_exit(test_kit_driver_exit);
 
+MODULE_DESCRIPTION("OPLUS charging test kit");
 MODULE_LICENSE("GPL v2");

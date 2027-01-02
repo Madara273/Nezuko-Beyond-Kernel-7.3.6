@@ -955,4 +955,5 @@ static void __exit arm_smmu_pmu_exit(void)
 }
 
 module_exit(arm_smmu_pmu_exit);
+MODULE_DESCRIPTION("Arm SMMU performance monitor driver");
 MODULE_LICENSE("GPL");

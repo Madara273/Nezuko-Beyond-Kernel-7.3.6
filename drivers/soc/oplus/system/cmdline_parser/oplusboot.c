@@ -66,4 +66,5 @@ module_param(md_buffersize,int,
 MODULE_PARM_DESC(md_buffersize,
 "oplusboot.md_buffersize=<md_buffersize>");
 
+MODULE_DESCRIPTION("OPLUS boot mode from the command line");
 MODULE_LICENSE("GPL v2");

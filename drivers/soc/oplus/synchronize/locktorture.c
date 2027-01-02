@@ -1471,4 +1471,5 @@ static void __exit lock_torture_exit(void)
 
 module_init(lock_torture_init);
 module_exit(lock_torture_exit);
+MODULE_DESCRIPTION("OPLUS lock torture test");
 MODULE_LICENSE("GPL");

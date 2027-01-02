@@ -219,6 +219,7 @@ static void __exit bootloader_log_exit(void)
 }
 module_exit(bootloader_log_exit);
 
+MODULE_DESCRIPTION("OPLUS bootloader log reader");
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("software@oneplus.cn>");
 

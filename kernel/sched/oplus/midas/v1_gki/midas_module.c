@@ -29,4 +29,5 @@ static void __exit midas_module_exit(void)
 
 module_init(midas_module_init);
 module_exit(midas_module_exit);
+MODULE_DESCRIPTION("OPLUS Midas power statistics");
 MODULE_LICENSE("GPL v2");

@@ -231,4 +231,5 @@ static void __exit msm_sharedmem_exit(void)
 module_init(msm_sharedmem_init);
 module_exit(msm_sharedmem_exit);
 
+MODULE_DESCRIPTION("Qualcomm shared memory UIO driver");
 MODULE_LICENSE("GPL");

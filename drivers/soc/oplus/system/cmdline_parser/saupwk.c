@@ -20,4 +20,5 @@ module_param_string(en, saupwk_enable, MAX_CMDLINE_PARAM_LEN,
 MODULE_PARM_DESC(en,
 "en=<en>");
 
+MODULE_DESCRIPTION("OPLUS saupwk value from the command line");
 MODULE_LICENSE("GPL v2");

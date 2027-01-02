@@ -17,5 +17,6 @@ module_param_string(oplus_ftm_mode, oplus_ftm_mode, MAX_CMDLINE_PARAM_LEN,
 MODULE_PARM_DESC(oplus_ftm_mode,
 "oplus_ftm_mode=<oplus_ftm_mode>");
 
+MODULE_DESCRIPTION("OPLUS factory mode from the command line");
 MODULE_LICENSE("GPL v2");
 

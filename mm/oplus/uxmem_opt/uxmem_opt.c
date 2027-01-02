@@ -888,4 +888,5 @@ static void __exit uxmem_opt_exit(void)
 module_init(uxmem_opt_init);
 module_exit(uxmem_opt_exit);
 
+MODULE_DESCRIPTION("OPLUS memory pools for UX tasks");
 MODULE_LICENSE("GPL v2");

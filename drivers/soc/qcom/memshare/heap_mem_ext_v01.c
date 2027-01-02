@@ -349,4 +349,5 @@ struct qmi_elem_info mem_query_size_resp_msg_data_v01_ei[] = {
 };
 EXPORT_SYMBOL_GPL(mem_query_size_resp_msg_data_v01_ei);
 
+MODULE_DESCRIPTION("QMI messages of the Qualcomm memshare service");
 MODULE_LICENSE("GPL");

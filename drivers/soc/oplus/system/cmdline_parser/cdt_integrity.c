@@ -17,4 +17,5 @@ module_param_string(cdt_intergrity, cdt, MAX_CMDLINE_PARAM_LEN,
 MODULE_PARM_DESC(cdt_intergrity,
 "cdt_intergrity=<cdt_intergrity>");
 
+MODULE_DESCRIPTION("OPLUS CDT integrity state from the command line");
 MODULE_LICENSE("GPL v2");

@@ -999,4 +999,5 @@ static void __exit oplus_apps_monitor_fini(void)
 
 module_init(oplus_apps_monitor_init);
 module_exit(oplus_apps_monitor_fini);
+MODULE_DESCRIPTION("OPLUS network monitor for applications");
 MODULE_LICENSE("GPL v2");

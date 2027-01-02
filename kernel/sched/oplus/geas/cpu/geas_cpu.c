@@ -584,4 +584,5 @@ static void __exit geas_module_exit(void)
 module_exit(geas_module_exit);
 
 late_initcall(geas_module_init);
+MODULE_DESCRIPTION("OPLUS GEAS CPU energy model");
 MODULE_LICENSE("GPL v2");

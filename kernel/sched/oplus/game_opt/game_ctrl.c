@@ -147,4 +147,5 @@ struct game_task_struct* get_game_task_struct_and_task_struct_by_pid(pid_t pid)
 
 module_init(game_ctrl_init);
 module_exit(game_ctrl_exit);
+MODULE_DESCRIPTION("OPLUS game scheduling support");
 MODULE_LICENSE("GPL v2");

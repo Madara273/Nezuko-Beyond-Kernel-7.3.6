@@ -342,6 +342,7 @@ void save_dump_reason_to_device_info(char *reason) {
 }
 EXPORT_SYMBOL(save_dump_reason_to_device_info);
 
+MODULE_DESCRIPTION("OPLUS device information for crash dumps");
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("leo.liuch");
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)

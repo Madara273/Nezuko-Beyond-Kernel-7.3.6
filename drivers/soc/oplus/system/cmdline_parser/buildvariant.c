@@ -17,4 +17,5 @@ module_param_string(buildvariant, build_variant, MAX_CMDLINE_PARAM_LEN,
 MODULE_PARM_DESC(buildvariant,
 "buildvariant=<buildvariant>");
 
+MODULE_DESCRIPTION("OPLUS build variant from the command line");
 MODULE_LICENSE("GPL v2");

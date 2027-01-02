@@ -633,6 +633,7 @@ module_exit(msm_cvp_exit);
 MODULE_SOFTDEP("pre: msm-mmrm");
 MODULE_SOFTDEP("pre: synx-driver");
 MODULE_SOFTDEP("pre: frpc-adsprpc");
+MODULE_DESCRIPTION("Qualcomm engine for visual analytics driver");
 MODULE_LICENSE("GPL v2");
 #if (KERNEL_VERSION(6, 13, 0) <= LINUX_VERSION_CODE)
 MODULE_IMPORT_NS("DMA_BUF");

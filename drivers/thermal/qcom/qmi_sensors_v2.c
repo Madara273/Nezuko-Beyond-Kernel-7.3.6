@@ -647,4 +647,5 @@ static struct platform_driver qmi_sens_device_driver = {
 };
 
 module_platform_driver(qmi_sens_device_driver);
+MODULE_DESCRIPTION("Qualcomm QMI thermal sensor driver");
 MODULE_LICENSE("GPL");

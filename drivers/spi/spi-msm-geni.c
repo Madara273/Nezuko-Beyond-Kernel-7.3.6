@@ -3852,6 +3852,7 @@ static void __exit spi_dev_exit(void)
 module_init(spi_dev_init);
 module_exit(spi_dev_exit);
 
+MODULE_DESCRIPTION("SPI driver for Qualcomm GENI serial engines");
 MODULE_LICENSE("GPL");
 MODULE_ALIAS("platform:spi_geni");
 
